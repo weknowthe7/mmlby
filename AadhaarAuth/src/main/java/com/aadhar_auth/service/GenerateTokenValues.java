@@ -8,6 +8,7 @@ import org.bouncycastle.crypto.params.KeyParameter;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.bouncycastle.util.encoders.Hex;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.Cipher;
@@ -59,7 +60,8 @@ public class GenerateTokenValues {
         System.out.println("Token : " + token);
 
         String kuaSKey =
-                new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(key, "D:\\Aadhaar\\dit.cer")));
+                new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(key
+                        , "app/DIT.cer")));
 
         System.out.println("KUASKEY : " + kuaSKey);
 
@@ -82,7 +84,8 @@ public class GenerateTokenValues {
         byte[] pid_blockHash = encrypt2_5(pidBlock.toString().getBytes(), key.getEncoded(), timeStamp);
         String encryptPIDBlock = new String(org.bouncycastle.util.encoders.Base64.encode(pid_blockHash));
         String sKey =
-                new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(key, "D:\\Aadhaar\\uidai_auth_preprod.cer")));
+                new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(key
+                        , "app/uidai_auth_preprod.cer")));
 
         byte[] iv = generateIv(timeStamp);
         byte[] aad = generateaad(timeStamp);
