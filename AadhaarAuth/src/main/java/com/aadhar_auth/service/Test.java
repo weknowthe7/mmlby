@@ -43,7 +43,7 @@
 //
 //        StringBuilder pidBlock = new StringBuilder();
 //        pidBlock.append(String.format("<Pid ts=\"%s\" ver=\"2.0\" wadh=\"\">", timeStamp));
-//        pidBlock.append("<Pv otp=\"" + "916015" + "\"/>");
+//        pidBlock.append("<Pv otp=\"" + "262398" + "\"/>");
 //        pidBlock.append("</Pid>");
 //
 //        byte[] pid_blockHash = encrypt2_5(pidBlock.toString().getBytes(), key.getEncoded(), timeStamp);
@@ -74,7 +74,7 @@
 //
 //        String HA256KeyValue = byteArray2Hex(generateSha256Hash(encodedkey.getBytes()));
 //
-//        String hashTxn = byteArray2Hex(generateSha256Hash("UKC:OTP-Alpha-201999211".getBytes()));
+//        String hashTxn = byteArray2Hex(generateSha256Hash("UKC:OTP-Alpha-494617093".getBytes()));
 //
 //        System.out.println("PasswordUID :" + PasswordUID);
 //        System.out.println("encUID :" + encUID);
