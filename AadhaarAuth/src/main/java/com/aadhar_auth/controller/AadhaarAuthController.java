@@ -1,8 +1,10 @@
 package com.aadhar_auth.controller;
 
 import com.aadhar_auth.service.AuthRequestService;
+import com.aadhar_auth.service.ParsingToJSON;
 import com.aadhar_auth.service.response.KuaRes;
 import com.aadhar_auth.service.response.SendOtpResponseDTO;
+import com.aadhar_auth.service.response.UidDataResponseDTO;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AadhaarAuthController {
 
     private final AuthRequestService authRequestService;
+    private final ParsingToJSON parsingToJSON;
 
     @PostMapping("/aadhaar-auth")
     public ResponseEntity<SendOtpResponseDTO> sendOtp(@RequestParam String aadhaar) throws Exception {
@@ -32,14 +35,14 @@ public class AadhaarAuthController {
     }
 
     @PostMapping("aadhaar-verify")
-    public ResponseEntity<KuaRes> verifyOtp(@RequestParam String aadhaar, @RequestParam String otp) throws Exception {
+    public ResponseEntity<String> verifyOtp(@RequestParam String aadhaar, @RequestParam String otp) throws Exception {
 
         String xmlResponse = authRequestService.verifyOTPByKUA(aadhaar, otp);
+//
+//        XmlMapper xmlMapper = new XmlMapper();
+//        KuaRes verifyOtpResponse = xmlMapper.readValue(xmlResponse, KuaRes.class);
 
-        XmlMapper xmlMapper = new XmlMapper();
-        KuaRes verifyOtpResponse = xmlMapper.readValue(xmlResponse, KuaRes.class);
-
-        return new ResponseEntity<>(verifyOtpResponse, HttpStatus.OK);
+        return new ResponseEntity<>(parsingToJSON.parseToJSON(xmlResponse), HttpStatus.OK);
     }
 
 
