@@ -21,7 +21,7 @@ public class AadhaarAuthController {
     }
 
     @PostMapping("aadhaar-verify")
-    public ResponseEntity<String> verifyOtp(@RequestParam String aadhaar, String otp) throws Exception {
+    public ResponseEntity<String> verifyOtp(@RequestParam String aadhaar, @RequestParam String otp) throws Exception {
         return new ResponseEntity<>(authRequestService.verifyOTPByKUA(aadhaar, otp),HttpStatus.OK);
     }
 
