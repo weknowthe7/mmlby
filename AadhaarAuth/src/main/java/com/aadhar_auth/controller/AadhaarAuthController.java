@@ -1,6 +1,9 @@
 package com.aadhar_auth.controller;
 
 import com.aadhar_auth.service.AuthRequestService;
+import com.aadhar_auth.service.response.KuaRes;
+import com.aadhar_auth.service.response.SendOtpResponseDTO;
+import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,14 +18,26 @@ public class AadhaarAuthController {
     private final AuthRequestService authRequestService;
 
     @PostMapping("/aadhaar-auth")
-    public ResponseEntity<String> sendOtp(@RequestParam String aadhaar) throws Exception {
-        return new ResponseEntity<>(authRequestService.sendOtpUsingAUAbyAadhaar(aadhaar),
+    public ResponseEntity<SendOtpResponseDTO> sendOtp(@RequestParam String aadhaar) throws Exception {
+
+        String xmlResponse = authRequestService.sendOtpUsingAUAbyAadhaar(aadhaar);
+
+        XmlMapper xmlMapper = new XmlMapper();
+        SendOtpResponseDTO sendOtpResponse = xmlMapper.readValue(xmlResponse, SendOtpResponseDTO.class);
+
+        return new ResponseEntity<>(sendOtpResponse,
                 HttpStatus.OK);
     }
 
     @PostMapping("aadhaar-verify")
-    public ResponseEntity<String> verifyOtp(@RequestParam String aadhaar, @RequestParam String otp) throws Exception {
-        return new ResponseEntity<>(authRequestService.verifyOTPByKUA(aadhaar, otp),HttpStatus.OK);
+    public ResponseEntity<KuaRes> verifyOtp(@RequestParam String aadhaar, @RequestParam String otp) throws Exception {
+
+        String xmlResponse = authRequestService.verifyOTPByKUA(aadhaar, otp);
+
+        XmlMapper xmlMapper = new XmlMapper();
+        KuaRes verifyOtpResponse = xmlMapper.readValue(xmlResponse, KuaRes.class);
+
+        return new ResponseEntity<>(verifyOtpResponse, HttpStatus.OK);
     }
 
 
