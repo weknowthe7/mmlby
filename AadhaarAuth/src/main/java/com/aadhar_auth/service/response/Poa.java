@@ -23,7 +23,8 @@ public class Poa {
     private String street;
     @JacksonXmlProperty(isAttribute = true)
     private String subdist;
-
+    @JacksonXmlProperty(isAttribute = true)
+    private String house;
 
 
 }
