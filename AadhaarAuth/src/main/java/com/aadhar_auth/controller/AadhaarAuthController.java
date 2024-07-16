@@ -37,13 +37,12 @@ public class AadhaarAuthController {
     @PostMapping("aadhaar-verify")
     public ResponseEntity<String> verifyOtp(@RequestParam String aadhaar, @RequestParam String otp) throws Exception {
 
-//        String xmlResponse = authRequestService.verifyOTPByKUA(aadhaar, otp);
+        String xmlResponse = authRequestService.verifyOTPByKUA(aadhaar, otp);
 
 //        XmlMapper xmlMapper = new XmlMapper();
 //        KuaRes verifyOtpResponse = xmlMapper.readValue(xmlResponse, KuaRes.class);
 
-//        return new ResponseEntity<>(parsingToJSON.parseToJSON(xmlResponse), HttpStatus.OK);
-        return new ResponseEntity<>(authRequestService.verifyOTPByKUA(aadhaar, otp), HttpStatus.OK);
+        return new ResponseEntity<>(parsingToJSON.parseToJSON(xmlResponse), HttpStatus.OK);
     }
 
 
