@@ -27,6 +27,8 @@ public class UidDataResponseDTO {
     private String lDataPc;
     private String lDataPo;
     private String lDataSubDis;
+    private String lDataStreet;
+    private String lDataHouse;
     private String lDataLc;
     private String lDataLm;
     private String pht;

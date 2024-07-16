@@ -63,8 +63,9 @@ public class AuthRequestService {
             headers.setContentType(MediaType.APPLICATION_XML);
 
             HttpEntity<String> requestEntity = new HttpEntity<>(kuaRequestBody, headers);
-
-            return restTemplate.postForObject(kuaURlForOtpVerification, requestEntity, String.class);
+            String kuaXMLResponse = restTemplate.postForObject(kuaURlForOtpVerification, requestEntity, String.class);
+            System.out.println("kuaXMLResponse : " + kuaXMLResponse);
+            return kuaXMLResponse;
         }
         catch (ResourceNotFound ex){
             throw new ResourceNotFound(ex.getMessage());

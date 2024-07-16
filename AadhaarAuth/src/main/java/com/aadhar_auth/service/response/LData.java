@@ -20,15 +20,18 @@ public class LData {
     @JacksonXmlProperty(isAttribute = true)
     private String state;
     @JacksonXmlProperty(isAttribute = true)
+    private String subdist;
+    @JacksonXmlProperty(isAttribute = true)
+    private String street;
+    @JacksonXmlProperty(isAttribute = true)
+    private String house;
+    @JacksonXmlProperty(isAttribute = true)
     private String pc;
     @JacksonXmlProperty(isAttribute = true)
     private String po;
     @JacksonXmlProperty(isAttribute = true)
-    private String subdist;
-    @JacksonXmlProperty(isAttribute = true)
     private String lc;
     @JacksonXmlProperty(isAttribute = true)
     private String lm;
-
 
 }
