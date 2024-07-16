@@ -1,5 +1,6 @@
 package com.aadhar_auth.service;
 
+import com.aadhar_auth.exceptions.ResourceNotFound;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
@@ -26,6 +27,10 @@ public class AuthRequestService {
 
     public String sendOtpUsingAUAbyAadhaar(String aadhaar) throws Exception {
 
+        if(aadhaar.length() != 12){
+            throw new ResourceNotFound("Please enter valid Aadhaar Number");
+        }
+
         String requestBody = generateTokenService.GenerateTokenValuesUsignAadhar(aadhaar);
 
         System.out.println("requestBody : " + requestBody);
@@ -40,6 +45,10 @@ public class AuthRequestService {
 
 
     public String verifyOTPByKUA(String aadhaar, String otp) throws Exception {
+
+        if(aadhaar.length() != 12){
+            throw new ResourceNotFound("Please enter valid Aadhaar Number");
+        }
 
         String kuaRequestBody =
                 generateTokenForVerifyOTP.generateTknReqBodyForOtpVerification(aadhaar, otp);

@@ -14,5 +14,8 @@ public class Poi {
     private String dob;
     @JacksonXmlProperty(isAttribute = true)
     private String gender;
-
+    @JacksonXmlProperty(isAttribute = true)
+    private String email;
+    @JacksonXmlProperty(isAttribute = true)
+    private String phone;
 }

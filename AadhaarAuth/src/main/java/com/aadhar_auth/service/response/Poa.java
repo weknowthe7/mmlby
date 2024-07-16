@@ -25,6 +25,12 @@ public class Poa {
     private String subdist;
     @JacksonXmlProperty(isAttribute = true)
     private String house;
+    @JacksonXmlProperty(isAttribute = true)
+    private String lc;
+    @JacksonXmlProperty(isAttribute = true)
+    private String lm;
+
+
 
 
 }

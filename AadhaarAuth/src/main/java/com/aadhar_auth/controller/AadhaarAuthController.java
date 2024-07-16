@@ -23,26 +23,23 @@ public class AadhaarAuthController {
     private final ParsingToJSON parsingToJSON;
 
     @PostMapping("/aadhaar-auth")
-    public ResponseEntity<SendOtpResponseDTO> sendOtp(@RequestParam String aadhaar) throws Exception {
+    public ResponseEntity<String> sendOtp(@RequestParam String aadhaar) throws Exception {
 
-        String xmlResponse = authRequestService.sendOtpUsingAUAbyAadhaar(aadhaar);
+//      sendOtpResponse = xmlMapper.readValue(xmlResponse, SendOtpResponseDTO.class);
 
-        XmlMapper xmlMapper = new XmlMapper();
-        SendOtpResponseDTO sendOtpResponse = xmlMapper.readValue(xmlResponse, SendOtpResponseDTO.class);
-
-        return new ResponseEntity<>(sendOtpResponse,
+        return new ResponseEntity<>(authRequestService.sendOtpUsingAUAbyAadhaar(aadhaar),
                 HttpStatus.OK);
     }
 
     @PostMapping("aadhaar-verify")
     public ResponseEntity<String> verifyOtp(@RequestParam String aadhaar, @RequestParam String otp) throws Exception {
 
-        String xmlResponse = authRequestService.verifyOTPByKUA(aadhaar, otp);
+//        String xmlResponse = authRequestService.verifyOTPByKUA(aadhaar, otp);
 //
 //        XmlMapper xmlMapper = new XmlMapper();
 //        KuaRes verifyOtpResponse = xmlMapper.readValue(xmlResponse, KuaRes.class);
 
-        return new ResponseEntity<>(parsingToJSON.parseToJSON(xmlResponse), HttpStatus.OK);
+        return new ResponseEntity<>(authRequestService.verifyOTPByKUA(aadhaar, otp), HttpStatus.OK);
     }
 
 
