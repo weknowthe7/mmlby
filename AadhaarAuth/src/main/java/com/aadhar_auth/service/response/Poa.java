@@ -19,6 +19,11 @@ public class Poa {
     private String pc;
     @JacksonXmlProperty(isAttribute = true)
     private String po;
+    @JacksonXmlProperty(isAttribute = true)
+    private String street;
+    @JacksonXmlProperty(isAttribute = true)
+    private String subdist;
+
 
 
 }
