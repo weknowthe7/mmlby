@@ -39,9 +39,6 @@ public class AadhaarAuthController {
 
         String xmlResponse = authRequestService.verifyOTPByKUA(aadhaar, otp);
 
-//        XmlMapper xmlMapper = new XmlMapper();
-//        KuaRes verifyOtpResponse = xmlMapper.readValue(xmlResponse, KuaRes.class);
-
         return new ResponseEntity<>(parsingToJSON.parseToJSON(xmlResponse), HttpStatus.OK);
     }
 

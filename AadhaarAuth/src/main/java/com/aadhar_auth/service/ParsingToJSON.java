@@ -1,5 +1,6 @@
 package com.aadhar_auth.service;
 
+import com.aadhar_auth.exceptions.ResourceNotFound;
 import com.aadhar_auth.service.response.*;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -25,7 +26,7 @@ public class ParsingToJSON {
             responseDTO.setPht(sendOtpResponse.getUidData().getPht());
         }
         else{
-            return "OTP Verification Failed, Try again.";
+            throw new ResourceNotFound("OTP Verification Failed, Try again.");
         }
 
 //        responseDTO.setRet(sendOtpResponse.getRet());

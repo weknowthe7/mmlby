@@ -1,5 +1,6 @@
 package com.aadhar_auth.service;
 
+import com.aadhar_auth.exceptions.ResourceNotFound;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
@@ -23,34 +24,50 @@ public class AuthRequestService {
 
     RestTemplate restTemplate = new RestTemplate();
 
-
     public String sendOtpUsingAUAbyAadhaar(String aadhaar) throws Exception {
 
-        String requestBody = generateTokenService.GenerateTokenValuesUsignAadhar(aadhaar);
+        if (aadhaar.length() != 12) {
+            throw new ResourceNotFound("Please enter valid Aadhaar Number");
+        }
 
-        System.out.println("requestBody : " + requestBody);
+        try{
+            String requestBody = generateTokenService.GenerateTokenValuesUsignAadhar(aadhaar);
 
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_XML);
+            System.out.println("requestBody : " + requestBody);
 
-        HttpEntity<String> requestEntity = new HttpEntity<>(requestBody, headers);
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_XML);
 
-        return restTemplate.postForObject(auaURlForSendingOtp, requestEntity, String.class);
+            HttpEntity<String> requestEntity = new HttpEntity<>(requestBody, headers);
+
+            return restTemplate.postForObject(auaURlForSendingOtp, requestEntity, String.class);
+        }
+        catch (ResourceNotFound ex){
+            throw new ResourceNotFound(ex.getMessage());
+        }
+
     }
-
 
     public String verifyOTPByKUA(String aadhaar, String otp) throws Exception {
 
-        String kuaRequestBody =
-                generateTokenForVerifyOTP.generateTknReqBodyForOtpVerification(aadhaar, otp);
+        if (aadhaar.length() != 12) {
+            throw new ResourceNotFound("Please enter valid Aadhaar Number");
+        }
+        try {
+            String kuaRequestBody =
+                    generateTokenForVerifyOTP.generateTknReqBodyForOtpVerification(aadhaar, otp);
 
-        System.out.println("requestBody : " + kuaRequestBody);
+            System.out.println("requestBody : " + kuaRequestBody);
 
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_XML);
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_XML);
 
-        HttpEntity<String> requestEntity = new HttpEntity<>(kuaRequestBody, headers);
+            HttpEntity<String> requestEntity = new HttpEntity<>(kuaRequestBody, headers);
 
-        return restTemplate.postForObject(kuaURlForOtpVerification, requestEntity, String.class);
+            return restTemplate.postForObject(kuaURlForOtpVerification, requestEntity, String.class);
+        }
+        catch (ResourceNotFound ex){
+            throw new ResourceNotFound(ex.getMessage());
+        }
     }
 }
