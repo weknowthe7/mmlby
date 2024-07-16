@@ -25,6 +25,18 @@ public class UidDataResponseDTO {
     private String lDataDist;
     private String lDataState;
     private String lDataPc;
+    private String lDataPo;
+    private String lDataSubDis;
+    private String lDataLc;
+    private String lDataLm;
     private String pht;
+    private String subdist;
+    private String house;
+    private String lc;
+    private String lm;
+    private String email;
+    private String phone;
+
+
 
 }
