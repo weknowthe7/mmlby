@@ -33,14 +33,15 @@ public class AuthRequestService {
         try{
             String requestBody = generateTokenService.GenerateTokenValuesUsignAadhar(aadhaar);
 
-            System.out.println("requestBody : " + requestBody);
+            System.out.println("AuaRequestBody : " + requestBody);
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_XML);
 
             HttpEntity<String> requestEntity = new HttpEntity<>(requestBody, headers);
-
-            return restTemplate.postForObject(auaURlForSendingOtp, requestEntity, String.class);
+            String auaResponse = restTemplate.postForObject(auaURlForSendingOtp, requestEntity, String.class);
+            System.out.println("auaXMLResponse " + auaResponse);
+            return auaResponse;
         }
         catch (ResourceNotFound ex){
             throw new ResourceNotFound(ex.getMessage());
@@ -57,7 +58,7 @@ public class AuthRequestService {
             String kuaRequestBody =
                     generateTokenForVerifyOTP.generateTknReqBodyForOtpVerification(aadhaar, otp);
 
-            System.out.println("requestBody : " + kuaRequestBody);
+            System.out.println("KuaRequestBody : " + kuaRequestBody);
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_XML);
