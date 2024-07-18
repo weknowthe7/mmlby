@@ -62,6 +62,11 @@
 			<artifactId>jackson-dataformat-xml</artifactId>
 <!--			<version>2.13.0</version> &lt;!&ndash; Ensure to use the latest version &ndash;&gt;-->
 		</dependency>
+		<dependency>
+			<groupId>org.json</groupId>
+			<artifactId>json</artifactId>
+			<version>20210307</version>
+		</dependency>
 
 	</dependencies>
 

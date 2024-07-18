@@ -17,4 +17,5 @@ kua:
   verifyOTP: https://kua25.maharashtra.gov.in/kua25/KUA/rest/kycreq
   xmlnsURI: http://kua.maharashtra.gov.in/kyc/gom-kyc-request
 
-
+encryptionURl : https://ladkibahinapi.alphaware.io/user/encrypt-cypher
+decryptionURl :  https://ladkibahinapi.alphaware.io/user/decrypt-cypher

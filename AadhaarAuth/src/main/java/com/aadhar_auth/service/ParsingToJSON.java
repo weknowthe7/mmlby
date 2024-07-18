@@ -6,10 +6,19 @@ import com.aadhar_auth.service.response.UidDataResponseDTO;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
+import org.json.JSONObject;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.*;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
 @Service
 public class ParsingToJSON {
+
+    @Value("${encryptionURl}")
+    private String encryptionURl;
+
+    RestTemplate restTemplate = new RestTemplate();
 
     public String parseToJSON(String requestBody) throws JsonProcessingException {
 
@@ -18,9 +27,33 @@ public class ParsingToJSON {
             KuaRes sendOtpResponse = xmlMapper.readValue(requestBody, KuaRes.class);
             UidDataResponseDTO responseDTO = new UidDataResponseDTO();
             String jsonResponse = "";
+
             if (sendOtpResponse != null) {
+                HttpHeaders jsonHeaders = new HttpHeaders();
+                jsonHeaders.setContentType(MediaType.APPLICATION_JSON);
+                // JSON request body
+                String decryptRequestBody =
+                        "{\"aadhaar\": \"" + sendOtpResponse.getUidData().getUid() + "\"}";
+                System.out.println("decryptRequestBody : " + decryptRequestBody);
+
+                HttpEntity<String> decryptRequestEntity = new HttpEntity<>(decryptRequestBody, jsonHeaders);
+                System.out.println("decryptRequestEntity :" + decryptRequestEntity);
+
+                ResponseEntity<String> encryptedAadhaar = restTemplate.exchange(encryptionURl,
+                        HttpMethod.POST, decryptRequestEntity, String.class);
+
+                if (encryptedAadhaar.getStatusCode() != HttpStatus.OK) {
+                    throw new ResourceNotFound("Failed to decrypt Aadhaar number. Status code: " + encryptedAadhaar.getStatusCode());
+                }
+
+                JSONObject jsonObject = new JSONObject(encryptedAadhaar.getBody());
+                System.out.println("jsonObject : " + encryptedAadhaar.getBody());
+                JSONObject data = jsonObject.getJSONObject("data");
+                String aadhaarValue = data.getString("aadhaar");
+                System.out.println("Aadhaar value: " + aadhaarValue);
+
                 responseDTO.setRet(sendOtpResponse.getRet());
-                responseDTO.setUid(sendOtpResponse.getUidData().getUid());
+                responseDTO.setUid(aadhaarValue);
                 responseDTO.setName(sendOtpResponse.getUidData().getPoi().getName());
                 responseDTO.setDob(sendOtpResponse.getUidData().getPoi().getDob());
                 responseDTO.setGender(sendOtpResponse.getUidData().getPoi().getGender());

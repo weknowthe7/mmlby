@@ -43,7 +43,7 @@
 //
 //        StringBuilder pidBlock = new StringBuilder();
 //        pidBlock.append(String.format("<Pid ts=\"%s\" ver=\"2.0\" wadh=\"\">", timeStamp));
-//        pidBlock.append("<Pv otp=\"" + "563385" + "\"/>");
+//        pidBlock.append("<Pv otp=\"" + "372088" + "\"/>");
 //        pidBlock.append("</Pid>");
 //
 //        byte[] pid_blockHash = encrypt2_5(pidBlock.toString().getBytes(), key.getEncoded(), timeStamp);
@@ -66,7 +66,7 @@
 //
 //    private static String generateToken(Key key) throws Exception {
 //
-//        String encUID = new String(org.bouncycastle.util.encoders.Base64.encode(Encrypt("376499034485".getBytes(), key)));
+//        String encUID = new String(org.bouncycastle.util.encoders.Base64.encode(Encrypt("543610519367".getBytes(), key)));
 //
 //        String PasswordUID = new String(org.bouncycastle.util.encoders.Base64.encode(Encrypt("test@123".getBytes(), key)));
 //

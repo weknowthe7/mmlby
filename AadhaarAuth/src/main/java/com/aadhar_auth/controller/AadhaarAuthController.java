@@ -2,9 +2,7 @@ package com.aadhar_auth.controller;
 
 import com.aadhar_auth.service.AuthRequestService;
 import com.aadhar_auth.service.ParsingToJSON;
-import com.aadhar_auth.service.response.KuaRes;
 import com.aadhar_auth.service.response.SendOtpResponseDTO;
-import com.aadhar_auth.service.response.UidDataResponseDTO;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
