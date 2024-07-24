@@ -61,7 +61,7 @@ public class GenerateTokenValues {
 
         String kuaSKey =
                 new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(key
-                        , "/app/DIT.cer")));
+                        , "/opt/aadharkyc/AadhaarAuth/DIT.cer")));
 
         System.out.println("KUASKEY : " + kuaSKey);
 
@@ -85,7 +85,7 @@ public class GenerateTokenValues {
         String encryptPIDBlock = new String(org.bouncycastle.util.encoders.Base64.encode(pid_blockHash));
         String sKey =
                 new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(key
-                        , "/app/uidai_auth_preprod.cer")));
+                        , "/opt/aadharkyc/AadhaarAuth/uidai_auth_preprod.cer")));
 
         byte[] iv = generateIv(timeStamp);
         byte[] aad = generateaad(timeStamp);

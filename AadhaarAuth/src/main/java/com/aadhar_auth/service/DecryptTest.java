@@ -1,30 +1,29 @@
 //package com.aadhar_auth.service;
 //
 //import com.aadhar_auth.exceptions.ResourceNotFound;
-//import com.fasterxml.jackson.core.JsonProcessingException;
 //import org.json.JSONObject;
 //import org.springframework.http.*;
+//import org.springframework.stereotype.Service;
 //import org.springframework.web.client.RestTemplate;
 //
+//@Service
 //public class DecryptTest {
 //
 //    static RestTemplate restTemplate = new RestTemplate();
 //
-//
-//    public static void main(String[] args) throws JsonProcessingException {
-//
+//    public String decryptingText(String aadhar) {
 //
 //        HttpHeaders jsonHeaders = new HttpHeaders();
 //        jsonHeaders.setContentType(MediaType.APPLICATION_JSON);
 //
 //        // JSON request body
-//        String encryptRequestBody = "{\"aadhaar\": \"" + "U2FsdGVkX18LMH7rIW6OTDKkw0NwPA2Xc3Gyb2551+U=" + "\"}";
+//        String encryptRequestBody = "{\"aadhaar\": \"" + aadhar + "\"}";
 //        System.out.println("encryptRequestBody : " + encryptRequestBody);
 //
 //        HttpEntity<String> encryptRequestEntity = new HttpEntity<>(encryptRequestBody, jsonHeaders);
-//        System.out.println("encryptRequestEntity :" +encryptRequestEntity);
+//        System.out.println("encryptRequestEntity :" + encryptRequestEntity);
 //
-//        ResponseEntity<String> decryptedAadhaar = restTemplate.exchange("https://ladkibahinapi.alphaware.io/user/decrypt-cypher", HttpMethod.POST, encryptRequestEntity, String.class);
+//        ResponseEntity<String> decryptedAadhaar = restTemplate.exchange("https://ladkibahinapi.alphaware.io/user/decrypt-cyphe", HttpMethod.POST, encryptRequestEntity, String.class);
 //
 //        if (decryptedAadhaar.getStatusCode() != HttpStatus.OK) {
 //            throw new ResourceNotFound("Failed to decrypt Aadhaar number. Status code: " + decryptedAadhaar.getStatusCode());
@@ -35,6 +34,12 @@
 //        JSONObject data = jsonObject.getJSONObject("data");
 //        String aadhaarValue = data.getString("aadhaar");
 //        System.out.println("Aadhaar value: " + aadhaarValue);
+//
+//        return aadhaarValue;
+//
+//    }
+//
+////    public static void main(String[] args) throws JsonProcessingException {
 //
 ////        String requestBody = generateTokenService.GenerateTokenValuesUsignAadhar(aadhaarValue);
 ////
@@ -67,11 +72,6 @@
 ////
 ////
 //
-//
-//
-//
-//
-//
 ////        HttpHeaders jsonHeaders = new HttpHeaders();
 ////        jsonHeaders.setContentType(MediaType.APPLICATION_JSON);
 ////        // JSON request body
@@ -94,5 +94,5 @@
 ////        JSONObject data = jsonObject.getJSONObject("data");
 ////        String aadhaarValue = data.getString("aadhaar");
 ////        System.out.println("Aadhaar value: " + aadhaarValue);
-//    }
+////    }
 //}
