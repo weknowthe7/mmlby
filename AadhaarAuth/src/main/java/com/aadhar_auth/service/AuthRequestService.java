@@ -8,9 +8,6 @@ import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
-
 @Service
 @RequiredArgsConstructor
 public class AuthRequestService {
@@ -40,7 +37,7 @@ public class AuthRequestService {
             System.out.println("encryptRequestBody : " + encryptRequestBody);
 
             HttpEntity<String> encryptRequestEntity = new HttpEntity<>(encryptRequestBody, jsonHeaders);
-            System.out.println("encryptRequestEntity :" +encryptRequestEntity);
+            System.out.println("encryptRequestEntity :" + encryptRequestEntity);
 
             ResponseEntity<String> decryptedAadhaar = restTemplate.exchange(decryptionURl, HttpMethod.POST, encryptRequestEntity, String.class);
 
@@ -50,6 +47,14 @@ public class AuthRequestService {
 
             JSONObject jsonObject = new JSONObject(decryptedAadhaar.getBody());
             System.out.println("jsonObject : " + decryptedAadhaar.getBody());
+
+            int statusValue = jsonObject.getInt("status");
+            System.out.println("statusValue : " + statusValue);
+
+            if (statusValue == 0) {
+                throw new ResourceNotFound(jsonObject.getString("message"));
+            }
+
             JSONObject data = jsonObject.getJSONObject("data");
             String aadhaarValue = data.getString("aadhaar");
             System.out.println("Aadhaar value: " + aadhaarValue);
@@ -84,7 +89,7 @@ public class AuthRequestService {
             System.out.println("encryptRequestBody : " + encryptRequestBody);
 
             HttpEntity<String> encryptRequestEntity = new HttpEntity<>(encryptRequestBody, jsonHeaders);
-            System.out.println("encryptRequestEntity :" +encryptRequestEntity);
+            System.out.println("encryptRequestEntity :" + encryptRequestEntity);
 
             ResponseEntity<String> decryptedAadhaar = restTemplate.exchange(decryptionURl, HttpMethod.POST, encryptRequestEntity, String.class);
 
