@@ -8,32 +8,46 @@ import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
 @Service
 @RequiredArgsConstructor
 public class AuthRequestService {
 
     private final GenerateTokenValues generateTokenService;
     private final GenerateTokenForVerifyOTP generateTokenForVerifyOTP;
+    private final Random random = new Random();
 
     @Value("${aua.sendOtpUrl}")
-    private String auaURlForSendingOtp;
+    private List<String> auaURlForSendingOtp;
 
     @Value("${kua.verifyOTP}")
-    private String kuaURlForOtpVerification;
+    private List<String> kuaURlForOtpVerification;
 
     @Value("${decryptionURl}")
     private String decryptionURl;
 
     RestTemplate restTemplate = new RestTemplate();
 
-    public String sendOtpUsingAUAbyAadhaar(String aadhaar) throws Exception {
+    public String sendOtpUsingAUAbyAadhaar(String aadhaar, String captcha, String userAgent) throws Exception {
 
         try {
+
+            String randomUrlToSendOtp = getRandomUrlToSendOTP();
+            System.out.println("Random URl to send OTP : " + randomUrlToSendOtp);
+
             HttpHeaders jsonHeaders = new HttpHeaders();
             jsonHeaders.setContentType(MediaType.APPLICATION_JSON);
 
             // JSON request body
-            String encryptRequestBody = "{\"aadhaar\": \"" + aadhaar + "\"}";
+            String encryptRequestBody = "{"
+                    + "\"aadhaar\": \"" + aadhaar + "\", "
+                    + "\"captcha\": \"" + captcha + "\", "
+                    + "\"userAgent\": \"" + userAgent + "\""
+                    + "}";
+
             System.out.println("encryptRequestBody : " + encryptRequestBody);
 
             HttpEntity<String> encryptRequestEntity = new HttpEntity<>(encryptRequestBody, jsonHeaders);
@@ -67,7 +81,7 @@ public class AuthRequestService {
             headers.setContentType(MediaType.APPLICATION_XML);
 
             HttpEntity<String> requestEntity = new HttpEntity<>(requestBody, headers);
-            String auaResponse = restTemplate.postForObject(auaURlForSendingOtp, requestEntity, String.class);
+            String auaResponse = restTemplate.postForObject(randomUrlToSendOtp, requestEntity, String.class);
 
             System.out.println("auaXMLResponse " + auaResponse);
 
@@ -81,6 +95,9 @@ public class AuthRequestService {
     public String verifyOTPByKUA(String aadhaar, String otp) throws Exception {
 
         try {
+            String randomUrlToVerifyOtp = getRandomUrlToVerifyOTP();
+            System.out.println("Random URl to verify OTP : " + randomUrlToVerifyOtp);
+
             HttpHeaders jsonHeaders = new HttpHeaders();
             jsonHeaders.setContentType(MediaType.APPLICATION_JSON);
 
@@ -111,11 +128,29 @@ public class AuthRequestService {
             headers.setContentType(MediaType.APPLICATION_XML);
 
             HttpEntity<String> requestEntity = new HttpEntity<>(kuaRequestBody, headers);
-            String kuaXMLResponse = restTemplate.postForObject(kuaURlForOtpVerification, requestEntity, String.class);
+            String kuaXMLResponse = restTemplate.postForObject(randomUrlToVerifyOtp, requestEntity, String.class);
             System.out.println("kuaXMLResponse : " + kuaXMLResponse);
             return kuaXMLResponse;
         } catch (ResourceNotFound ex) {
             throw new ResourceNotFound(ex.getMessage());
         }
+    }
+
+    public String getRandomUrlToSendOTP() {
+        List<String> auaUrlList = new ArrayList<>();
+        auaUrlList.add("https://aua25.maharashtra.gov.in/aua25/aua/rest/authreqv2");
+        auaUrlList.add("https://aua26.maharashtra.gov.in/aua26/aua/rest/authreqv2");
+        auaUrlList.add("https://aua27.maharashtra.gov.in/aua27/aua/rest/authreqv2");
+
+        return auaUrlList.get(random.nextInt(auaUrlList.size()));
+    }
+
+    public String getRandomUrlToVerifyOTP() {
+        List<String> kuaUrlList = new ArrayList<>();
+        kuaUrlList.add("https://kua.maharashtra.gov.in/kua25/KUA/rest/kycreq");
+        kuaUrlList.add("https://kua25.maharashtra.gov.in/kua25/KUA/rest/kycreq");
+        kuaUrlList.add("https://kuanew25.maharashtra.gov.in:8443/kua25/KUA/rest/kycreq");
+
+        return kuaUrlList.get(random.nextInt(kuaUrlList.size()));
     }
 }
