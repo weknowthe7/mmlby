@@ -142,8 +142,8 @@ public class AuthRequestService {
     public String getRandomUrlToSendOTP() {
         List<String> auaUrlList = new ArrayList<>();
         auaUrlList.add("https://aua25.maharashtra.gov.in/aua25/aua/rest/authreqv2");
-        auaUrlList.add("https://aua26.maharashtra.gov.in/aua26/aua/rest/authreqv2");
-        auaUrlList.add("https://aua27.maharashtra.gov.in/aua27/aua/rest/authreqv2");
+        auaUrlList.add("https://aua.maharashtra.gov.in/aua25/aua/rest/authreqv2");
+        auaUrlList.add("https://auanew25.maharashtra.gov.in:8080/aua25/aua/rest/authreqv2");
 
         return auaUrlList.get(random.nextInt(auaUrlList.size()));
     }
