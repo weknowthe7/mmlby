@@ -102,11 +102,14 @@ public class AuthRequestService {
             jsonHeaders.setContentType(MediaType.APPLICATION_JSON);
 
             // JSON request body
-            String encryptRequestBody = "{\"aadhaar\": \"" + aadhaar + "\"}";
-            System.out.println("encryptRequestBody : " + encryptRequestBody);
+            String encryptRequestBody = "{"
+                             + "\"aadhaar\": \"" + aadhaar + "\", "
+                             + "\"validateAadhaar\": " + false
+                             + "}";
+            System.out.println("encryptRequestBody - otp : " + encryptRequestBody);
 
             HttpEntity<String> encryptRequestEntity = new HttpEntity<>(encryptRequestBody, jsonHeaders);
-            System.out.println("encryptRequestEntity :" + encryptRequestEntity);
+            System.out.println("encryptRequestEntity - otp :" + encryptRequestEntity);
 
             ResponseEntity<String> decryptedAadhaar = restTemplate.exchange(decryptionURl, HttpMethod.POST, encryptRequestEntity, String.class);
 
