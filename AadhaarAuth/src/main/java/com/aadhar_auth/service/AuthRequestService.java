@@ -44,7 +44,7 @@ public class AuthRequestService {
             // JSON request body
             String encryptRequestBody = "{"
                     + "\"aadhaar\": \"" + aadhaar + "\", "
-                    + "\"captcha\": \"" + captcha + "\", "
+                    + "\"captchaCode\": \"" + captcha + "\", "
                     + "\"userAgent\": \"" + userAgent + "\""
                     + "}";
 
