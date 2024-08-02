@@ -32,15 +32,17 @@ public class ParsingToJSON {
                 HttpHeaders jsonHeaders = new HttpHeaders();
                 jsonHeaders.setContentType(MediaType.APPLICATION_JSON);
                 // JSON request body
-                String decryptRequestBody =
-                        "{\"aadhaar\": \"" + sendOtpResponse.getUidData().getUid() + "\"}";
+                String decryptRequestBody = "{"
+                        + "\"aadhaar\": \"" + sendOtpResponse.getUidData().getUid() + "\", "
+                        + "\"validateAadhaar\": " + false
+                        + "}";
+
                 System.out.println("decryptRequestBody : " + decryptRequestBody);
 
                 HttpEntity<String> decryptRequestEntity = new HttpEntity<>(decryptRequestBody, jsonHeaders);
                 System.out.println("decryptRequestEntity :" + decryptRequestEntity);
 
-                ResponseEntity<String> encryptedAadhaar = restTemplate.exchange(encryptionURl,
-                        HttpMethod.POST, decryptRequestEntity, String.class);
+                ResponseEntity<String> encryptedAadhaar = restTemplate.exchange(encryptionURl, HttpMethod.POST, decryptRequestEntity, String.class);
 
                 if (encryptedAadhaar.getStatusCode() != HttpStatus.OK) {
                     throw new ResourceNotFound("Failed to decrypt Aadhaar number. Status code: " + encryptedAadhaar.getStatusCode());

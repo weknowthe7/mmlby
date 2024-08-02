@@ -21,9 +21,11 @@ public class AadhaarAuthController {
     private final ParsingToJSON parsingToJSON;
 
     @PostMapping("/aadhaar-auth")
-    public ResponseEntity<SendOtpResponseDTO> sendOtp(@RequestParam String aadhaar) throws Exception {
+    public ResponseEntity<SendOtpResponseDTO> sendOtp(@RequestParam String aadhaar,
+                                                      @RequestParam String captcha,
+                                                      @RequestParam String userAgent) throws Exception {
 
-        String xmlResponse = authRequestService.sendOtpUsingAUAbyAadhaar(aadhaar);
+        String xmlResponse = authRequestService.sendOtpUsingAUAbyAadhaar(aadhaar,captcha,userAgent);
 
         XmlMapper xmlMapper = new XmlMapper();
         SendOtpResponseDTO sendOtpResponse = xmlMapper.readValue(xmlResponse, SendOtpResponseDTO.class);
