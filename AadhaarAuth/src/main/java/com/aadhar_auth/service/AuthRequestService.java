@@ -146,14 +146,14 @@ public class AuthRequestService {
         auaUrlList.add("https://auanew25.maharashtra.gov.in:8080/aua25/aua/rest/authreqv2");
 
 //         return auaUrlList.get(random.nextInt(auaUrlList.size()));
-        return "https://aua25.maharashtra.gov.in/aua25/aua/rest/authreqv2";
+        return "https://aua.maharashtra.gov.in/aua25/aua/rest/authreqv2";
     }
 
     public String getRandomUrlToVerifyOTP() {
         List<String> kuaUrlList = new ArrayList<>();
         kuaUrlList.add("https://kua25.maharashtra.gov.in/kua25/KUA/rest/kycreq"); // working
         kuaUrlList.add("https://kua.maharashtra.gov.in/kua25/KUA/rest/kycreq"); // N-Working
-        kuaUrlList.add("https://kuanew25.maharashtra.gov.in:8443/kua25/KUA/rest/kycreq");
+        kuaUrlList.add("https://kuanew25.maharashtra.gov.in:8443/kua25/KUA/rest/kycreq"); Working
 
 //         return kuaUrlList.get(random.nextInt(kuaUrlList.size()));
         return "https://kuanew25.maharashtra.gov.in:8443/kua25/KUA/rest/kycreq";
