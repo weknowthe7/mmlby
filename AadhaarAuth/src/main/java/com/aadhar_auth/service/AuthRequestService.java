@@ -153,7 +153,7 @@ public class AuthRequestService {
         List<String> kuaUrlList = new ArrayList<>();
         kuaUrlList.add("https://kua25.maharashtra.gov.in/kua25/KUA/rest/kycreq"); // working
         kuaUrlList.add("https://kua.maharashtra.gov.in/kua25/KUA/rest/kycreq"); // N-Working
-        kuaUrlList.add("https://kuanew25.maharashtra.gov.in:8443/kua25/KUA/rest/kycreq"); Working
+        kuaUrlList.add("https://kuanew25.maharashtra.gov.in:8443/kua25/KUA/rest/kycreq"); // Working
 
 //         return kuaUrlList.get(random.nextInt(kuaUrlList.size()));
         return "https://kuanew25.maharashtra.gov.in:8443/kua25/KUA/rest/kycreq";
