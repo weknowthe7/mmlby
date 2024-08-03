@@ -145,7 +145,8 @@ public class AuthRequestService {
 //         auaUrlList.add("https://aua.maharashtra.gov.in/aua25/aua/rest/authreqv2"); // N-Working
         auaUrlList.add("https://auanew25.maharashtra.gov.in:8080/aua25/aua/rest/authreqv2"); // Working
 
-        return auaUrlList.get(random.nextInt(auaUrlList.size()));
+        return "https://aua25.maharashtra.gov.in/aua25/aua/rest/authreqv2";
+//         return auaUrlList.get(random.nextInt(auaUrlList.size()));
     }
 
     public String getRandomUrlToVerifyOTP() {
