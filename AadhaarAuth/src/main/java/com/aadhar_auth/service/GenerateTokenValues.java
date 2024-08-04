@@ -21,6 +21,8 @@ import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
 import java.util.Base64;
 import java.util.Random;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 
 @Service
 public class GenerateTokenValues {
@@ -46,24 +48,34 @@ public class GenerateTokenValues {
     @Value("${aua.ch}")
     private String chapter;
 
-    static Random randomNo = new Random();
-    static long randomTxnNO = randomNo.nextInt(999999999);
+    static Random random = new Random();
 
-    static String txn = "OTP-Alpha-"+randomTxnNO;
+    private static String generateUniqueTxnId() {
+        String timestamp = new SimpleDateFormat("yyyyMMddHHmmssSSS").format(new Date());
+        String randomTxnNO = String.valueOf(random.nextInt(1000000)); // Adjust the upper limit as needed
+        return "OTP-Alpha-" + timestamp + "-" + randomTxnNO;
+    }
+
+
+
+    static String txn = generateUniqueTxnId();
 
     private static String encUID;
 
-    public String GenerateTokenValuesUsignAadhar(String aadhar) throws Exception {
+    
+
+
+    public String GenerateTokenValuesUsignAadhar(String aadhar, String sauCodeString) throws Exception {
 
         Key key = generateSessionKey(256);
         String token = generateToken(key, aadhar);
-        System.out.println("Token : " + token);
+       
 
         String kuaSKey =
                 new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(key
                         , "/app/DIT.cer")));
 
-        System.out.println("KUASKEY : " + kuaSKey);
+        // System.out.println("KUASKEY : " + kuaSKey);
 
         StringBuilder pidBlock = new StringBuilder();
         AESCipher aesCipher = new AESCipher();
@@ -91,9 +103,9 @@ public class GenerateTokenValues {
         byte[] aad = generateaad(timeStamp);
 
 
-        System.out.println("OTP-Alpha-"+randomTxnNO);
-        System.out.println("Data : " + encryptPIDBlock);
-        System.out.println("SKEY : " + sKey);
+        // System.out.println("OTP-Alpha-"+randomTxnNO);
+        // System.out.println("Data : " + encryptPIDBlock);
+        // System.out.println("SKEY : " + sKey);
 
         byte[] encHashPIDBlock = encryptDecryptUsingSessionKey(pid_blockHash, key.getEncoded(), timeStamp, iv, aad);
 
@@ -105,7 +117,7 @@ public class GenerateTokenValues {
         xmlBuilder.append("<Auth xmlns=\"").append(xmlnsURI).append("\">");
         xmlBuilder.append("<Txn>").append(txn).append("</Txn>");
         xmlBuilder.append("<Ver>").append(version).append("</Ver>");
-        xmlBuilder.append("<SubAUACode>0000150000</SubAUACode>");
+        xmlBuilder.append("<SubAUACode>").append(sauCodeString).append("</SubAUACode>");
         xmlBuilder.append("<AUAToken>").append(token).append("</AUAToken>");
         xmlBuilder.append("<AUASkey>").append(kuaSKey).append("</AUASkey>");
         xmlBuilder.append("<ReqType>").append(reqType).append("</ReqType>");

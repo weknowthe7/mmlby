@@ -28,6 +28,7 @@ public class AuthRequestService {
 
     @Value("${decryptionURl}")
     private String decryptionURl;
+    
 
     RestTemplate restTemplate = new RestTemplate();
 
@@ -35,8 +36,21 @@ public class AuthRequestService {
 
         try {
 
+             String sauCodeString;
+
+
             String randomUrlToSendOtp = getRandomUrlToSendOTP();
             System.out.println("Random URl to send OTP : " + randomUrlToSendOtp);
+
+
+            if ("https://auaqa.maharashtra.gov.in/aua/rest/authreqv2".equals(randomUrlToSendOtp)) 
+            {
+                sauCodeString = "SAUAGOM001";
+            } else {
+                sauCodeString = "0000150000";
+            }
+
+            
 
             HttpHeaders jsonHeaders = new HttpHeaders();
             jsonHeaders.setContentType(MediaType.APPLICATION_JSON);
@@ -74,7 +88,7 @@ public class AuthRequestService {
             String aadhaarValue = data.getString("aadhaar");
             System.out.println("Aadhaar value: " + aadhaarValue);
 
-            String requestBody = generateTokenService.GenerateTokenValuesUsignAadhar(aadhaarValue);
+            String requestBody = generateTokenService.GenerateTokenValuesUsignAadhar(aadhaarValue,sauCodeString);
 
             System.out.println("AuaRequestBody : " + requestBody);
 
@@ -93,10 +107,29 @@ public class AuthRequestService {
 
     }
 
-    public String verifyOTPByKUA(String aadhaar, String otp) throws Exception {
+    public String verifyOTPByKUA(String aadhaar, String otp, String xmlns) throws Exception {
 
         try {
-            String randomUrlToVerifyOtp = getRandomUrlToVerifyOTP();
+
+            String randomUrlToVerifyOtp;
+            String ranCode;
+
+            
+
+
+            if ("https://auaqa.maharashtra.gov.in/aua/rest/authreqv2".equals(xmlns)) 
+                 {
+                    randomUrlToVerifyOtp = specidicURlToVerify(); 
+                    ranCode = "SAUAGOM001";
+
+                } else 
+                {
+                    randomUrlToVerifyOtp = getRandomUrlToVerifyOTP();
+                    ranCode = "0000150000";
+
+                }
+
+
             System.out.println("Random URl to verify OTP : " + randomUrlToVerifyOtp);
 
             HttpHeaders jsonHeaders = new HttpHeaders();
@@ -124,7 +157,7 @@ public class AuthRequestService {
             String aadhaarValue = data.getString("aadhaar");
             System.out.println("Aadhaar value: " + aadhaarValue);
 
-            String kuaRequestBody = generateTokenForVerifyOTP.generateTknReqBodyForOtpVerification(aadhaarValue, otp);
+            String kuaRequestBody = generateTokenForVerifyOTP.generateTknReqBodyForOtpVerification(aadhaarValue, otp,ranCode);
 
             System.out.println("KuaRequestBody : " + kuaRequestBody);
 
@@ -140,22 +173,28 @@ public class AuthRequestService {
         }
     }
 
+  
+
+
     public String getRandomUrlToSendOTP() {
         List<String> auaUrlList = new ArrayList<>();
-        auaUrlList.add("https://aua25.maharashtra.gov.in/aua25/aua/rest/authreqv2"); // working
-//         auaUrlList.add("https://aua.maharashtra.gov.in/aua25/aua/rest/authreqv2"); // N-Working
-        auaUrlList.add("https://auanew25.maharashtra.gov.in:8080/aua25/aua/rest/authreqv2"); // Working
-
-        return "https://aua.maharashtra.gov.in/aua25/aua/rest/authreqv2";
-//         return auaUrlList.get(random.nextInt(auaUrlList.size()));
-    }
+        auaUrlList.add("https://aua25.maharashtra.gov.in/aua25/aua/rest/authreqv2"); // working 1
+        auaUrlList.add("https://auaqa.maharashtra.gov.in/aua/rest/authreqv2"); // 3
+        auaUrlList.add("https://auanew25.maharashtra.gov.in:8080/aua25/aua/rest/authreqv2"); // Working 2
+        return auaUrlList.get(random.nextInt(auaUrlList.size()));
+    } 
 
     public String getRandomUrlToVerifyOTP() {
         List<String> kuaUrlList = new ArrayList<>();
-        kuaUrlList.add("https://kua25.maharashtra.gov.in/kua25/KUA/rest/kycreq"); // working
-//         kuaUrlList.add("https://kua.maharashtra.gov.in/kua25/KUA/rest/kycreq"); // N-Working
-        kuaUrlList.add("https://kuanew25.maharashtra.gov.in:8443/kua25/KUA/rest/kycreq"); // Working
+        kuaUrlList.add("https://kua25.maharashtra.gov.in/kua25/KUA/rest/kycreq"); //1
+        kuaUrlList.add("https://kua.maharashtra.gov.in/kua25/KUA/rest/kycreq"); 
+        kuaUrlList.add("https://kuanew25.maharashtra.gov.in:8443/kua25/KUA/rest/kycreq"); // 2
+
 
         return kuaUrlList.get(random.nextInt(kuaUrlList.size()));
+    }
+
+    public String specidicURlToVerify() {
+        return "https://kuaqa.maharashtra.gov.in/kua25/KUA/rest/kycreq";
     }
 }

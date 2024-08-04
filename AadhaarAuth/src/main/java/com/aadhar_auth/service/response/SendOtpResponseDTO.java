@@ -1,9 +1,11 @@
 package com.aadhar_auth.service.response;
 
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
+import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
 import lombok.Data;
 
 @Data
+@JacksonXmlRootElement(localName = "AuthRes")
 public class SendOtpResponseDTO {
 
     @JacksonXmlProperty(localName = "DeviceId")
@@ -24,6 +26,6 @@ public class SendOtpResponseDTO {
     @JacksonXmlProperty(localName = "OtpRet")
     private String otpRet;
 
+    // This will hold the namespace value
+    private String xmlns;
 }
-
-

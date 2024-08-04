@@ -32,7 +32,7 @@ public class GenerateTokenForVerifyOTP {
 
     private static String txn = "UKC:"+GenerateTokenValues.txn;
 
-    public String generateTknReqBodyForOtpVerification(String aadhaar, String otp) throws Exception {
+    public String generateTknReqBodyForOtpVerification(String aadhaar, String otp, String ranCode) throws Exception {
 
         Key key = generateSessionKey(256);
         String token = generateToken(key, aadhaar);
@@ -77,7 +77,13 @@ public class GenerateTokenForVerifyOTP {
         xmlBuilder.append("<appCode>KYCApp</appCode>");
         xmlBuilder.append("<Token>").append(token).append("</Token>");
         xmlBuilder.append("<KUASkey>").append(kuaSKey).append("</KUASkey>");
-        xmlBuilder.append("<sa>0000150000</sa>");
+
+
+        // dynamic OTP verification
+
+
+        // xmlBuilder.append("<sa>0000150000</sa>");
+        xmlBuilder.append("<sa>").append(ranCode).append("</sa>");
         xmlBuilder.append("<saTxn>").append(txn).append("</saTxn>");
         xmlBuilder.append("<Data type=\"X\">").append(encryptPIDBlock).append("</Data>");
         xmlBuilder.append("<Hmac>").append(encryptHashPIDBlock).append("</Hmac>");
