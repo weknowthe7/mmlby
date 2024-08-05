@@ -11,18 +11,11 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import com.fasterxml.jackson.databind.JsonNode;
-
-import com.fasterxml.jackson.databind.node.ObjectNode;
-
-
-import java.util.Iterator;
-import java.util.Map;
-
-
-
-
-
+import org.w3c.dom.Document;
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import java.io.StringReader;
+import org.xml.sax.InputSource;
 
 @RestController
 @RequiredArgsConstructor
@@ -32,25 +25,49 @@ public class AadhaarAuthController {
     private final AuthRequestService authRequestService;
     private final ParsingToJSON parsingToJSON;
 
+    // To manage Server load Balancer
+    // @GetMapping("/")
+    // public ResponseEntity<ApiResponse> rootEndpoint() {
+
+    //     String message = "Server is running -- " + LocalDateTime.now();
+    //     ApiResponse response = new ApiResponse();
+    //     response.setMessage(message);
+    //     response.setStatus(HttpStatus.OK);
+    //     response.setSuccess(true);
+
+    //     return ResponseEntity.ok()
+    //             .contentType(MediaType.APPLICATION_JSON)
+    //             .body(response);
+    // }
+
     @PostMapping("/aadhaar-auth")
     public ResponseEntity<SendOtpResponseDTO> sendOtp(@RequestParam String aadhaar,
-                                                  @RequestParam String captcha,
-                                                  @RequestParam String userAgent) throws Exception {
+                                                      @RequestParam String captcha,
+                                                      @RequestParam String userAgent) throws Exception {
+        String xmlResponse = authRequestService.sendOtpUsingAUAbyAadhaar(aadhaar, captcha, userAgent);
 
-            String xmlResponse = authRequestService.sendOtpUsingAUAbyAadhaar(aadhaar, captcha, userAgent);
+        // Extract the xmlns:ns2 attribute
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        DocumentBuilder builder = factory.newDocumentBuilder();
+        Document document = builder.parse(new InputSource(new StringReader(xmlResponse)));
 
+        String xmlnsValue = document.getDocumentElement().getAttribute("xmlns:ns2");
 
+        // Convert XML to SendOtpResponseDTO
+        XmlMapper xmlMapper = new XmlMapper();
+        SendOtpResponseDTO sendOtpResponse = xmlMapper.readValue(xmlResponse, SendOtpResponseDTO.class);
 
-            return new ResponseEntity<>(parsingToJSON.parseToJSON(xmlResponse), HttpStatus.OK);
+        // Set the extracted namespace value
+        sendOtpResponse.setXmlns(xmlnsValue);
+
+        return new ResponseEntity<>(sendOtpResponse, HttpStatus.OK);
     }
 
-    @PostMapping("aadhaar-verify")
-    public ResponseEntity<String> verifyOtp(@RequestParam String aadhaar, @RequestParam String otp, @RequestParam String xmlns) throws Exception {
-
-        String xmlResponse = authRequestService.verifyOTPByKUA(aadhaar, otp,xmlns);
-
+    @PostMapping("/aadhaar-verify")
+    public ResponseEntity<String> verifyOtp(@RequestParam String aadhaar,
+                                            @RequestParam String otp,
+                                            @RequestParam String xmlns) throws Exception {
+        String xmlResponse = authRequestService.verifyOTPByKUA(aadhaar, otp, xmlns);
         return new ResponseEntity<>(parsingToJSON.parseToJSON(xmlResponse), HttpStatus.OK);
     }
-
-
 }
