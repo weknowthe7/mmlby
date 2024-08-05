@@ -204,12 +204,12 @@ public class AuthRequestService {
         auaUrlList.add("https://auanew25.maharashtra.gov.in:8080/aua25/aua/rest/authreqv2"); // Working 2
         return auaUrlList.get(random.nextInt(auaUrlList.size()));
     }
+//         kuaUrlList.add("https://kuanew25.maharashtra.gov.in:8443/kua25/KUA/rest/kycreq"); // 2
 
     public String getRandomUrlToVerifyOTP() {
         List<String> kuaUrlList = new ArrayList<>();
         kuaUrlList.add("https://kua25.maharashtra.gov.in/kua25/KUA/rest/kycreq"); //1
         kuaUrlList.add("https://kua.maharashtra.gov.in/kua25/KUA/rest/kycreq");
-        kuaUrlList.add("https://kuanew25.maharashtra.gov.in:8443/kua25/KUA/rest/kycreq"); // 2
 
         return kuaUrlList.get(random.nextInt(kuaUrlList.size()));
     }
