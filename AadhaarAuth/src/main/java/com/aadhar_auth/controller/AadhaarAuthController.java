@@ -1,6 +1,7 @@
 package com.aadhar_auth.controller;
 import com.aadhar_auth.service.response.ApiResponse; 
-
+import com.aadhar_auth.exceptions.ResourceNotFound;
+import com.aadhar_auth.service.response.SendOtpResponseDTO;
 import org.springframework.http.MediaType;
 import com.aadhar_auth.service.AuthRequestService;
 import com.aadhar_auth.service.ParsingToJSON;
