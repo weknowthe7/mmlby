@@ -29,10 +29,8 @@ public class AadhaarAuthController {
     private final AuthRequestService authRequestService;
     private final ParsingToJSON parsingToJSON;
 
-
     @GetMapping("/")
     public ResponseEntity<ApiResponse> rootEndpoint() {
-
         String message = "Server is running -- " + LocalDateTime.now();
         ApiResponse response = new ApiResponse();
         response.setMessage(message);
@@ -44,36 +42,67 @@ public class AadhaarAuthController {
                 .body(response);
     }
 
-
-
     @PostMapping("/aadhaar-auth")
-    public ResponseEntity<SendOtpResponseDTO> sendOtp(@RequestParam String aadhaar,
-                                                      @RequestParam String captcha,
-                                                      @RequestParam String userAgent) throws Exception {
-        String xmlResponse = authRequestService.sendOtpUsingAUAbyAadhaar(aadhaar, captcha, userAgent);
+    public ResponseEntity<?> sendOtp(@RequestParam String aadhaar,
+                                     @RequestParam String captcha,
+                                     @RequestParam String userAgent) {
+        try {
+            String xmlResponse = authRequestService.sendOtpUsingAUAbyAadhaar(aadhaar, captcha, userAgent);
 
-        // Extract the xmlns:ns2 attribute
-        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-        DocumentBuilder builder = factory.newDocumentBuilder();
-        Document document = builder.parse(new InputSource(new StringReader(xmlResponse)));
+            // Extract the xmlns:ns2 attribute
+            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = factory.newDocumentBuilder();
+            Document document = builder.parse(new InputSource(new StringReader(xmlResponse)));
 
-        String xmlnsValue = document.getDocumentElement().getAttribute("xmlns:ns2");
+            String xmlnsValue = document.getDocumentElement().getAttribute("xmlns:ns2");
 
-        // Convert XML to SendOtpResponseDTO
-        XmlMapper xmlMapper = new XmlMapper();
-        SendOtpResponseDTO sendOtpResponse = xmlMapper.readValue(xmlResponse, SendOtpResponseDTO.class);
+            // Convert XML to SendOtpResponseDTO
+            XmlMapper xmlMapper = new XmlMapper();
+            SendOtpResponseDTO sendOtpResponse = xmlMapper.readValue(xmlResponse, SendOtpResponseDTO.class);
 
-        // Set the extracted namespace value
-        sendOtpResponse.setXmlns(xmlnsValue);
+            // Set the extracted namespace value
+            sendOtpResponse.setXmlns(xmlnsValue);
 
-        return new ResponseEntity<>(sendOtpResponse, HttpStatus.OK);
+            return new ResponseEntity<>(sendOtpResponse, HttpStatus.OK);
+        } catch (ResourceNotFound ex) {
+            ApiResponse response = new ApiResponse();
+            response.setMessage(ex.getMessage());
+            response.setStatus(HttpStatus.NOT_FOUND);
+            response.setSuccess(false);
+
+            return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
+        } catch (Exception ex) {
+            ApiResponse response = new ApiResponse();
+            response.setMessage("An error occurred while processing the request.");
+            response.setStatus(HttpStatus.INTERNAL_SERVER_ERROR);
+            response.setSuccess(false);
+
+            return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
 
     @PostMapping("/aadhaar-verify")
-    public ResponseEntity<String> verifyOtp(@RequestParam String aadhaar,
-                                            @RequestParam String otp,
-                                            @RequestParam String xmlns) throws Exception {
-        String xmlResponse = authRequestService.verifyOTPByKUA(aadhaar, otp, xmlns);
-        return new ResponseEntity<>(parsingToJSON.parseToJSON(xmlResponse), HttpStatus.OK);
+    public ResponseEntity<?> verifyOtp(@RequestParam String aadhaar,
+                                       @RequestParam String otp,
+                                       @RequestParam String xmlns) {
+        try {
+            String xmlResponse = authRequestService.verifyOTPByKUA(aadhaar, otp, xmlns);
+            return new ResponseEntity<>(parsingToJSON.parseToJSON(xmlResponse), HttpStatus.OK);
+        } catch (ResourceNotFound ex) {
+            ApiResponse response = new ApiResponse();
+            response.setMessage(ex.getMessage());
+            response.setStatus(HttpStatus.NOT_FOUND);
+            response.setSuccess(false);
+
+            return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
+        } catch (Exception ex) {
+            ApiResponse response = new ApiResponse();
+            response.setMessage("An error occurred while processing the request.");
+            response.setStatus(HttpStatus.INTERNAL_SERVER_ERROR);
+            response.setSuccess(false);
+
+            return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
 }
+
