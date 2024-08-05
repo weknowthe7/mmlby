@@ -87,7 +87,7 @@ public class AuthRequestService {
 
             return auaResponse;
         } catch (ResourceNotFound ex) {
-            throw new ResourceNotFound(ex.getMessage());
+            throw ex;
         }
 
     }
