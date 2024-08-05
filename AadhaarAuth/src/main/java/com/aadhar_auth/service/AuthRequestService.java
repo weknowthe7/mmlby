@@ -111,7 +111,7 @@ public class AuthRequestService {
             return modifiedAuaResponse;
         } catch (ResourceNotFound ex) {
 
-            throw new ResourceNotFound(ex.getMessage());
+            throw ex;
         }
     }
 
