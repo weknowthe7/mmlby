@@ -16,6 +16,8 @@ import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.StringReader;
 import org.xml.sax.InputSource;
+import org.springframework.web.bind.annotation.*;
+import java.time.LocalDateTime;
 
 @RestController
 @RequiredArgsConstructor
@@ -25,7 +27,7 @@ public class AadhaarAuthController {
     private final AuthRequestService authRequestService;
     private final ParsingToJSON parsingToJSON;
 
-    // To manage Server load Balancer
+
     @GetMapping("/")
     public ResponseEntity<ApiResponse> rootEndpoint() {
 
@@ -39,6 +41,8 @@ public class AadhaarAuthController {
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(response);
     }
+
+
 
     @PostMapping("/aadhaar-auth")
     public ResponseEntity<SendOtpResponseDTO> sendOtp(@RequestParam String aadhaar,
