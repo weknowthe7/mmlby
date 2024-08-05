@@ -118,13 +118,13 @@ public class AuthRequestService {
             String randomUrlToVerifyOtp;
             String ranCode;
 
-            if ("https://auaqa.maharashtra.gov.in/aua/rest/authreqv2".equals(xmlns)) {
-                randomUrlToVerifyOtp = specidicURlToVerify();
-                ranCode = "SAUAGOM001";
-            } else {
+            // if ("https://auaqa.maharashtra.gov.in/aua/rest/authreqv2".equals(xmlns)) {
+            //     randomUrlToVerifyOtp = specidicURlToVerify();
+            //     ranCode = "SAUAGOM001";
+            // } else {
                 randomUrlToVerifyOtp = getRandomUrlToVerifyOTP();
                 ranCode = "0000150000";
-            }
+            // }
 
             System.out.println("Random URL to verify OTP: " + randomUrlToVerifyOtp);
 
@@ -196,10 +196,11 @@ public class AuthRequestService {
         return stringWriter.toString();
     }
 
+        // auaUrlList.add("https://auaqa.maharashtra.gov.in/aua/rest/authreqv2"); // 3
+
     public String getRandomUrlToSendOTP() {
         List<String> auaUrlList = new ArrayList<>();
         auaUrlList.add("https://aua25.maharashtra.gov.in/aua25/aua/rest/authreqv2"); // working 1
-        auaUrlList.add("https://auaqa.maharashtra.gov.in/aua/rest/authreqv2"); // 3
         auaUrlList.add("https://auanew25.maharashtra.gov.in:8080/aua25/aua/rest/authreqv2"); // Working 2
         return auaUrlList.get(random.nextInt(auaUrlList.size()));
     }
