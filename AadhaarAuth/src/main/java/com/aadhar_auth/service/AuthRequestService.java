@@ -113,7 +113,7 @@ public class AuthRequestService {
         return modifiedAuaResponse;
     } catch (ResourceNotFound ex) {
         System.out.println("Resource NotFound exception: " + ex.getMessage());
-        throw new ResourceNotFound("Application already submited for this aadhaar through mobile application"); // Re-throwing the same exception after logging it
+        throw ex; // Re-throwing the same exception after logging it
     } 
 }
 
