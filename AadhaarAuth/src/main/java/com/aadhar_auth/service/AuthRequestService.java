@@ -76,7 +76,6 @@ public class AuthRequestService {
 
             if (decryptedAadhaar.getStatusCode() != HttpStatus.OK) {
                 throw new ResourceNotFound("Failed to decrypt Aadhaar number. Status code: " + decryptedAadhaar.getStatusCode());
-                
             }
 
             JSONObject jsonObject = new JSONObject(decryptedAadhaar.getBody());
@@ -88,7 +87,7 @@ public class AuthRequestService {
             if (statusValue == 0) {
                 throw new ResourceNotFound(jsonObject.getString("message"));
             }
-         
+
             JSONObject data = jsonObject.getJSONObject("data");
             String aadhaarValue = data.getString("aadhaar");
             System.out.println("Aadhaar value: " + aadhaarValue);
@@ -110,8 +109,11 @@ public class AuthRequestService {
 
             return modifiedAuaResponse;
         } catch (ResourceNotFound ex) {
-            System.out.println("ex: " + auaResponse);
-            throw ex;
+            System.out.println("ResourceNotFound exception: " + ex.getMessage());
+            throw ex; // Re-throwing the same exception after logging it
+        } catch (Exception ex) {
+            System.out.println("General exception: " + ex.getMessage());
+            throw new RuntimeException("An error occurred while sending OTP: " + ex.getMessage(), ex);
         }
     }
 
@@ -167,9 +169,12 @@ public class AuthRequestService {
             System.out.println("kuaXMLResponse: " + kuaXMLResponse);
             return kuaXMLResponse;
         } catch (ResourceNotFound ex) {
-        System.out.println("ResourceNotFound exception: " + ex.getMessage());
-        throw ex; // Re-throwing the same exception after logging it
-    } 
+            System.out.println("ResourceNotFound exception: " + ex.getMessage());
+            throw ex; // Re-throwing the same exception after logging it
+        } catch (Exception ex) {
+            System.out.println("General exception: " + ex.getMessage());
+            throw new RuntimeException("An error occurred while verifying OTP: " + ex.getMessage(), ex);
+        }
     }
 
     // Method to add URL parameter to the XML response
@@ -199,8 +204,6 @@ public class AuthRequestService {
         return stringWriter.toString();
     }
 
-        // auaUrlList.add("https://auaqa.maharashtra.gov.in/aua/rest/authreqv2"); // 3
-
     public String getRandomUrlToSendOTP() {
         List<String> auaUrlList = new ArrayList<>();
         auaUrlList.add("https://aua25.maharashtra.gov.in/aua25/aua/rest/authreqv2"); // working 1
@@ -208,12 +211,10 @@ public class AuthRequestService {
         return auaUrlList.get(random.nextInt(auaUrlList.size()));
     }
 
-    // kuaUrlList.add("https://kuanew25.maharashtra.gov.in:8443/kua25/KUA/rest/kycreq"); // 2
     public String getRandomUrlToVerifyOTP() {
         List<String> kuaUrlList = new ArrayList<>();
         kuaUrlList.add("https://kua25.maharashtra.gov.in/kua25/KUA/rest/kycreq"); //1
         kuaUrlList.add("https://kua.maharashtra.gov.in/kua25/KUA/rest/kycreq");
-        
 
         return kuaUrlList.get(random.nextInt(kuaUrlList.size()));
     }
