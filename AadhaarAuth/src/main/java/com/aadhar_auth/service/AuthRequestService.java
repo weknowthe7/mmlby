@@ -110,7 +110,7 @@ public class AuthRequestService {
 
             return modifiedAuaResponse;
         } catch (ResourceNotFound ex) {
-
+            System.out.println("ex: " + auaResponse);
             throw ex;
         }
     }
