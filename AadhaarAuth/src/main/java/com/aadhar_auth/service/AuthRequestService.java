@@ -86,7 +86,9 @@ public class AuthRequestService {
 
         if (statusValue == 0) {
             System.out.println("statusValue: " + statusValue);
-            throw new Exception(jsonObject.getString("message"));
+            // throw new Exception(jsonObject.getString("message"));
+            throw new ResourceNotFound(jsonObject.getString("message"));
+
         }
 
         JSONObject data = jsonObject.getJSONObject("data");
