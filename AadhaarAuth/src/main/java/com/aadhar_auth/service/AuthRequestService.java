@@ -43,8 +43,8 @@ public class AuthRequestService {
 
     RestTemplate restTemplate = new RestTemplate();
 
-    public String sendOtpUsingAUAbyAadhaar(String aadhaar, String captcha, String userAgent) {
-    try {
+    public String sendOtpUsingAUAbyAadhaar(String aadhaar, String captcha, String userAgent) throws Exception {
+        try {
         String sauCodeString;
 
         String randomUrlToSendOtp = getRandomUrlToSendOTP();
@@ -86,7 +86,6 @@ public class AuthRequestService {
 
         if (statusValue == 0) {
             System.out.println("statusValue: " + statusValue);
-            // throw new Exception(jsonObject.getString("message"));
             throw new ResourceNotFound(jsonObject.getString("message"));
 
         }
