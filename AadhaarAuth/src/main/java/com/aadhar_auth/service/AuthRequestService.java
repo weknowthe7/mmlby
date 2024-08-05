@@ -12,6 +12,23 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+
+
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.transform.OutputKeys;
+import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerFactory;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import java.io.StringReader;
+import java.io.StringWriter;
+import org.xml.sax.InputSource;
+
+
+
 @Service
 @RequiredArgsConstructor
 public class AuthRequestService {
@@ -100,7 +117,10 @@ public class AuthRequestService {
 
             System.out.println("auaXMLResponse " + auaResponse);
 
-            return auaResponse;
+             String modifiedAuaResponse = addNewParameterToAuaResponse(auaResponse, "xmlns", randomUrlToSendOtp);
+
+
+            return modifiedAuaResponse;
         } catch (ResourceNotFound ex) {
             throw new ResourceNotFound(ex.getMessage());
         }
