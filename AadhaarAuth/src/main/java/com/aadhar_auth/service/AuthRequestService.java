@@ -43,75 +43,80 @@ public class AuthRequestService {
 
     RestTemplate restTemplate = new RestTemplate();
 
-    public String sendOtpUsingAUAbyAadhaar(String aadhaar, String captcha, String userAgent) throws Exception {
-        try {
-            String sauCodeString;
+    public String sendOtpUsingAUAbyAadhaar(String aadhaar, String captcha, String userAgent) {
+    try {
+        String sauCodeString;
 
-            String randomUrlToSendOtp = getRandomUrlToSendOTP();
-            System.out.println("Random URL to send OTP: " + randomUrlToSendOtp);
+        String randomUrlToSendOtp = getRandomUrlToSendOTP();
+        System.out.println("Random URL to send OTP: " + randomUrlToSendOtp);
 
-            // if ("https://auaqa.maharashtra.gov.in/aua/rest/authreqv2".equals(randomUrlToSendOtp)) {
-            //     sauCodeString = "SAUAGOM001";
-            // } else {
-                sauCodeString = "0000150000";
-            // }
+        // if ("https://auaqa.maharashtra.gov.in/aua/rest/authreqv2".equals(randomUrlToSendOtp)) {
+        //     sauCodeString = "SAUAGOM001";
+        // } else {
+            sauCodeString = "0000150000";
+        // }
 
-            HttpHeaders jsonHeaders = new HttpHeaders();
-            jsonHeaders.setContentType(MediaType.APPLICATION_JSON);
+        HttpHeaders jsonHeaders = new HttpHeaders();
+        jsonHeaders.setContentType(MediaType.APPLICATION_JSON);
 
-            // JSON request body
-            String encryptRequestBody = "{"
-                    + "\"aadhaar\": \"" + aadhaar + "\", "
-                    + "\"captchaCode\": \"" + captcha + "\", "
-                    + "\"userAgent\": \"" + userAgent + "\", "
-                    + "\"validateAadhaar\": " + true
-                    + "}";
+        // JSON request body
+        String encryptRequestBody = "{"
+                + "\"aadhaar\": \"" + aadhaar + "\", "
+                + "\"captchaCode\": \"" + captcha + "\", "
+                + "\"userAgent\": \"" + userAgent + "\", "
+                + "\"validateAadhaar\": " + true
+                + "}";
 
-            System.out.println("encryptRequestBody: " + encryptRequestBody);
+        System.out.println("encryptRequestBody: " + encryptRequestBody);
 
-            HttpEntity<String> encryptRequestEntity = new HttpEntity<>(encryptRequestBody, jsonHeaders);
-            System.out.println("encryptRequestEntity: " + encryptRequestEntity);
+        HttpEntity<String> encryptRequestEntity = new HttpEntity<>(encryptRequestBody, jsonHeaders);
+        System.out.println("encryptRequestEntity: " + encryptRequestEntity);
 
-            ResponseEntity<String> decryptedAadhaar = restTemplate.exchange(decryptionURl, HttpMethod.POST, encryptRequestEntity, String.class);
+        ResponseEntity<String> decryptedAadhaar = restTemplate.exchange(decryptionURl, HttpMethod.POST, encryptRequestEntity, String.class);
 
-            if (decryptedAadhaar.getStatusCode() != HttpStatus.OK) {
-                throw new ResourceNotFound("Failed to decrypt Aadhaar number. Status code: " + decryptedAadhaar.getStatusCode());
-            }
-
-            JSONObject jsonObject = new JSONObject(decryptedAadhaar.getBody());
-            System.out.println("jsonObject: " + decryptedAadhaar.getBody());
-
-            int statusValue = jsonObject.getInt("status");
-            System.out.println("statusValue: " + statusValue);
-
-            if (statusValue == 0) {
-                throw new ResourceNotFound(jsonObject.getString("message"));
-            }
-
-            JSONObject data = jsonObject.getJSONObject("data");
-            String aadhaarValue = data.getString("aadhaar");
-            System.out.println("Aadhaar value: " + aadhaarValue);
-
-            String requestBody = generateTokenService.GenerateTokenValuesUsignAadhar(aadhaarValue, sauCodeString);
-
-            System.out.println("AuaRequestBody: " + requestBody);
-
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_XML);
-
-            HttpEntity<String> requestEntity = new HttpEntity<>(requestBody, headers);
-            String auaResponse = restTemplate.postForObject(randomUrlToSendOtp, requestEntity, String.class);
-
-            System.out.println("auaXMLResponse: " + auaResponse);
-
-            // Add the URL parameter to the XML response
-            String modifiedAuaResponse = addUrlParameterToAuaResponse(auaResponse, "url", randomUrlToSendOtp);
-
-            return modifiedAuaResponse;
-        } catch (ResourceNotFound ex) {
-            throw new ResourceNotFound(ex.getMessage());
+        if (decryptedAadhaar.getStatusCode() != HttpStatus.OK) {
+            throw new ResourceNotFound("Failed to decrypt Aadhaar number. Status code: " + decryptedAadhaar.getStatusCode());
         }
+
+        JSONObject jsonObject = new JSONObject(decryptedAadhaar.getBody());
+        System.out.println("jsonObject: " + decryptedAadhaar.getBody());
+
+        int statusValue = jsonObject.getInt("status");
+        System.out.println("statusValue: " + statusValue);
+
+        if (statusValue == 0) {
+            throw new ResourceNotFound(jsonObject.getString("message"));
+        }
+
+        JSONObject data = jsonObject.getJSONObject("data");
+        String aadhaarValue = data.getString("aadhaar");
+        System.out.println("Aadhaar value: " + aadhaarValue);
+
+        String requestBody = generateTokenService.GenerateTokenValuesUsignAadhar(aadhaarValue, sauCodeString);
+
+        System.out.println("AuaRequestBody: " + requestBody);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_XML);
+
+        HttpEntity<String> requestEntity = new HttpEntity<>(requestBody, headers);
+        String auaResponse = restTemplate.postForObject(randomUrlToSendOtp, requestEntity, String.class);
+
+        System.out.println("auaXMLResponse: " + auaResponse);
+
+        // Add the URL parameter to the XML response
+        String modifiedAuaResponse = addUrlParameterToAuaResponse(auaResponse, "url", randomUrlToSendOtp);
+
+        return modifiedAuaResponse;
+    } catch (ResourceNotFound ex) {
+        System.out.println("ResourceNotFound exception: " + ex.getMessage());
+        throw ex; // Re-throwing the same exception after logging it
+    } catch (Exception ex) {
+        System.out.println("General exception: " + ex.getMessage());
+        throw new RuntimeException("An error occurred while sending OTP: " + ex.getMessage(), ex);
     }
+}
+
 
     public String verifyOTPByKUA(String aadhaar, String otp, String xmlns) throws Exception {
         try {
