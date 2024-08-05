@@ -11,18 +11,11 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import com.fasterxml.jackson.databind.JsonNode;
-
-import com.fasterxml.jackson.databind.node.ObjectNode;
-
-
-import java.util.Iterator;
-import java.util.Map;
-
-
-
-
-
+import org.w3c.dom.Document;
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import java.io.StringReader;
+import org.xml.sax.InputSource;
 
 @RestController
 @RequiredArgsConstructor
@@ -34,41 +27,32 @@ public class AadhaarAuthController {
 
     @PostMapping("/aadhaar-auth")
     public ResponseEntity<SendOtpResponseDTO> sendOtp(@RequestParam String aadhaar,
-                                                  @RequestParam String captcha,
-                                                  @RequestParam String userAgent) throws Exception {
+                                                      @RequestParam String captcha,
+                                                      @RequestParam String userAgent) throws Exception {
+        String xmlResponse = authRequestService.sendOtpUsingAUAbyAadhaar(aadhaar, captcha, userAgent);
 
-            String xmlResponse = authRequestService.sendOtpUsingAUAbyAadhaar(aadhaar, captcha, userAgent);
+        // Extract the xmlns:ns2 attribute
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        DocumentBuilder builder = factory.newDocumentBuilder();
+        Document document = builder.parse(new InputSource(new StringReader(xmlResponse)));
 
-            XmlMapper xmlMapper = new XmlMapper();
-            ObjectNode rootNode = (ObjectNode) xmlMapper.readTree(xmlResponse);
+        String xmlnsValue = document.getDocumentElement().getAttribute("xmlns:ns2");
 
-            // Extract the xmlns:* attribute
-            String xmlnsValue = null;
-            Iterator<Map.Entry<String, JsonNode>> fields = rootNode.fields();
-            while (fields.hasNext()) {
-                Map.Entry<String, JsonNode> entry = fields.next();
-                if (entry.getKey().startsWith("xmlns:")) {
-                    xmlnsValue = entry.getValue().asText();
-                    break;
-                }
-            }
+        // Convert XML to SendOtpResponseDTO
+        XmlMapper xmlMapper = new XmlMapper();
+        SendOtpResponseDTO sendOtpResponse = xmlMapper.readValue(xmlResponse, SendOtpResponseDTO.class);
 
-            // Convert XML to SendOtpResponseDTO
-            SendOtpResponseDTO sendOtpResponse = xmlMapper.treeToValue(rootNode, SendOtpResponseDTO.class);
+        // Set the extracted namespace value
+        sendOtpResponse.setXmlns(xmlnsValue);
 
-            // Set the extracted namespace value
-            sendOtpResponse.setXmlns(xmlnsValue);
-
-            return new ResponseEntity<>(sendOtpResponse, HttpStatus.OK);
+        return new ResponseEntity<>(sendOtpResponse, HttpStatus.OK);
     }
 
-    @PostMapping("aadhaar-verify")
-    public ResponseEntity<String> verifyOtp(@RequestParam String aadhaar, @RequestParam String otp, @RequestParam String xmlns) throws Exception {
-
-        String xmlResponse = authRequestService.verifyOTPByKUA(aadhaar, otp,xmlns);
-
+    @PostMapping("/aadhaar-verify")
+    public ResponseEntity<String> verifyOtp(@RequestParam String aadhaar,
+                                            @RequestParam String otp,
+                                            @RequestParam String xmlns) throws Exception {
+        String xmlResponse = authRequestService.verifyOTPByKUA(aadhaar, otp, xmlns);
         return new ResponseEntity<>(parsingToJSON.parseToJSON(xmlResponse), HttpStatus.OK);
     }
-
-
 }
