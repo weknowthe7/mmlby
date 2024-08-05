@@ -114,10 +114,7 @@ public class AuthRequestService {
     } catch (ResourceNotFound ex) {
         System.out.println("Resource NotFound exception: " + ex.getMessage());
         throw new ResourceNotFound("Application already submited for this aadhaar through mobile application"); // Re-throwing the same exception after logging it
-    } catch (Exception ex) {
-        System.out.println("General exception: " + ex.getMessage());
-        throw new Exception("Aadhar: " + ex.getMessage(), ex);
-    }
+    } 
 }
 
 
@@ -175,10 +172,7 @@ public class AuthRequestService {
         } catch (ResourceNotFound ex) {
         System.out.println("ResourceNotFound exception: " + ex.getMessage());
         throw ex; // Re-throwing the same exception after logging it
-    } catch (Exception ex) {
-        System.out.println("General exception: " + ex.getMessage());
-        throw new RuntimeException("An error occurred while sending OTP: " + ex.getMessage(), ex);
-    }
+    } 
     }
 
     // Method to add URL parameter to the XML response
