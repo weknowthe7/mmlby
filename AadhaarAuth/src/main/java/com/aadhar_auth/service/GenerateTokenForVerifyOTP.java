@@ -39,7 +39,7 @@ public class GenerateTokenForVerifyOTP {
         System.out.println("Token : " + token);
 
         String kuaSKey = new String(org.bouncycastle.util.encoders.Base64
-                .encode(encryptUsingPublicKEy(key, "/app/DIT.cer")));
+                .encode(encryptUsingPublicKEy(key, "/opt/aadharkyc/AadhaarAuth/DIT.cer")));
 
         System.out.println("KUASKEY : " + kuaSKey);
 
@@ -56,7 +56,7 @@ public class GenerateTokenForVerifyOTP {
 
         byte[] pid_blockHash = encrypt2_5(pidBlock.toString().getBytes(), key.getEncoded(), timeStamp);
         String encryptPIDBlock = new String(org.bouncycastle.util.encoders.Base64.encode(pid_blockHash));
-        String sKey = new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(key, "/app/uidai_auth_prod.cer")));
+        String sKey = new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(key, "/opt/aadharkyc/AadhaarAuth/uidai_auth_prod.cer")));
 
         byte[] iv = AESCipher.generateIv(timeStamp);
         byte[] aad = AESCipher.generateAad(timeStamp);
