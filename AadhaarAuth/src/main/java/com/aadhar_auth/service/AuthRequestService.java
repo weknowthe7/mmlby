@@ -82,9 +82,10 @@ public class AuthRequestService {
         System.out.println("jsonObject: " + decryptedAadhaar.getBody());
 
         int statusValue = jsonObject.getInt("status");
-        System.out.println("statusValue: " + statusValue);
+        // System.out.println("statusValue: " + statusValue);
 
         if (statusValue == 0) {
+            System.out.println("statusValue: " + statusValue);
             throw new ResourceNotFound(jsonObject.getString("message"));
         }
 
@@ -109,13 +110,14 @@ public class AuthRequestService {
 
         return modifiedAuaResponse;
     } catch (ResourceNotFound ex) {
-        System.out.println("ResourceNotFound exception: " + ex.getMessage());
-        throw ex; // Re-throwing the same exception after logging it
+        System.out.println("Resource NotFound exception: " + ex.getMessage());
+        throw new ResourceNotFound("Application already submited for this aadhaar through mobile application"); // Re-throwing the same exception after logging it
     } catch (Exception ex) {
         System.out.println("General exception: " + ex.getMessage());
-        throw new RuntimeException("An error occurred while sending OTP: " + ex.getMessage(), ex);
+        throw new RuntimeException("Aadhar: " + ex.getMessage(), ex);
     }
 }
+
 
 
     public String verifyOTPByKUA(String aadhaar, String otp, String xmlns) throws Exception {
