@@ -170,8 +170,12 @@ public class AuthRequestService {
             System.out.println("kuaXMLResponse: " + kuaXMLResponse);
             return kuaXMLResponse;
         } catch (ResourceNotFound ex) {
-            throw new ResourceNotFound(ex.getMessage());
-        }
+        System.out.println("ResourceNotFound exception: " + ex.getMessage());
+        throw ex; // Re-throwing the same exception after logging it
+    } catch (Exception ex) {
+        System.out.println("General exception: " + ex.getMessage());
+        throw new RuntimeException("An error occurred while sending OTP: " + ex.getMessage(), ex);
+    }
     }
 
     // Method to add URL parameter to the XML response
