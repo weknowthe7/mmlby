@@ -64,7 +64,7 @@ public class AuthRequestService {
                     + "\"aadhaar\": \"" + aadhaar + "\", "
                     + "\"captchaCode\": \"" + captcha + "\", "
                     + "\"userAgent\": \"" + userAgent + "\", "
-                    + "\"validateAadhaar\": " + false
+                    + "\"validateAadhaar\": " + true
                     + "}";
 
             System.out.println("encryptRequestBody: " + encryptRequestBody);
