@@ -8,6 +8,18 @@ import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.transform.OutputKeys;
+import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerFactory;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import java.io.StringReader;
+import java.io.StringWriter;
+import org.xml.sax.InputSource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -28,29 +40,21 @@ public class AuthRequestService {
 
     @Value("${decryptionURl}")
     private String decryptionURl;
-    
 
     RestTemplate restTemplate = new RestTemplate();
 
     public String sendOtpUsingAUAbyAadhaar(String aadhaar, String captcha, String userAgent) throws Exception {
-
         try {
-
-             String sauCodeString;
-
+            String sauCodeString;
 
             String randomUrlToSendOtp = getRandomUrlToSendOTP();
-            System.out.println("Random URl to send OTP : " + randomUrlToSendOtp);
+            System.out.println("Random URL to send OTP: " + randomUrlToSendOtp);
 
-
-            if ("https://auaqa.maharashtra.gov.in/aua/rest/authreqv2".equals(randomUrlToSendOtp)) 
-            {
-                sauCodeString = "SAUAGOM001";
-            } else {
+            // if ("https://auaqa.maharashtra.gov.in/aua/rest/authreqv2".equals(randomUrlToSendOtp)) {
+            //     sauCodeString = "SAUAGOM001";
+            // } else {
                 sauCodeString = "0000150000";
-            }
-
-            
+            // }
 
             HttpHeaders jsonHeaders = new HttpHeaders();
             jsonHeaders.setContentType(MediaType.APPLICATION_JSON);
@@ -60,13 +64,13 @@ public class AuthRequestService {
                     + "\"aadhaar\": \"" + aadhaar + "\", "
                     + "\"captchaCode\": \"" + captcha + "\", "
                     + "\"userAgent\": \"" + userAgent + "\", "
-                    + "\"validateAadhaar\": " + false
+                    + "\"validateAadhaar\": " + true
                     + "}";
 
-            System.out.println("encryptRequestBody : " + encryptRequestBody);
+            System.out.println("encryptRequestBody: " + encryptRequestBody);
 
             HttpEntity<String> encryptRequestEntity = new HttpEntity<>(encryptRequestBody, jsonHeaders);
-            System.out.println("encryptRequestEntity :" + encryptRequestEntity);
+            System.out.println("encryptRequestEntity: " + encryptRequestEntity);
 
             ResponseEntity<String> decryptedAadhaar = restTemplate.exchange(decryptionURl, HttpMethod.POST, encryptRequestEntity, String.class);
 
@@ -75,10 +79,10 @@ public class AuthRequestService {
             }
 
             JSONObject jsonObject = new JSONObject(decryptedAadhaar.getBody());
-            System.out.println("jsonObject : " + decryptedAadhaar.getBody());
+            System.out.println("jsonObject: " + decryptedAadhaar.getBody());
 
             int statusValue = jsonObject.getInt("status");
-            System.out.println("statusValue : " + statusValue);
+            System.out.println("statusValue: " + statusValue);
 
             if (statusValue == 0) {
                 throw new ResourceNotFound(jsonObject.getString("message"));
@@ -88,9 +92,9 @@ public class AuthRequestService {
             String aadhaarValue = data.getString("aadhaar");
             System.out.println("Aadhaar value: " + aadhaarValue);
 
-            String requestBody = generateTokenService.GenerateTokenValuesUsignAadhar(aadhaarValue,sauCodeString);
+            String requestBody = generateTokenService.GenerateTokenValuesUsignAadhar(aadhaarValue, sauCodeString);
 
-            System.out.println("AuaRequestBody : " + requestBody);
+            System.out.println("AuaRequestBody: " + requestBody);
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_XML);
@@ -98,52 +102,44 @@ public class AuthRequestService {
             HttpEntity<String> requestEntity = new HttpEntity<>(requestBody, headers);
             String auaResponse = restTemplate.postForObject(randomUrlToSendOtp, requestEntity, String.class);
 
-            System.out.println("auaXMLResponse " + auaResponse);
+            System.out.println("auaXMLResponse: " + auaResponse);
 
-            return auaResponse;
+            // Add the URL parameter to the XML response
+            String modifiedAuaResponse = addUrlParameterToAuaResponse(auaResponse, "url", randomUrlToSendOtp);
+
+            return modifiedAuaResponse;
         } catch (ResourceNotFound ex) {
             throw new ResourceNotFound(ex.getMessage());
         }
-
     }
 
     public String verifyOTPByKUA(String aadhaar, String otp, String xmlns) throws Exception {
-
         try {
-
             String randomUrlToVerifyOtp;
             String ranCode;
 
-            
+            // if ("https://auaqa.maharashtra.gov.in/aua/rest/authreqv2".equals(xmlns)) {
+            //     randomUrlToVerifyOtp = specidicURlToVerify();
+            //     ranCode = "SAUAGOM001";
+            // } else {
+                randomUrlToVerifyOtp = getRandomUrlToVerifyOTP();
+                ranCode = "0000150000";
+            // }
 
-
-            if ("https://auaqa.maharashtra.gov.in/aua/rest/authreqv2".equals(xmlns)) 
-                 {
-                    randomUrlToVerifyOtp = specidicURlToVerify(); 
-                    ranCode = "SAUAGOM001";
-
-                } else 
-                {
-                    randomUrlToVerifyOtp = getRandomUrlToVerifyOTP();
-                    ranCode = "0000150000";
-
-                }
-
-
-            System.out.println("Random URl to verify OTP : " + randomUrlToVerifyOtp);
+            System.out.println("Random URL to verify OTP: " + randomUrlToVerifyOtp);
 
             HttpHeaders jsonHeaders = new HttpHeaders();
             jsonHeaders.setContentType(MediaType.APPLICATION_JSON);
 
             // JSON request body
             String encryptRequestBody = "{"
-                             + "\"aadhaar\": \"" + aadhaar + "\", "
-                             + "\"validateAadhaar\": " + false
-                             + "}";
-            System.out.println("encryptRequestBody - otp : " + encryptRequestBody);
+                    + "\"aadhaar\": \"" + aadhaar + "\", "
+                    + "\"validateAadhaar\": " + false
+                    + "}";
+            System.out.println("encryptRequestBody - otp: " + encryptRequestBody);
 
             HttpEntity<String> encryptRequestEntity = new HttpEntity<>(encryptRequestBody, jsonHeaders);
-            System.out.println("encryptRequestEntity - otp :" + encryptRequestEntity);
+            System.out.println("encryptRequestEntity - otp: " + encryptRequestEntity);
 
             ResponseEntity<String> decryptedAadhaar = restTemplate.exchange(decryptionURl, HttpMethod.POST, encryptRequestEntity, String.class);
 
@@ -152,31 +148,57 @@ public class AuthRequestService {
             }
 
             JSONObject jsonObject = new JSONObject(decryptedAadhaar.getBody());
-            System.out.println("jsonObject : " + decryptedAadhaar.getBody());
+            System.out.println("jsonObject: " + decryptedAadhaar.getBody());
             JSONObject data = jsonObject.getJSONObject("data");
             String aadhaarValue = data.getString("aadhaar");
             System.out.println("Aadhaar value: " + aadhaarValue);
 
-            String kuaRequestBody = generateTokenForVerifyOTP.generateTknReqBodyForOtpVerification(aadhaarValue, otp,ranCode);
+            String kuaRequestBody = generateTokenForVerifyOTP.generateTknReqBodyForOtpVerification(aadhaarValue, otp, ranCode);
 
-            System.out.println("KuaRequestBody : " + kuaRequestBody);
+            System.out.println("KuaRequestBody: " + kuaRequestBody);
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_XML);
 
             HttpEntity<String> requestEntity = new HttpEntity<>(kuaRequestBody, headers);
             String kuaXMLResponse = restTemplate.postForObject(randomUrlToVerifyOtp, requestEntity, String.class);
-            System.out.println("kuaXMLResponse : " + kuaXMLResponse);
+            System.out.println("kuaXMLResponse: " + kuaXMLResponse);
             return kuaXMLResponse;
         } catch (ResourceNotFound ex) {
             throw new ResourceNotFound(ex.getMessage());
         }
     }
 
-  
+    // Method to add URL parameter to the XML response
+    private String addUrlParameterToAuaResponse(String xmlResponse, String paramName, String paramValue) throws Exception {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        DocumentBuilder builder = factory.newDocumentBuilder();
+        Document document = builder.parse(new InputSource(new StringReader(xmlResponse)));
 
+        // Create new parameter element
+        Element newElement = document.createElement(paramName);
+        newElement.appendChild(document.createTextNode(paramValue));
 
-     public String getRandomUrlToSendOTP() {
+        // Append the new element to the root element
+        document.getDocumentElement().appendChild(newElement);
+
+        // Convert the document back to a string
+        TransformerFactory transformerFactory = TransformerFactory.newInstance();
+        Transformer transformer = transformerFactory.newTransformer();
+        transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "no");
+        transformer.setOutputProperty(OutputKeys.METHOD, "xml");
+        transformer.setOutputProperty(OutputKeys.INDENT, "yes");
+        transformer.setOutputProperty(OutputKeys.ENCODING, "UTF-8");
+
+        StringWriter stringWriter = new StringWriter();
+        transformer.transform(new DOMSource(document), new StreamResult(stringWriter));
+
+        return stringWriter.toString();
+    }
+
+        // auaUrlList.add("https://auaqa.maharashtra.gov.in/aua/rest/authreqv2"); // 3
+
+    public String getRandomUrlToSendOTP() {
         List<String> auaUrlList = new ArrayList<>();
         auaUrlList.add("https://aua25.maharashtra.gov.in/aua25/aua/rest/authreqv2"); // working 1
         auaUrlList.add("https://auanew25.maharashtra.gov.in:8080/aua25/aua/rest/authreqv2"); // Working 2
@@ -187,11 +209,12 @@ public class AuthRequestService {
         List<String> kuaUrlList = new ArrayList<>();
         kuaUrlList.add("https://kua25.maharashtra.gov.in/kua25/KUA/rest/kycreq"); //1
         kuaUrlList.add("https://kua.maharashtra.gov.in/kua25/KUA/rest/kycreq");
+        kuaUrlList.add("https://kuanew25.maharashtra.gov.in:8443/kua25/KUA/rest/kycreq"); // 2
 
         return kuaUrlList.get(random.nextInt(kuaUrlList.size()));
     }
 
     public String specidicURlToVerify() {
-        return "https://kuaqa.maharashtra.gov.in/kua25/KUA/rest/kycreq";
+        return "https://kua.maharashtra.gov.in/kua25/KUA/rest/kycreq";
     }
 }
