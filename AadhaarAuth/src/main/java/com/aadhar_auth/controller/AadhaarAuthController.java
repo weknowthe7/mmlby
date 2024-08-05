@@ -39,9 +39,27 @@ public class AadhaarAuthController {
 
             String xmlResponse = authRequestService.sendOtpUsingAUAbyAadhaar(aadhaar, captcha, userAgent);
 
+            XmlMapper xmlMapper = new XmlMapper();
+            ObjectNode rootNode = (ObjectNode) xmlMapper.readTree(xmlResponse);
 
+            // Extract the xmlns:* attribute
+            String xmlnsValue = null;
+            Iterator<Map.Entry<String, JsonNode>> fields = rootNode.fields();
+            while (fields.hasNext()) {
+                Map.Entry<String, JsonNode> entry = fields.next();
+                if (entry.getKey().startsWith("xmlns:")) {
+                    xmlnsValue = entry.getValue().asText();
+                    break;
+                }
+            }
 
-            return new ResponseEntity<>(parsingToJSON.parseToJSON(xmlResponse), HttpStatus.OK);
+            // Convert XML to SendOtpResponseDTO
+            SendOtpResponseDTO sendOtpResponse = xmlMapper.treeToValue(rootNode, SendOtpResponseDTO.class);
+
+            // Set the extracted namespace value
+            sendOtpResponse.setXmlns(xmlnsValue);
+
+            return new ResponseEntity<>(sendOtpResponse, HttpStatus.OK);
     }
 
     @PostMapping("aadhaar-verify")
