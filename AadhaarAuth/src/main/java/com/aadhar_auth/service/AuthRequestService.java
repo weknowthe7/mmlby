@@ -86,7 +86,7 @@ public class AuthRequestService {
 
         if (statusValue == 0) {
             System.out.println("statusValue: " + statusValue);
-            throw new ResourceNotFound(jsonObject.getString("message"));
+            throw new Exception(jsonObject.getString("message"));
         }
 
         JSONObject data = jsonObject.getJSONObject("data");
@@ -114,10 +114,9 @@ public class AuthRequestService {
         throw new ResourceNotFound("Application already submited for this aadhaar through mobile application"); // Re-throwing the same exception after logging it
     } catch (Exception ex) {
         System.out.println("General exception: " + ex.getMessage());
-        throw new RuntimeException("Aadhar: " + ex.getMessage(), ex);
+        throw new Exception("Aadhar: " + ex.getMessage(), ex);
     }
 }
-
 
 
     public String verifyOTPByKUA(String aadhaar, String otp, String xmlns) throws Exception {
