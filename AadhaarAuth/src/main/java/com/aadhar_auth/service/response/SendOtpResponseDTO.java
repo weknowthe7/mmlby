@@ -31,7 +31,7 @@ public class SendOtpResponseDTO {
 
     
 
-      @JacksonXmlProperty(localName = "xmlns:ns2")
+      @JacksonXmlProperty(localName = "url")
     private String urlSent;
 
     // xmlns:ns2
