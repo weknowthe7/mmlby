@@ -50,11 +50,11 @@ public class AuthRequestService {
             String randomUrlToSendOtp = getRandomUrlToSendOTP();
             System.out.println("Random URL to send OTP: " + randomUrlToSendOtp);
 
-            if ("https://auaqa.maharashtra.gov.in/aua/rest/authreqv2".equals(randomUrlToSendOtp)) {
-                sauCodeString = "SAUAGOM001";
-            } else {
+            // if ("https://auaqa.maharashtra.gov.in/aua/rest/authreqv2".equals(randomUrlToSendOtp)) {
+            //     sauCodeString = "SAUAGOM001";
+            // } else {
                 sauCodeString = "0000150000";
-            }
+            // }
 
             HttpHeaders jsonHeaders = new HttpHeaders();
             jsonHeaders.setContentType(MediaType.APPLICATION_JSON);
@@ -215,6 +215,6 @@ public class AuthRequestService {
     }
 
     public String specidicURlToVerify() {
-        return "https://kuaqa.maharashtra.gov.in/kua25/KUA/rest/kycreq";
+        return "https://kua.maharashtra.gov.in/kua25/KUA/rest/kycreq";
     }
 }
