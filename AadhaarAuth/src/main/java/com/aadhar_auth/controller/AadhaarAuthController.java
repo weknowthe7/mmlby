@@ -9,6 +9,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -24,6 +25,7 @@ import java.time.LocalDateTime;
 @RestController
 @RequiredArgsConstructor
 @CrossOrigin(origins = "*")
+@Slf4j
 public class AadhaarAuthController {
 
     private final AuthRequestService authRequestService;
@@ -49,6 +51,7 @@ public class AadhaarAuthController {
     public ResponseEntity<?> sendOtp(@RequestParam String aadhaar,
                                      @RequestParam String captcha,
                                      @RequestParam String userAgent) {
+        log.info("Entered in sendOtp() with aadhaar: {}, captcha: {}, userAgent: {}", aadhaar, captcha, userAgent);
         try {
             String jsonResponse = authRequestService.sendOtpUsingAUAbyAadhaar(aadhaar, captcha, userAgent);
 
@@ -99,6 +102,7 @@ public class AadhaarAuthController {
     public ResponseEntity<?> verifyOtp(@RequestParam String aadhaar,
                                        @RequestParam String otp,
                                        @RequestParam String xmlns) {
+        log.info("Entered in verifyOtp() with aadhaar: {}, otp: {}, xmlns: {}", aadhaar, otp, xmlns);
         try {
             String xmlResponse = authRequestService.verifyOTPByKUA(aadhaar, otp, xmlns);
             String jsonResponse = parsingToJSON.parseToJSON(xmlResponse);

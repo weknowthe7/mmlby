@@ -2,6 +2,7 @@ package com.aadhar_auth.service;
 
 import com.aadhar_auth.exceptions.ResourceNotFound;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
@@ -27,6 +28,7 @@ import java.util.Random;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class AuthRequestService {
 
     private final GenerateTokenValues generateTokenService;
@@ -172,11 +174,14 @@ public class AuthRequestService {
 
             HttpEntity<String> requestEntity = new HttpEntity<>(kuaRequestBody, headers);
             String kuaXMLResponse = restTemplate.postForObject(randomUrlToVerifyOtp, requestEntity, String.class);
-            System.out.println("kuaXMLResponse: " + kuaXMLResponse);
+            log.info("kuaXMLResponse: {}", kuaXMLResponse);
+//            System.out.println("kuaXMLResponse: " + kuaXMLResponse);
             return kuaXMLResponse;
         } catch (ResourceNotFound ex) {
+            log.info("Exception message: {}", ex.getMessage());
             throw new ResourceNotFound(ex.getMessage());
         } catch (Exception ex) {
+            log.info("Exception message: {}", ex.getMessage());
             throw new RuntimeException("An error occurred while verifying OTP: " + ex.getMessage(), ex);
         }
     }
