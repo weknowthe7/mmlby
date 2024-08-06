@@ -199,9 +199,6 @@ public class AuthRequestService {
         return stringWriter.toString();
     }
 
-    //  ⁠https://aua25.maharashtra.gov.in/aua25/aua/rest/authreqv2
-
-
     public String getRandomUrlToSendOTP() {
         List<String> auaUrlList = new ArrayList<>();
         auaUrlList.add("https://aua25.maharashtra.gov.in/aua25/aua/rest/authreqv2"); // working 1
