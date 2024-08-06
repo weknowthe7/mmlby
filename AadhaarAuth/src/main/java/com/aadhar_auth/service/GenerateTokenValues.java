@@ -75,8 +75,9 @@ public class GenerateTokenValues {
         String token = generateToken(key, aadhar, txnNumber);
        
 
-        String kuaSKey = new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(key,"/Users/suryakant/Desktop/suryakant/Development/Vineet/LadkiBahinYojana/Code/Aadhaarkyc/DIT.cer")));
-         System.out.println("KUASKEY : " + kuaSKey);
+        String kuaSKey = new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(key,"/opt/aadharkyc/AadhaarAuth/DIT.cer")));
+
+        System.out.println("KUASKEY : " + kuaSKey);
 
         StringBuilder pidBlock = new StringBuilder();
         AESCipher aesCipher = new AESCipher();
