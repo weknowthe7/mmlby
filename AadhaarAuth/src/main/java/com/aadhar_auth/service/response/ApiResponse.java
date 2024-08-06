@@ -7,7 +7,7 @@ import org.springframework.http.HttpStatus;
 public class ApiResponse {
 
     private Boolean success;
-    private HttpStatus status;
+    private Integer status;
     private String message;
     private Object data;
 }

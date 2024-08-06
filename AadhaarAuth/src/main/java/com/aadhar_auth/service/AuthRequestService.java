@@ -86,7 +86,11 @@ public class AuthRequestService {
             System.out.println("statusValue: " + statusValue);
 
             if (statusValue == 0) {
-                throw new ResourceNotFound(jsonObject.getString("message"));
+                JSONObject jsonObjectError = new JSONObject(decryptedAadhaar.getBody());
+                jsonObjectError.put("status", 0);
+                jsonObjectError.put("data", JSONObject.NULL); // Represents 'null' in JSON
+                jsonObjectError.put("message", jsonObject.getString("message"));
+                return jsonObjectError.toString();
             }
 
             JSONObject data = jsonObject.getJSONObject("data");

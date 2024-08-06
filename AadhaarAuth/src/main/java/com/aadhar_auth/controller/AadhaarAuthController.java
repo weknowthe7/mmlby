@@ -37,7 +37,7 @@ public class AadhaarAuthController {
         String message = "Server is running -- " + LocalDateTime.now();
         ApiResponse response = new ApiResponse();
         response.setMessage(message);
-        response.setStatus(HttpStatus.OK);
+        response.setStatus(1);
         response.setSuccess(true);
 
         return ResponseEntity.ok()
@@ -56,13 +56,11 @@ public class AadhaarAuthController {
             int status = jsonNode.get("status").asInt();
 
             if (status == 0) {
-                String message = jsonNode.get("message").asText();
                 ApiResponse response = new ApiResponse();
-                response.setMessage(message);
-                response.setStatus(HttpStatus.CONFLICT);
-                response.setSuccess(false);
-
-                return new ResponseEntity<>(response, HttpStatus.CONFLICT);
+                response.setData(null);
+                response.setStatus(0);
+                response.setMessage(jsonNode.get("message").asText());
+                return new ResponseEntity<>(response, HttpStatus.OK);
             }
 
             String data = jsonNode.get("data").toString();
@@ -83,14 +81,14 @@ public class AadhaarAuthController {
         } catch (ResourceNotFound ex) {
             ApiResponse response = new ApiResponse();
             response.setMessage(ex.getMessage());
-            response.setStatus(HttpStatus.NOT_FOUND);
+            response.setStatus(0);
             response.setSuccess(false);
 
             return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
         } catch (Exception ex) {
             ApiResponse response = new ApiResponse();
             response.setMessage("An error occurred while processing the request.");
-            response.setStatus(HttpStatus.INTERNAL_SERVER_ERROR);
+            response.setStatus(0);
             response.setSuccess(false);
 
             return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
@@ -112,7 +110,7 @@ public class AadhaarAuthController {
                 String message = jsonNode.get("message").asText();
                 ApiResponse response = new ApiResponse();
                 response.setMessage(message);
-                response.setStatus(HttpStatus.CONFLICT);
+                response.setStatus(0);
                 response.setSuccess(false);
 
                 return new ResponseEntity<>(response, HttpStatus.CONFLICT);
@@ -121,7 +119,7 @@ public class AadhaarAuthController {
             // Return success response
             ApiResponse response = new ApiResponse();
             response.setMessage("OTP verified successfully.");
-            response.setStatus(HttpStatus.OK);
+            response.setStatus(1);
             response.setSuccess(true);
             response.setData(jsonNode);
 
@@ -129,14 +127,14 @@ public class AadhaarAuthController {
         } catch (ResourceNotFound ex) {
             ApiResponse response = new ApiResponse();
             response.setMessage(ex.getMessage());
-            response.setStatus(HttpStatus.NOT_FOUND);
+            response.setStatus(0);
             response.setSuccess(false);
 
             return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
         } catch (Exception ex) {
             ApiResponse response = new ApiResponse();
             response.setMessage("An error occurred while processing the request.");
-            response.setStatus(HttpStatus.INTERNAL_SERVER_ERROR);
+            response.setStatus(0);
             response.setSuccess(false);
 
             return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
