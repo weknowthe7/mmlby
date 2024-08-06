@@ -99,8 +99,10 @@ public class AuthRequestService {
             String aadhaarValue = data.getString("aadhaar");
             System.out.println("Aadhaar value: " + aadhaarValue);
 
-            String requestBody = generateTokenService.GenerateTokenValuesUsignAadhar(aadhaarValue, sauCodeString);
+            JSONObject requestBodyObject = generateTokenService.GenerateTokenValuesUsignAadhar(aadhaarValue, sauCodeString);
 
+            String requestBody = requestBodyObject.getString("xmlRequest");
+            String transActionId = requestBodyObject.getString("txn");
             System.out.println("AuaRequestBody: " + requestBody);
 
             HttpHeaders headers = new HttpHeaders();
@@ -117,6 +119,7 @@ public class AuthRequestService {
             jsonObjectResponse.put("status", 1);
             jsonObjectResponse.put("data", auaResponse); // Represents 'null' in JSON
             jsonObjectResponse.put("message", "");
+            jsonObjectResponse.put("tranNo", transActionId);
             return jsonObjectResponse.toString();
         } catch (ResourceNotFound ex) {
             throw new ResourceNotFound(ex.getMessage());
@@ -125,7 +128,7 @@ public class AuthRequestService {
         }
     }
 
-    public String verifyOTPByKUA(String aadhaar, String otp, String xmlns) throws Exception {
+    public String verifyOTPByKUA(String aadhaar, String otp, String xmlns, String tranNo) throws Exception {
         try {
             String randomUrlToVerifyOtp;
             String ranCode;
@@ -165,7 +168,7 @@ public class AuthRequestService {
             String aadhaarValue = data.getString("aadhaar");
             System.out.println("Aadhaar value: " + aadhaarValue);
 
-            String kuaRequestBody = generateTokenForVerifyOTP.generateTknReqBodyForOtpVerification(aadhaarValue, otp, ranCode);
+            String kuaRequestBody = generateTokenForVerifyOTP.generateTknReqBodyForOtpVerification(aadhaarValue, otp, ranCode, tranNo);
 
             System.out.println("KuaRequestBody: " + kuaRequestBody);
 

@@ -32,10 +32,10 @@ public class GenerateTokenForVerifyOTP {
 
     private static String txn = "UKC:"+GenerateTokenValues.txn;
 
-    public String generateTknReqBodyForOtpVerification(String aadhaar, String otp, String ranCode) throws Exception {
+    public String generateTknReqBodyForOtpVerification(String aadhaar, String otp, String ranCode, String tranNo) throws Exception {
 
         Key key = generateSessionKey(256);
-        String token = generateToken(key, aadhaar);
+        String token = generateToken(key, aadhaar, tranNo);
         System.out.println("Token : " + token);
 
         String kuaSKey = new String(org.bouncycastle.util.encoders.Base64
@@ -81,10 +81,11 @@ public class GenerateTokenForVerifyOTP {
 
         // dynamic OTP verification
 
-
+        String verifyTransNo = "UKC:"+tranNo;
         // xmlBuilder.append("<sa>0000150000</sa>");
         xmlBuilder.append("<sa>").append(ranCode).append("</sa>");
-        xmlBuilder.append("<saTxn>").append(txn).append("</saTxn>");
+//        xmlBuilder.append("<saTxn>").append(txn).append("</saTxn>");
+        xmlBuilder.append("<saTxn>").append(verifyTransNo).append("</saTxn>");
         xmlBuilder.append("<Data type=\"X\">").append(encryptPIDBlock).append("</Data>");
         xmlBuilder.append("<Hmac>").append(encryptHashPIDBlock).append("</Hmac>");
         xmlBuilder.append("<Skey ci=\"20250923\">").append(sKey).append("</Skey>");
@@ -99,7 +100,7 @@ public class GenerateTokenForVerifyOTP {
         return xmlBuilder.toString();
     }
 
-    private static String generateToken(Key key, String aadhaar) throws Exception {
+    private static String generateToken(Key key, String aadhaar, String tranNo) throws Exception {
 
          encUID = new String(org.bouncycastle.util.encoders.Base64.encode(Encrypt(aadhaar.getBytes(), key)));
 
@@ -109,8 +110,11 @@ public class GenerateTokenForVerifyOTP {
 
         String HA256KeyValue = byteArray2Hex(generateSha256Hash(encodedkey.getBytes()));
 
-        System.out.println("txn value in kua : " + txn);
-        String hashTxn = byteArray2Hex(generateSha256Hash(txn.getBytes()));
+//        System.out.println("txn value in kua : " + txn);
+//        String hashTxn = byteArray2Hex(generateSha256Hash(txn.getBytes()));
+
+        System.out.println("txn value in kua : " + tranNo);
+        String hashTxn = byteArray2Hex(generateSha256Hash(tranNo.getBytes()));
 
         System.out.println("PasswordUID :" + PasswordUID);
         System.out.println("encUID :" + encUID);

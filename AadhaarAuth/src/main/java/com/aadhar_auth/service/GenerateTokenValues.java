@@ -7,6 +7,7 @@ import org.bouncycastle.crypto.params.AEADParameters;
 import org.bouncycastle.crypto.params.KeyParameter;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.bouncycastle.util.encoders.Hex;
+import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
@@ -54,8 +55,8 @@ public class GenerateTokenValues {
     private static String generateUniqueTxnId() {
         String timestamp = new SimpleDateFormat("yyyyMMddHHmmssSSS").format(new Date());
         String randomTxnNO = String.valueOf(random.nextInt(1000000)); // Adjust the upper limit as needed
-        UUID uuid = UUID.randomUUID();
-        return "OTP-Alpha-" + timestamp + "-" + randomTxnNO + "-" + uuid;
+//        UUID uuid = UUID.randomUUID();
+        return "OTP-Alpha-" + timestamp + "-" + randomTxnNO;// + "-" + uuid;
     }
 
 
@@ -67,17 +68,15 @@ public class GenerateTokenValues {
     
 
 
-    public String GenerateTokenValuesUsignAadhar(String aadhar, String sauCodeString) throws Exception {
+    public JSONObject GenerateTokenValuesUsignAadhar(String aadhar, String sauCodeString) throws Exception {
 
+        String txnNumber = generateUniqueTxnId();
         Key key = generateSessionKey(256);
-        String token = generateToken(key, aadhar);
+        String token = generateToken(key, aadhar, txnNumber);
        
 
-        String kuaSKey =
-                new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(key
-                        , "/opt/aadharkyc/AadhaarAuth/DIT.cer")));
-
-        // System.out.println("KUASKEY : " + kuaSKey);
+        String kuaSKey = new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(key,"/Users/suryakant/Desktop/suryakant/Development/Vineet/LadkiBahinYojana/Code/Aadhaarkyc/DIT.cer")));
+         System.out.println("KUASKEY : " + kuaSKey);
 
         StringBuilder pidBlock = new StringBuilder();
         AESCipher aesCipher = new AESCipher();
@@ -96,10 +95,10 @@ public class GenerateTokenValues {
         pidBlock.append("</Pid>");
 
         byte[] pid_blockHash = encrypt2_5(pidBlock.toString().getBytes(), key.getEncoded(), timeStamp);
-        String encryptPIDBlock = new String(org.bouncycastle.util.encoders.Base64.encode(pid_blockHash));
-        String sKey =
-                new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(key
-                        , "/opt/aadharkyc/AadhaarAuth/uidai_auth_preprod.cer")));
+//        String encryptPIDBlock = new String(org.bouncycastle.util.encoders.Base64.encode(pid_blockHash));
+//        String sKey =
+//                new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(key
+//                        , "/opt/aadharkyc/AadhaarAuth/uidai_auth_preprod.cer")));
 
         byte[] iv = generateIv(timeStamp);
         byte[] aad = generateaad(timeStamp);
@@ -117,7 +116,7 @@ public class GenerateTokenValues {
 
         StringBuilder xmlBuilder = new StringBuilder();
         xmlBuilder.append("<Auth xmlns=\"").append(xmlnsURI).append("\">");
-        xmlBuilder.append("<Txn>").append(txn).append("</Txn>");
+        xmlBuilder.append("<Txn>").append(txnNumber).append("</Txn>");
         xmlBuilder.append("<Ver>").append(version).append("</Ver>");
         xmlBuilder.append("<SubAUACode>").append(sauCodeString).append("</SubAUACode>");
         xmlBuilder.append("<AUAToken>").append(token).append("</AUAToken>");
@@ -130,13 +129,13 @@ public class GenerateTokenValues {
         xmlBuilder.append("</Auth>");
 
         String xmlRequest = xmlBuilder.toString();
-
-        return xmlRequest;
-
-
+        JSONObject jsonObjectResponse = new JSONObject();
+        jsonObjectResponse.put("txn", txnNumber);
+        jsonObjectResponse.put("xmlRequest", xmlRequest);
+        return jsonObjectResponse;
     }
 
-    private static String generateToken(Key key, String aadhar) throws Exception {
+    private static String generateToken(Key key, String aadhar, String txnNumber) throws Exception {
 
          encUID =
                 new String(org.bouncycastle.util.encoders.Base64.encode(Encrypt(aadhar.getBytes(),
@@ -148,8 +147,11 @@ public class GenerateTokenValues {
 
         String HA256KeyValue = byteArray2Hex(generateSha256Hash(encodedkey.getBytes()));
 
-        System.out.println("txn in aua : " + txn);
-        String hashTxn = byteArray2Hex(generateSha256Hash((txn).getBytes()));
+//        System.out.println("txn in aua : " + txn);
+//        String hashTxn = byteArray2Hex(generateSha256Hash((txn).getBytes()));
+
+        System.out.println("txn in aua : " + txnNumber);
+        String hashTxn = byteArray2Hex(generateSha256Hash((txnNumber).getBytes()));
 
         System.out.println("PasswordUID :" + PasswordUID);
         System.out.println("encUID :" + encUID);

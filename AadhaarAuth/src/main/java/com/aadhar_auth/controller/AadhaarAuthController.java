@@ -71,6 +71,7 @@ public class AadhaarAuthController {
             // Convert XML to SendOtpResponseDTO
             XmlMapper xmlMapper = new XmlMapper();
             SendOtpResponseDTO sendOtpResponse = xmlMapper.readValue(data, SendOtpResponseDTO.class);
+            sendOtpResponse.setTranNo(jsonNode.get("tranNo").asText());
 
             // Extract the xmlns:ns2 attribute
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
@@ -101,10 +102,11 @@ public class AadhaarAuthController {
     @PostMapping("/aadhaar-verify")
     public ResponseEntity<?> verifyOtp(@RequestParam String aadhaar,
                                        @RequestParam String otp,
-                                       @RequestParam String xmlns) {
-        log.info("Entered in verifyOtp() with aadhaar: {}, otp: {}, xmlns: {}", aadhaar, otp, xmlns);
+                                       @RequestParam String xmlns,
+                                       @RequestParam String tranNo) {
+        log.info("Entered in verifyOtp() with aadhaar: {}, otp: {}, xmlns: {}, tranNo: {}", aadhaar, otp, xmlns, tranNo);
         try {
-            String xmlResponse = authRequestService.verifyOTPByKUA(aadhaar, otp, xmlns);
+            String xmlResponse = authRequestService.verifyOTPByKUA(aadhaar, otp, xmlns, tranNo);
             String jsonResponse = parsingToJSON.parseToJSON(xmlResponse);
 
             JsonNode jsonNode = objectMapper.readTree(jsonResponse);
