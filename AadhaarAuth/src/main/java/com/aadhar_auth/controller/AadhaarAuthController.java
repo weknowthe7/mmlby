@@ -81,7 +81,16 @@ public class AadhaarAuthController {
             sendOtpResponse.setXmlns(xmlnsValue);
 
             // Return success response
-            return new ResponseEntity<>(sendOtpResponse, HttpStatus.OK);
+            ApiResponse response = new ApiResponse();
+            if (sendOtpResponse.getOtpRet().equalsIgnoreCase("y")){
+                response.setMessage("Success");
+            }else{
+                response.setMessage("Unable to send OTP");
+            }
+            response.setStatus(1);
+            response.setSuccess(true);
+            response.setData(sendOtpResponse);
+            return new ResponseEntity<>(response, HttpStatus.OK);
         } catch (ResourceNotFound ex) {
             ApiResponse response = new ApiResponse();
             response.setMessage(ex.getMessage());
