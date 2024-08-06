@@ -1,5 +1,6 @@
 package com.aadhar_auth.controller;
 
+import com.aadhar_auth.exceptions.ResourceNotFound;
 import com.aadhar_auth.service.AuthRequestService;
 import com.aadhar_auth.service.ParsingToJSON;
 import com.aadhar_auth.service.response.ApiResponse;
