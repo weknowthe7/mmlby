@@ -26,6 +26,9 @@ public class SendOtpResponseDTO {
     @JacksonXmlProperty(localName = "OtpRet")
     private String otpRet;
 
+    @JacksonXmlProperty(localName = "OtpErrorCode")
+    private String OtpErrorCode;
+
     // This will hold the namespace value
     private String xmlns;
 

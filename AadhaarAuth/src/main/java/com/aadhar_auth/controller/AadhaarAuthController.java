@@ -63,7 +63,7 @@ public class AadhaarAuthController {
                 return new ResponseEntity<>(response, HttpStatus.OK);
             }
 
-            String data = jsonNode.get("data").toString();
+            String data = jsonNode.get("data").asText();
 
             // Convert XML to SendOtpResponseDTO
             XmlMapper xmlMapper = new XmlMapper();

@@ -110,9 +110,12 @@ public class AuthRequestService {
             System.out.println("auaXMLResponse: " + auaResponse);
 
             // Add the URL parameter to the XML response
-            String modifiedAuaResponse = addUrlParameterToAuaResponse(auaResponse, "url", randomUrlToSendOtp);
-
-            return modifiedAuaResponse;
+//            String modifiedAuaResponse = addUrlParameterToAuaResponse(auaResponse, "url", randomUrlToSendOtp);
+            JSONObject jsonObjectResponse = new JSONObject();
+            jsonObjectResponse.put("status", 1);
+            jsonObjectResponse.put("data", auaResponse); // Represents 'null' in JSON
+            jsonObjectResponse.put("message", "");
+            return jsonObjectResponse.toString();
         } catch (ResourceNotFound ex) {
             throw new ResourceNotFound(ex.getMessage());
         } catch (Exception ex) {
@@ -209,7 +212,8 @@ public class AuthRequestService {
         List<String> auaUrlList = new ArrayList<>();
         auaUrlList.add("https://aua25.maharashtra.gov.in/aua25/aua/rest/authreqv2"); // working 1
         auaUrlList.add("https://auanew25.maharashtra.gov.in:8080/aua25/aua/rest/authreqv2"); // Working 2
-        return auaUrlList.get(random.nextInt(auaUrlList.size()));
+//        return auaUrlList.get(random.nextInt(auaUrlList.size()));
+        return "https://aua25.maharashtra.gov.in/aua25/aua/rest/authreqv2";
     }
 
     public String getRandomUrlToVerifyOTP() {
@@ -217,7 +221,8 @@ public class AuthRequestService {
         kuaUrlList.add("https://kua25.maharashtra.gov.in/kua25/KUA/rest/kycreq"); //1
         kuaUrlList.add("https://kua.maharashtra.gov.in/kua25/KUA/rest/kycreq");
 
-        return kuaUrlList.get(random.nextInt(kuaUrlList.size()));
+//        return kuaUrlList.get(random.nextInt(kuaUrlList.size()));
+        return "https://kua25.maharashtra.gov.in/kua25/KUA/rest/kycreq";
     }
 
     public String specidicURlToVerify() {
