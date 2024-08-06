@@ -23,6 +23,7 @@ import java.util.Base64;
 import java.util.Random;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.UUID;
 
 @Service
 public class GenerateTokenValues {
@@ -53,7 +54,8 @@ public class GenerateTokenValues {
     private static String generateUniqueTxnId() {
         String timestamp = new SimpleDateFormat("yyyyMMddHHmmssSSS").format(new Date());
         String randomTxnNO = String.valueOf(random.nextInt(1000000)); // Adjust the upper limit as needed
-        return "OTP-Alpha-" + timestamp + "-" + randomTxnNO;
+        UUID uuid = UUID.randomUUID();
+        return "OTP-Alpha-" + timestamp + "-" + randomTxnNO + "-" + uuid;
     }
 
 
