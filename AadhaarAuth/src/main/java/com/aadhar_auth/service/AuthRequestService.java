@@ -20,7 +20,6 @@ import org.w3c.dom.Element;
 import java.io.StringReader;
 import java.io.StringWriter;
 import org.xml.sax.InputSource;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -110,6 +109,8 @@ public class AuthRequestService {
             return modifiedAuaResponse;
         } catch (ResourceNotFound ex) {
             throw new ResourceNotFound(ex.getMessage());
+        } catch (Exception ex) {
+            throw new RuntimeException("An error occurred while sending OTP: " + ex.getMessage(), ex);
         }
     }
 
@@ -166,6 +167,8 @@ public class AuthRequestService {
             return kuaXMLResponse;
         } catch (ResourceNotFound ex) {
             throw new ResourceNotFound(ex.getMessage());
+        } catch (Exception ex) {
+            throw new RuntimeException("An error occurred while verifying OTP: " + ex.getMessage(), ex);
         }
     }
 
@@ -196,15 +199,12 @@ public class AuthRequestService {
         return stringWriter.toString();
     }
 
-        // auaUrlList.add("https://auaqa.maharashtra.gov.in/aua/rest/authreqv2"); // 3
-
     public String getRandomUrlToSendOTP() {
         List<String> auaUrlList = new ArrayList<>();
         auaUrlList.add("https://aua25.maharashtra.gov.in/aua25/aua/rest/authreqv2"); // working 1
         auaUrlList.add("https://auanew25.maharashtra.gov.in:8080/aua25/aua/rest/authreqv2"); // Working 2
         return auaUrlList.get(random.nextInt(auaUrlList.size()));
     }
-//         kuaUrlList.add("https://kuanew25.maharashtra.gov.in:8443/kua25/KUA/rest/kycreq"); // 2
 
     public String getRandomUrlToVerifyOTP() {
         List<String> kuaUrlList = new ArrayList<>();
