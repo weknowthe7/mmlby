@@ -30,6 +30,21 @@ public class AadhaarAuthController {
     private final ParsingToJSON parsingToJSON;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
+    // To manage Server load Balancer
+    @GetMapping("/")
+    public ResponseEntity<ApiResponse> rootEndpoint() {
+
+        String message = "Server is running -- " + LocalDateTime.now();
+        ApiResponse response = new ApiResponse();
+        response.setMessage(message);
+        response.setStatus(HttpStatus.OK);
+        response.setSuccess(true);
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(response);
+    }
+
     @PostMapping("/aadhaar-auth")
     public ResponseEntity<?> sendOtp(@RequestParam String aadhaar,
                                      @RequestParam String captcha,
