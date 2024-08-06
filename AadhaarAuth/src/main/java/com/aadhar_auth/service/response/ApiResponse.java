@@ -9,4 +9,5 @@ public class ApiResponse {
     private Boolean success;
     private HttpStatus status;
     private String message;
+    private Object data;
 }
