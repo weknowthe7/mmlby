@@ -36,6 +36,7 @@ public class GenerateTokenForVerifyOTP {
 
         Key key = generateSessionKey(256);
         String token = generateToken(key, aadhaar, tranNo);
+        System.out.println("tranNo : " + tranNo);
         System.out.println("Token : " + token);
 
         String kuaSKey = new String(org.bouncycastle.util.encoders.Base64
@@ -82,6 +83,7 @@ public class GenerateTokenForVerifyOTP {
         // dynamic OTP verification
 
         String verifyTransNo = "UKC:"+tranNo;
+        System.out.println("verifyTransNo-->"+ verifyTransNo);
         // xmlBuilder.append("<sa>0000150000</sa>");
         xmlBuilder.append("<sa>").append(ranCode).append("</sa>");
 //        xmlBuilder.append("<saTxn>").append(txn).append("</saTxn>");
@@ -114,7 +116,8 @@ public class GenerateTokenForVerifyOTP {
 //        String hashTxn = byteArray2Hex(generateSha256Hash(txn.getBytes()));
 
         System.out.println("txn value in kua : " + tranNo);
-        String hashTxn = byteArray2Hex(generateSha256Hash(tranNo.getBytes()));
+        String tranNoUkc = "UKC:"+tranNo;
+        String hashTxn = byteArray2Hex(generateSha256Hash(tranNoUkc.getBytes()));
 
         System.out.println("PasswordUID :" + PasswordUID);
         System.out.println("encUID :" + encUID);

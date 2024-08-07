@@ -65,7 +65,7 @@ public class GenerateTokenValues {
 
     private static String encUID;
 
-    
+
 
 
     public JSONObject GenerateTokenValuesUsignAadhar(String aadhar, String sauCodeString) throws Exception {

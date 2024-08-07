@@ -118,28 +118,30 @@ public class AadhaarAuthController {
             String xmlResponse = authRequestService.verifyOTPByKUA(aadhaar, otp, xmlns, tranNo);
             String jsonResponse = parsingToJSON.parseToJSON(xmlResponse);
 
+            System.out.println("jsonResponse--->"+ jsonResponse);
             JsonNode jsonNode = objectMapper.readTree(jsonResponse);
             int status = jsonNode.get("status").asInt();
-
+            System.out.println("jsonResponse--->1->");
             if (status == 0) {
                 String message = jsonNode.get("message").asText();
                 ApiResponse response = new ApiResponse();
                 response.setMessage(message);
                 response.setStatus(0);
                 response.setSuccess(false);
-
+                System.out.println("jsonResponse--->2->");
                 return new ResponseEntity<>(response, HttpStatus.CONFLICT);
             }
-
+            System.out.println("jsonResponse--->3->");
             // Return success response
             ApiResponse response = new ApiResponse();
             response.setMessage("OTP verified successfully.");
             response.setStatus(1);
             response.setSuccess(true);
             response.setData(jsonNode);
-
+            System.out.println("jsonResponse--->4->");
             return new ResponseEntity<>(response, HttpStatus.OK);
         } catch (ResourceNotFound ex) {
+            System.out.println("jsonResponse--->5->");
             ApiResponse response = new ApiResponse();
             response.setMessage(ex.getMessage());
             response.setStatus(0);
@@ -147,6 +149,7 @@ public class AadhaarAuthController {
 
             return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
         } catch (Exception ex) {
+            System.out.println("jsonResponse--->6->");
             ApiResponse response = new ApiResponse();
             response.setMessage("An error occurred while processing the request.");
             response.setStatus(0);

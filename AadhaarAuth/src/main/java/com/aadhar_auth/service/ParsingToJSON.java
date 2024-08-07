@@ -12,6 +12,8 @@ import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import java.util.Objects;
+
 @Service
 public class ParsingToJSON {
 
@@ -24,10 +26,18 @@ public class ParsingToJSON {
 
         try {
             XmlMapper xmlMapper = new XmlMapper();
+            System.out.println("--requestBody-->"+ requestBody);
             KuaRes sendOtpResponse = xmlMapper.readValue(requestBody, KuaRes.class);
             UidDataResponseDTO responseDTO = new UidDataResponseDTO();
             String jsonResponse = "";
-
+            System.out.println("--requestBody-->"+ sendOtpResponse);
+            System.out.println("--requestBody--Error->"+ sendOtpResponse.getErr());
+            if (sendOtpResponse.getErr() != null){
+                System.out.println("--Send Response Error-->");
+            }
+            if (!Objects.equals(sendOtpResponse.getRet(), "Y")){
+                System.out.println("--Send Response Error--> Data not return");
+            }
             if (sendOtpResponse != null) {
                 HttpHeaders jsonHeaders = new HttpHeaders();
                 jsonHeaders.setContentType(MediaType.APPLICATION_JSON);
@@ -85,15 +95,16 @@ public class ParsingToJSON {
                 responseDTO.setLDataLm(sendOtpResponse.getUidData().getLData().getLm());
                 responseDTO.setLDataStreet(sendOtpResponse.getUidData().getLData().getStreet());
                 responseDTO.setLDataHouse(sendOtpResponse.getUidData().getLData().getHouse());
+                responseDTO.setStatus(1);
 
                 ObjectMapper objectMapper = new ObjectMapper();
                 jsonResponse = objectMapper.writeValueAsString(responseDTO);
                 System.out.println(jsonResponse);
-
-
             }
+            System.out.println("RESPONSE-FINAL-->" + jsonResponse);
             return jsonResponse;
         } catch (Exception exception) {
+            System.out.println("RESPONSE-ERROR-->" + exception.getMessage());
             throw new ResourceNotFound(exception.getMessage());
         }
 

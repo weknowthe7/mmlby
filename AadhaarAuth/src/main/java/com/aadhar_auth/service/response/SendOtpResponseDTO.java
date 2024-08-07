@@ -35,7 +35,7 @@ public class SendOtpResponseDTO {
     // This will hold the namespace value
     private String xmlns;
 
-    
+
 
       @JacksonXmlProperty(localName = "url")
     private String urlSent;

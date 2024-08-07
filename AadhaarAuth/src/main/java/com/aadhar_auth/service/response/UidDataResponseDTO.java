@@ -38,6 +38,7 @@ public class UidDataResponseDTO {
     private String lm;
     private String email;
     private String phone;
+    private Integer status;
 
 
 
