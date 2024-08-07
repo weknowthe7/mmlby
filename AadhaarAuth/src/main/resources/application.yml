@@ -1,6 +1,9 @@
+server:
+  port: 8081
+
 spring:
   application:
-    name : AadhaarAuth
+    name : AADHAAR-AUTH
 
 
 aua:
@@ -19,3 +22,11 @@ kua:
 
 encryptionURl : https://ladkibahinapi.dasberry.com/user/encrypt-cypher
 decryptionURl :  https://ladkibahinapi.dasberry.com/user/decrypt-cypher
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://3.110.158.145/:8761/eureka
+  instance:
+    hostname: localhost
+    prefer-ip-address: true

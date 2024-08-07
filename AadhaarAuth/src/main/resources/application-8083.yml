@@ -1,0 +1,31 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: AADHAAR-AUTH
+
+aua:
+  sendOtpUrl: https://aua25.maharashtra.gov.in/aua25/aua/rest/authreqv2
+  xmlnsURI: http://aua.maharashtra.gov.in/auth/gom-auth-request
+  version: 2.5
+  subAUACode: 0000150000
+  reqType: otp
+  deviceId: TEST
+  type: A
+  ch: 01
+
+kua:
+  verifyOTP: https://kua25.maharashtra.gov.in/kua25/KUA/rest/kycreq
+  xmlnsURI: http://kua.maharashtra.gov.in/kyc/gom-kyc-request
+
+encryptionURl: https://ladkibahinapi.dasberry.com/user/encrypt-cypher
+decryptionURl: https://ladkibahinapi.dasberry.com/user/decrypt-cypher
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://3.110.158.145:8761/eureka
+  instance:
+    hostname: localhost
+    prefer-ip-address: true
