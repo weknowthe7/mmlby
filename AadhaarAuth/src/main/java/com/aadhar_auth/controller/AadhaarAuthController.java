@@ -59,7 +59,7 @@ public class AadhaarAuthController {
     @PostMapping("/aadhaar-auth")
     public ResponseEntity<?> sendOtp(@RequestParam String aadhaar,
                                      @RequestParam String captcha,
-                                     @RequestParam String userAgent) {
+                                         @RequestParam String userAgent) {
         log.info("Entered in sendOtp() with aadhaar: {}, captcha: {}, userAgent: {}", aadhaar, captcha, userAgent);
         try {
             String jsonResponse = authRequestService.sendOtpUsingAUAbyAadhaar(aadhaar, captcha, userAgent);
