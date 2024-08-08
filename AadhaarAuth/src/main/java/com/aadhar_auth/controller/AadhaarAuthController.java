@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -32,6 +33,13 @@ public class AadhaarAuthController {
     private final AuthRequestService authRequestService;
     private final ParsingToJSON parsingToJSON;
     private final ObjectMapper objectMapper = new ObjectMapper();
+    private final Environment env;
+
+    @GetMapping("/welcome")
+    public String get(){
+        System.err.println("INFO "+env.getProperty("local.server.port"));
+        return "welcome home";
+    }
 
     // To manage Server load Balancer
     @GetMapping("/")
