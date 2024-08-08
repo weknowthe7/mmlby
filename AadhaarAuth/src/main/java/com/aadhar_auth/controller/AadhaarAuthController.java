@@ -27,7 +27,7 @@ import java.time.LocalDateTime;
 @RequiredArgsConstructor
 @CrossOrigin(origins = "*")
 @Slf4j
-@RequestMapping("/api")
+//@RequestMapping("/api")
 public class AadhaarAuthController {
 
     private final AuthRequestService authRequestService;
