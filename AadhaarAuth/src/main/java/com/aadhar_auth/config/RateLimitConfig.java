@@ -19,9 +19,9 @@ public class RateLimitConfig {
     @Bean
     public RateLimiter globalRateLimiter(RateLimiterRegistry rateLimiterRegistry) {
         RateLimiterConfig config = RateLimiterConfig.custom()
-                .limitForPeriod(900)
+                .limitForPeriod(950)
                 .limitRefreshPeriod(Duration.ofSeconds(1))
-                .timeoutDuration(Duration.ofMillis(0))
+                .timeoutDuration(Duration.ofSeconds(1))
                 .build();
         return rateLimiterRegistry.rateLimiter("globalRateLimiter", config);
     }

@@ -25,6 +25,10 @@ import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.StringReader;
 import java.time.LocalDateTime;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
+
+import static io.github.resilience4j.ratelimiter.RateLimiter.waitForPermission;
 
 @RestController
 @RequiredArgsConstructor
@@ -40,13 +44,17 @@ public class AadhaarAuthController {
     private RateLimiter globalRateLimiter;
 
     @GetMapping("/welcome")
-    public String get(){
-        // Use the rate limiter to check if the request is permitted
-        if (globalRateLimiter.acquirePermission()) {
-            return "welcome home";
-        } else {
-            throw new TooManyRequestsException("Too many requests. Please try again later");
-        }
+    public CompletableFuture<ResponseEntity<String>> get() {
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                globalRateLimiter.acquirePermission();
+                return ResponseEntity.ok("welcome home");
+            } catch (Exception e) {
+                log.error("Error occurred: {}", e.getMessage(), e);
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                        .body("An error occurred while processing the request.");
+            }
+        });
     }
 
     // To manage Server load Balancer
@@ -65,126 +73,105 @@ public class AadhaarAuthController {
     }
 
     @PostMapping("/aadhaar-auth")
-    public ResponseEntity<?> sendOtp(@RequestParam String aadhaar,
-                                     @RequestParam String captcha,
-                                     @RequestParam String userAgent) {
+    public CompletableFuture<ResponseEntity<?>> sendOtp(@RequestParam String aadhaar,
+                                                        @RequestParam String captcha,
+                                                        @RequestParam String userAgent) {
         log.info("Entered in sendOtp() with aadhaar: {}, captcha: {}, userAgent: {}", aadhaar, captcha, userAgent);
 
-        // Rate Limiter check
-        if (!globalRateLimiter.acquirePermission()) {
-            throw new TooManyRequestsException("Too many requests. Please try again later.");
-        }
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                globalRateLimiter.acquirePermission();
 
-        try {
-            String jsonResponse = authRequestService.sendOtpUsingAUAbyAadhaar(aadhaar, captcha, userAgent);
+                String jsonResponse = authRequestService.sendOtpUsingAUAbyAadhaar(aadhaar, captcha, userAgent);
 
-            JsonNode jsonNode = objectMapper.readTree(jsonResponse);
-            int status = jsonNode.get("status").asInt();
+                JsonNode jsonNode = objectMapper.readTree(jsonResponse);
+                int status = jsonNode.get("status").asInt();
 
-            if (status == 0) {
+                if (status == 0) {
+                    ApiResponse response = new ApiResponse();
+                    response.setData(null);
+                    response.setStatus(0);
+                    response.setMessage(jsonNode.get("message").asText());
+                    return new ResponseEntity<>(response, HttpStatus.OK);
+                }
+
+                String data = jsonNode.get("data").asText();
+
+                // Convert XML to SendOtpResponseDTO
+                XmlMapper xmlMapper = new XmlMapper();
+                SendOtpResponseDTO sendOtpResponse = xmlMapper.readValue(data, SendOtpResponseDTO.class);
+                sendOtpResponse.setTranNo(jsonNode.get("tranNo").asText());
+
+                // Extract the xmlns:ns2 attribute
+                DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+                DocumentBuilder builder = factory.newDocumentBuilder();
+                Document document = builder.parse(new InputSource(new StringReader(data)));
+                String xmlnsValue = document.getDocumentElement().getAttribute("xmlns:ns2");
+                sendOtpResponse.setXmlns(xmlnsValue);
+
+                // Return success response
                 ApiResponse response = new ApiResponse();
-                response.setData(null);
-                response.setStatus(0);
-                response.setMessage(jsonNode.get("message").asText());
+                if (sendOtpResponse.getOtpRet().equalsIgnoreCase("y")) {
+                    response.setMessage("Success");
+                } else {
+                    response.setMessage("Unable to send OTP");
+                }
+                response.setStatus(1);
+                response.setSuccess(true);
+                response.setData(sendOtpResponse);
                 return new ResponseEntity<>(response, HttpStatus.OK);
+            } catch (Exception ex) {
+                log.error("Error occurred: {}", ex.getMessage(), ex);
+                ApiResponse response = new ApiResponse();
+                response.setMessage("An error occurred while processing the request.");
+                response.setStatus(0);
+                response.setSuccess(false);
+                return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
             }
-
-            String data = jsonNode.get("data").asText();
-
-            // Convert XML to SendOtpResponseDTO
-            XmlMapper xmlMapper = new XmlMapper();
-            SendOtpResponseDTO sendOtpResponse = xmlMapper.readValue(data, SendOtpResponseDTO.class);
-            sendOtpResponse.setTranNo(jsonNode.get("tranNo").asText());
-
-            // Extract the xmlns:ns2 attribute
-            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-            DocumentBuilder builder = factory.newDocumentBuilder();
-            Document document = builder.parse(new InputSource(new StringReader(data)));
-            String xmlnsValue = document.getDocumentElement().getAttribute("xmlns:ns2");
-            sendOtpResponse.setXmlns(xmlnsValue);
-
-            // Return success response
-            ApiResponse response = new ApiResponse();
-            if (sendOtpResponse.getOtpRet().equalsIgnoreCase("y")){
-                response.setMessage("Success");
-            }else{
-                response.setMessage("Unable to send OTP");
-            }
-            response.setStatus(1);
-            response.setSuccess(true);
-            response.setData(sendOtpResponse);
-            return new ResponseEntity<>(response, HttpStatus.OK);
-        } catch (ResourceNotFound ex) {
-            ApiResponse response = new ApiResponse();
-            response.setMessage(ex.getMessage());
-            response.setStatus(0);
-            response.setSuccess(false);
-
-            return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
-        } catch (Exception ex) {
-            ApiResponse response = new ApiResponse();
-            response.setMessage("An error occurred while processing the request.");
-            response.setStatus(0);
-            response.setSuccess(false);
-
-            return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
-        }
+        });
     }
 
     @PostMapping("/aadhaar-verify")
-    public ResponseEntity<?> verifyOtp(@RequestParam String aadhaar,
-                                       @RequestParam String otp,
-                                       @RequestParam String xmlns,
-                                       @RequestParam String tranNo) {
+    public CompletableFuture<ResponseEntity<?>> verifyOtp(@RequestParam String aadhaar,
+                                                          @RequestParam String otp,
+                                                          @RequestParam String xmlns,
+                                                          @RequestParam String tranNo) {
         log.info("Entered in verifyOtp() with aadhaar: {}, otp: {}, xmlns: {}, tranNo: {}", aadhaar, otp, xmlns, tranNo);
 
-        // Rate Limiter check
-        if (!globalRateLimiter.acquirePermission()) {
-            throw new TooManyRequestsException("Too many requests. Please try again later.");
-        }
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                globalRateLimiter.acquirePermission();
 
-        try {
-            String xmlResponse = authRequestService.verifyOTPByKUA(aadhaar, otp, xmlns, tranNo);
-            String jsonResponse = parsingToJSON.parseToJSON(xmlResponse);
+                String xmlResponse = authRequestService.verifyOTPByKUA(aadhaar, otp, xmlns, tranNo);
+                String jsonResponse = parsingToJSON.parseToJSON(xmlResponse);
 
-            System.out.println("jsonResponse--->"+ jsonResponse);
-            JsonNode jsonNode = objectMapper.readTree(jsonResponse);
-            int status = jsonNode.get("status").asInt();
-            System.out.println("jsonResponse--->1->");
-            if (status == 0) {
-                String message = jsonNode.get("message").asText();
+                JsonNode jsonNode = objectMapper.readTree(jsonResponse);
+                int status = jsonNode.get("status").asInt();
+
+                if (status == 0) {
+                    String message = jsonNode.get("message").asText();
+                    ApiResponse response = new ApiResponse();
+                    response.setMessage(message);
+                    response.setStatus(0);
+                    response.setSuccess(false);
+                    return new ResponseEntity<>(response, HttpStatus.CONFLICT);
+                }
+
+                // Return success response
                 ApiResponse response = new ApiResponse();
-                response.setMessage(message);
+                response.setMessage("OTP verified successfully.");
+                response.setStatus(1);
+                response.setSuccess(true);
+                response.setData(jsonNode);
+                return new ResponseEntity<>(response, HttpStatus.OK);
+            } catch (Exception ex) {
+                log.error("Error occurred: {}", ex.getMessage(), ex);
+                ApiResponse response = new ApiResponse();
+                response.setMessage("An error occurred while processing the request.");
                 response.setStatus(0);
                 response.setSuccess(false);
-                System.out.println("jsonResponse--->2->");
-                return new ResponseEntity<>(response, HttpStatus.CONFLICT);
+                return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
             }
-            System.out.println("jsonResponse--->3->");
-            // Return success response
-            ApiResponse response = new ApiResponse();
-            response.setMessage("OTP verified successfully.");
-            response.setStatus(1);
-            response.setSuccess(true);
-            response.setData(jsonNode);
-            System.out.println("jsonResponse--->4->");
-            return new ResponseEntity<>(response, HttpStatus.OK);
-        } catch (ResourceNotFound ex) {
-            System.out.println("jsonResponse--->5->");
-            ApiResponse response = new ApiResponse();
-            response.setMessage(ex.getMessage());
-            response.setStatus(0);
-            response.setSuccess(false);
-
-            return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
-        } catch (Exception ex) {
-            System.out.println("jsonResponse--->6->");
-            ApiResponse response = new ApiResponse();
-            response.setMessage("An error occurred while processing the request.");
-            response.setStatus(0);
-            response.setSuccess(false);
-
-            return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
-        }
+        });
     }
 }
