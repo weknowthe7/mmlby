@@ -11,6 +11,17 @@ import java.time.LocalDateTime;
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
+
+    @ExceptionHandler(TooManyRequestsException.class)
+    public ResponseEntity<ApiErrorResponse> tooManyRequestsException(TooManyRequestsException ex, WebRequest request) {
+        ApiErrorResponse response = new ApiErrorResponse();
+        response.setMessage(ex.getMessage());
+        response.setDescription(request.getDescription(false));
+        response.setDate(LocalDateTime.now());
+
+        return new ResponseEntity<>(response, HttpStatus.TOO_MANY_REQUESTS);
+    }
+
     @ExceptionHandler(ResourceNotFound.class)
     public ResponseEntity<ApiErrorResponse> resourceNotFoundHandler(ResourceNotFound ex, WebRequest request) {
         ApiErrorResponse response = new ApiErrorResponse();

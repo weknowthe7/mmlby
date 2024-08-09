@@ -1,6 +1,7 @@
 package com.aadhar_auth.controller;
 
 import com.aadhar_auth.exceptions.ResourceNotFound;
+import com.aadhar_auth.exceptions.TooManyRequestsException;
 import com.aadhar_auth.service.AuthRequestService;
 import com.aadhar_auth.service.ParsingToJSON;
 import com.aadhar_auth.service.response.ApiResponse;
@@ -8,9 +9,11 @@ import com.aadhar_auth.service.response.SendOtpResponseDTO;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
+import io.github.resilience4j.ratelimiter.RateLimiter;
+import io.github.resilience4j.ratelimiter.RequestNotPermitted;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.core.env.Environment;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -27,18 +30,23 @@ import java.time.LocalDateTime;
 @RequiredArgsConstructor
 @CrossOrigin(origins = "*")
 @Slf4j
-//@RequestMapping("/api")
 public class AadhaarAuthController {
 
     private final AuthRequestService authRequestService;
     private final ParsingToJSON parsingToJSON;
     private final ObjectMapper objectMapper = new ObjectMapper();
-    private final Environment env;
+
+    @Autowired
+    private RateLimiter globalRateLimiter;
 
     @GetMapping("/welcome")
     public String get(){
-        System.err.println("INFO "+env.getProperty("local.server.port"));
-        return "welcome home";
+        // Use the rate limiter to check if the request is permitted
+        if (globalRateLimiter.acquirePermission()) {
+            return "welcome home";
+        } else {
+            throw new TooManyRequestsException("Too many requests. Please try again later");
+        }
     }
 
     // To manage Server load Balancer
@@ -59,8 +67,14 @@ public class AadhaarAuthController {
     @PostMapping("/aadhaar-auth")
     public ResponseEntity<?> sendOtp(@RequestParam String aadhaar,
                                      @RequestParam String captcha,
-                                         @RequestParam String userAgent) {
+                                     @RequestParam String userAgent) {
         log.info("Entered in sendOtp() with aadhaar: {}, captcha: {}, userAgent: {}", aadhaar, captcha, userAgent);
+
+        // Rate Limiter check
+        if (!globalRateLimiter.acquirePermission()) {
+            throw new TooManyRequestsException("Too many requests. Please try again later.");
+        }
+
         try {
             String jsonResponse = authRequestService.sendOtpUsingAUAbyAadhaar(aadhaar, captcha, userAgent);
 
@@ -123,6 +137,12 @@ public class AadhaarAuthController {
                                        @RequestParam String xmlns,
                                        @RequestParam String tranNo) {
         log.info("Entered in verifyOtp() with aadhaar: {}, otp: {}, xmlns: {}, tranNo: {}", aadhaar, otp, xmlns, tranNo);
+
+        // Rate Limiter check
+        if (!globalRateLimiter.acquirePermission()) {
+            throw new TooManyRequestsException("Too many requests. Please try again later.");
+        }
+
         try {
             String xmlResponse = authRequestService.verifyOTPByKUA(aadhaar, otp, xmlns, tranNo);
             String jsonResponse = parsingToJSON.parseToJSON(xmlResponse);
