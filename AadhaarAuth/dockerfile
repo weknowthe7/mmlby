@@ -1,0 +1,45 @@
+# Start with a base image containing Java runtime
+FROM openjdk:21-jdk-slim AS builder
+
+# Set the working directory inside the container
+WORKDIR /app
+
+# Copy the entire project directory to the container
+COPY . .
+
+# Copy the certificate file into the image (adjust the path as necessary)
+COPY _.maharashtra.gov.in.crt /tmp/
+
+# Build the project
+RUN apt-get update && \
+    apt-get install -y maven && \
+    mvn clean package -DskipTests
+
+# Verify that the certificate file is copied correctly
+RUN ls -l /tmp/
+
+# Import the certificate into the Java keystore
+#RUN keytool -importcert -file /tmp/_.maharashtra.gov.in.crt -keystore $JAVA_HOME/lib/security/cacerts -alias your-certificate-alias -storepass changeit -noprompt
+
+#RUN keytool -importcert -trustcacerts -file /app/_.maharashtra.gov.in.crt -keystore /usr/local/openjdk-21/lib/security/cacerts -storepass changeit -alias myalias
+
+#RUN keytool -import -trustcacerts -keystore /usr/local/openjdk-21/lib/security/cacerts  -alias mycert -file /app/_.maharashtra.gov.in.crt
+
+# Create a new stage with a lighter base image
+FROM openjdk:21-jdk-slim
+
+# Set the working directory inside the container
+WORKDIR /app
+
+# Copy the entire project directory from the builder stage
+COPY --from=builder /app /app
+
+# Import the certificate into the Java keystore
+RUN keytool -import -trustcacerts -keystore /usr/local/openjdk-21/lib/security/cacerts  -alias mycert -file /app/_.maharashtra.gov.in.crt -storepass changeit -noprompt
+
+# Expose the port that the application will run on
+EXPOSE 8080
+
+# Set the entry point to run the Spring Boot application
+ENTRYPOINT ["sh", "-c", "java -jar /app/target/*.jar"]
+

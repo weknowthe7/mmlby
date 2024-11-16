@@ -7,10 +7,7 @@ import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
@@ -19,6 +16,12 @@ public class AadhaarAuthController {
 
     private final AuthRequestService authRequestService;
     private final ParsingToJSON parsingToJSON;
+
+
+    @GetMapping
+    public ResponseEntity<String> applicationStatus(){
+        return  new ResponseEntity<>("application is running...", HttpStatus.OK);
+    }
 
     @PostMapping("/aadhaar-auth")
     public ResponseEntity<SendOtpResponseDTO> sendOtp(@RequestParam String aadhaar) throws Exception {

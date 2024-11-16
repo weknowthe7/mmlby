@@ -86,6 +86,7 @@ public class GenerateTokenValues {
         String sKey =
                 new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(key
                         , "/app/uidai_auth_preprod.cer")));
+//        , "/app/uidai_auth_preprod.cer")));
 
         byte[] iv = generateIv(timeStamp);
         byte[] aad = generateaad(timeStamp);
@@ -105,7 +106,7 @@ public class GenerateTokenValues {
         xmlBuilder.append("<Auth xmlns=\"").append(xmlnsURI).append("\">");
         xmlBuilder.append("<Txn>").append(txn).append("</Txn>");
         xmlBuilder.append("<Ver>").append(version).append("</Ver>");
-        xmlBuilder.append("<SubAUACode>0000150000</SubAUACode>");
+        xmlBuilder.append("<SubAUACode>SWCDG23066</SubAUACode>");
         xmlBuilder.append("<AUAToken>").append(token).append("</AUAToken>");
         xmlBuilder.append("<AUASkey>").append(kuaSKey).append("</AUASkey>");
         xmlBuilder.append("<ReqType>").append(reqType).append("</ReqType>");
@@ -128,7 +129,7 @@ public class GenerateTokenValues {
                 new String(org.bouncycastle.util.encoders.Base64.encode(Encrypt(aadhar.getBytes(),
                         key)));
 
-        String PasswordUID = new String(org.bouncycastle.util.encoders.Base64.encode(Encrypt("test@123".getBytes(), key)));
+        String PasswordUID = new String(org.bouncycastle.util.encoders.Base64.encode(Encrypt("women@123".getBytes(), key)));
 
         String encodedkey = Base64.getEncoder().encodeToString(key.getEncoded());
 

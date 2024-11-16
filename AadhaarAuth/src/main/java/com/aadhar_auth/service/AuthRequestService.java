@@ -32,26 +32,28 @@ public class AuthRequestService {
             HttpHeaders jsonHeaders = new HttpHeaders();
             jsonHeaders.setContentType(MediaType.APPLICATION_JSON);
 
-            // JSON request body
-            String encryptRequestBody = "{\"aadhaar\": \"" + aadhaar + "\"}";
-            System.out.println("encryptRequestBody : " + encryptRequestBody);
+//            // JSON request body
+//            String encryptRequestBody = "{\"aadhaar\": \"" + aadhaar + "\"}";
+//            System.out.println("encryptRequestBody : " + encryptRequestBody);
+//
+//            HttpEntity<String> encryptRequestEntity = new HttpEntity<>(encryptRequestBody, jsonHeaders);
+//            System.out.println("encryptRequestEntity :" +encryptRequestEntity);
+//
+//            ResponseEntity<String> decryptedAadhaar = restTemplate.exchange(decryptionURl, HttpMethod.POST, encryptRequestEntity, String.class);
+//            System.err.println("decryptedAadhaar: "+decryptedAadhaar);
+//
+//            if (decryptedAadhaar.getStatusCode() != HttpStatus.OK) {
+//                throw new ResourceNotFound("Failed to decrypt Aadhaar number. Status code: " + decryptedAadhaar.getStatusCode());
+//            }
+//
+//            JSONObject jsonObject = new JSONObject(decryptedAadhaar.getBody());
+//            System.out.println("jsonObject : " + decryptedAadhaar.getBody());
+//            JSONObject data = jsonObject.getJSONObject("data");
+//            String aadhaarValue = data.getString("aadhaar");
+//            System.out.println("Aadhaar value: " + aadhaarValue);
 
-            HttpEntity<String> encryptRequestEntity = new HttpEntity<>(encryptRequestBody, jsonHeaders);
-            System.out.println("encryptRequestEntity :" +encryptRequestEntity);
-
-            ResponseEntity<String> decryptedAadhaar = restTemplate.exchange(decryptionURl, HttpMethod.POST, encryptRequestEntity, String.class);
-
-            if (decryptedAadhaar.getStatusCode() != HttpStatus.OK) {
-                throw new ResourceNotFound("Failed to decrypt Aadhaar number. Status code: " + decryptedAadhaar.getStatusCode());
-            }
-
-            JSONObject jsonObject = new JSONObject(decryptedAadhaar.getBody());
-            System.out.println("jsonObject : " + decryptedAadhaar.getBody());
-            JSONObject data = jsonObject.getJSONObject("data");
-            String aadhaarValue = data.getString("aadhaar");
-            System.out.println("Aadhaar value: " + aadhaarValue);
-
-            String requestBody = generateTokenService.GenerateTokenValuesUsignAadhar(aadhaarValue);
+            //hardcoding aadhaar
+            String requestBody = generateTokenService.GenerateTokenValuesUsignAadhar(aadhaar);
 
             System.out.println("AuaRequestBody : " + requestBody);
 
@@ -67,7 +69,6 @@ public class AuthRequestService {
         } catch (ResourceNotFound ex) {
             throw new ResourceNotFound(ex.getMessage());
         }
-
     }
 
     public String verifyOTPByKUA(String aadhaar, String otp) throws Exception {

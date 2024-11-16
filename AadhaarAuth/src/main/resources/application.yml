@@ -4,18 +4,21 @@ spring:
 
 
 aua:
-  sendOtpUrl: https://aua25.maharashtra.gov.in/aua25/aua/rest/authreqv2
+  sendOtpUrl: https://auaqa.maharashtra.gov.in/aua/rest/authreqv2
   xmlnsURI: http://aua.maharashtra.gov.in/auth/gom-auth-request
   version: 2.5
-  subAUACode: 0000150000
+  subAUACode:  SWCDG23066
   reqType: otp
   deviceId: TEST
   type: A
   ch: 01
 
 kua:
-  verifyOTP: https://kua25.maharashtra.gov.in/kua25/KUA/rest/kycreq
+  verifyOTP: https://kuaqa.maharashtra.gov.in/kua25/KUA/rest/kycreq 
   xmlnsURI: http://kua.maharashtra.gov.in/kyc/gom-kyc-request
 
 encryptionURl : https://ladkibahinapi.alphaware.io/user/encrypt-cypher
 decryptionURl :  https://ladkibahinapi.alphaware.io/user/decrypt-cypher
+
+aes:
+  key:
