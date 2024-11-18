@@ -25,6 +25,7 @@ public class ParsingToJSON {
         try {
             XmlMapper xmlMapper = new XmlMapper();
             KuaRes sendOtpResponse = xmlMapper.readValue(requestBody, KuaRes.class);
+            System.err.println("verify otp response structure. "+sendOtpResponse);
             UidDataResponseDTO responseDTO = new UidDataResponseDTO();
             String jsonResponse = "";
 

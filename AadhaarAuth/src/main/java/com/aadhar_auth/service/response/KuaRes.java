@@ -8,7 +8,6 @@ import lombok.Data;
 
 @JacksonXmlRootElement(localName = "KuaRes")
 @Data
-@JsonInclude(JsonInclude.Include.NON_NULL)
 public class KuaRes {
 
     @JacksonXmlProperty(isAttribute = true)
