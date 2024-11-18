@@ -61,8 +61,9 @@ public class GenerateTokenValues {
 
         String kuaSKey =
                 new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(key
-                        , "/app/DIT.cer")));
-
+                        , "C:\\Users\\LENOVO\\Desktop\\my ladki bahin\\aadharkyc\\AadhaarAuth\\DIT.cer")));
+        //C:\Users\LENOVO\Desktop\my ladki bahin\aadharkyc\AadhaarAuth\DIT.cer
+        //"/app/DIT.cer"
         System.out.println("KUASKEY : " + kuaSKey);
 
         StringBuilder pidBlock = new StringBuilder();
@@ -85,9 +86,9 @@ public class GenerateTokenValues {
         String encryptPIDBlock = new String(org.bouncycastle.util.encoders.Base64.encode(pid_blockHash));
         String sKey =
                 new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(key
-                        , "/app/uidai_auth_preprod.cer")));
-//        , "/app/uidai_auth_preprod.cer")));
-
+                        , "C:\\Users\\LENOVO\\Desktop\\my ladki bahin\\aadharkyc\\uidai_auth_preprod.cer")));
+        //"/app/uidai_auth_preprod.cer")));
+        //C:\Users\LENOVO\Desktop\my ladki bahin\aadharkyc uidai_auth_preprod.cer
         byte[] iv = generateIv(timeStamp);
         byte[] aad = generateaad(timeStamp);
 

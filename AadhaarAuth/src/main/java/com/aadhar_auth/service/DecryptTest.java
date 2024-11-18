@@ -1,6 +1,6 @@
 //package com.aadhar_auth.service;
 //
-//import com.aadhar_auth.exceptions.ResourceNotFound;
+//import com.aadhar_auth.exceptions.ResourceNotFoundException;
 //import com.fasterxml.jackson.core.JsonProcessingException;
 //import org.json.JSONObject;
 //import org.springframework.http.*;
@@ -30,7 +30,7 @@
 //
 //
 //        if (decryptedAadhaar.getStatusCode() != HttpStatus.OK) {
-//            throw new ResourceNotFound("Failed to decrypt Aadhaar number. Status code: " + decryptedAadhaar.getStatusCode());
+//            throw new ResourceNotFoundException("Failed to decrypt Aadhaar number. Status code: " + decryptedAadhaar.getStatusCode());
 //        }
 //
 //        System.out.println(decryptedAadhaar.getBody());
@@ -61,7 +61,7 @@
 //                HttpMethod.POST, decryptRequestEntity, String.class);
 //
 //        if (encryptedAadhaar.getStatusCode() != HttpStatus.OK) {
-//            throw new ResourceNotFound("Failed to decrypt Aadhaar number. Status code: " + encryptedAadhaar.getStatusCode());
+//            throw new ResourceNotFoundException("Failed to decrypt Aadhaar number. Status code: " + encryptedAadhaar.getStatusCode());
 //        }
 //
 //        JSONObject jsonObject = new JSONObject(encryptedAadhaar.getBody());

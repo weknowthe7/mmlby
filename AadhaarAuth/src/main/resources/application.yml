@@ -2,6 +2,18 @@ spring:
   application:
     name : AadhaarAuth
 
+  datasource:
+    url: jdbc:mysql://testdbalpha.c6y8bv9dmjr8.ap-south-1.rds.amazonaws.com/ladlibehan
+    username: admin
+    password: Alphaware#2024
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+
 
 aua:
   sendOtpUrl: https://auaqa.maharashtra.gov.in/aua/rest/authreqv2
@@ -21,4 +33,5 @@ encryptionURl : https://ladkibahinapi.alphaware.io/user/encrypt-cypher
 decryptionURl :  https://ladkibahinapi.alphaware.io/user/decrypt-cypher
 
 aes:
-  key:
+  secret-key: Gv8cW5oD2bN7lYcp3mLwxYwFi7qeQx+UmPbKv7oHFaU=
+  init-vector: encryptionIntVec

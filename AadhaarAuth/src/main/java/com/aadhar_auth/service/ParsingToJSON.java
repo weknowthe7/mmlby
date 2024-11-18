@@ -1,6 +1,6 @@
 package com.aadhar_auth.service;
 
-import com.aadhar_auth.exceptions.ResourceNotFound;
+import com.aadhar_auth.exception.ResourceNotFoundException;
 import com.aadhar_auth.service.response.KuaRes;
 import com.aadhar_auth.service.response.UidDataResponseDTO;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -43,7 +43,7 @@ public class ParsingToJSON {
                         HttpMethod.POST, decryptRequestEntity, String.class);
 
                 if (encryptedAadhaar.getStatusCode() != HttpStatus.OK) {
-                    throw new ResourceNotFound("Failed to decrypt Aadhaar number. Status code: " + encryptedAadhaar.getStatusCode());
+                    throw new ResourceNotFoundException("Failed to decrypt Aadhaar number. Status code: " + encryptedAadhaar.getStatusCode());
                 }
 
                 JSONObject jsonObject = new JSONObject(encryptedAadhaar.getBody());
@@ -92,7 +92,7 @@ public class ParsingToJSON {
             }
             return jsonResponse;
         } catch (Exception exception) {
-            throw new ResourceNotFound(exception.getMessage());
+            throw new ResourceNotFoundException(exception.getMessage());
         }
 
 

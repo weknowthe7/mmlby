@@ -1,12 +1,14 @@
 package com.aadhar_auth.service.response;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
 import lombok.Data;
 
 @JacksonXmlRootElement(localName = "KuaRes")
 @Data
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class KuaRes {
 
     @JacksonXmlProperty(isAttribute = true)
