@@ -86,7 +86,7 @@ public class GenerateTokenValues {
         String encryptPIDBlock = new String(org.bouncycastle.util.encoders.Base64.encode(pid_blockHash));
         String sKey =
                 new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(key
-                        , "/app/uidai_auth_prod.cer")));
+                        , "/app/uidai_auth_preprod.cer")));
         //"/app/uidai_auth_preprod.cer")));
         //C:\Users\LENOVO\Desktop\my ladki bahin\aadharkyc uidai_auth_preprod.cer
         byte[] iv = generateIv(timeStamp);
