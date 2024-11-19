@@ -1,62 +1,73 @@
 package com.aadhar_auth.service;
 
+import com.aadhar_auth.Util.AESUtil;
 import com.aadhar_auth.exception.ResourceNotFoundException;
 import com.aadhar_auth.service.response.KuaRes;
 import com.aadhar_auth.service.response.UidDataResponseDTO;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
+import lombok.RequiredArgsConstructor;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.client.RestTemplate;
 
 @Service
+@RequiredArgsConstructor
 public class ParsingToJSON {
 
     @Value("${encryptionURl}")
     private String encryptionURl;
+    private final AESUtil aesUtil;
 
     RestTemplate restTemplate = new RestTemplate();
 
     public String parseToJSON(String requestBody) throws JsonProcessingException {
-
-        System.err.println("coming requets body: "+requestBody);
         try {
             XmlMapper xmlMapper = new XmlMapper();
             KuaRes sendOtpResponse = xmlMapper.readValue(requestBody, KuaRes.class);
-            System.err.println("verify otp response structure. "+sendOtpResponse);
-            System.err.println("getUidData. "+sendOtpResponse.getUidData());
-            System.err.println("uid. "+sendOtpResponse.getUidData().getUid());
+
 
             UidDataResponseDTO responseDTO = new UidDataResponseDTO();
             String jsonResponse = "";
 
             if (sendOtpResponse != null) {
-                HttpHeaders jsonHeaders = new HttpHeaders();
-                jsonHeaders.setContentType(MediaType.APPLICATION_JSON);
-                // JSON request body
-                String decryptRequestBody =
-                        "{\"aadhaar\": \"" + sendOtpResponse.getUidData().getUid() + "\"}";
-                System.out.println("decryptRequestBody : " + decryptRequestBody);
+//                HttpHeaders jsonHeaders = new HttpHeaders();
+//                jsonHeaders.setContentType(MediaType.APPLICATION_JSON);
+//                // JSON request body
+//                String decryptRequestBody =
+//                        "{\"aadhaar\": \"" + sendOtpResponse.getUidData().getUid() + "\"}";
+//                System.out.println("decryptRequestBody : " + decryptRequestBody);
+//
+//                HttpEntity<String> decryptRequestEntity = new HttpEntity<>(decryptRequestBody, jsonHeaders);
+//                System.out.println("decryptRequestEntity :" + decryptRequestEntity);
+//
+//                ResponseEntity<String> encryptedAadhaar = restTemplate.exchange(encryptionURl,
+//                        HttpMethod.POST, decryptRequestEntity, String.class);
+//
+//                if (encryptedAadhaar.getStatusCode() != HttpStatus.OK) {
+//                    throw new ResourceNotFoundException("Failed to decrypt Aadhaar number. Status code: " + encryptedAadhaar.getStatusCode());
+//                }
+//
+//                JSONObject jsonObject = new JSONObject(encryptedAadhaar.getBody());
+//                System.out.println("jsonObject : " + encryptedAadhaar.getBody());
+//                JSONObject data = jsonObject.getJSONObject("data");
+//                String aadhaarValue = data.getString("aadhaar");
+//                System.out.println("Aadhaar value: " + aadhaarValue);
+                String aadhaarValue;
+                if(sendOtpResponse.getUidData().getUid()!=null){
+                    System.err.println(" actual aadhaarValue: "+sendOtpResponse.getUidData().getUid());
 
-                HttpEntity<String> decryptRequestEntity = new HttpEntity<>(decryptRequestBody, jsonHeaders);
-                System.out.println("decryptRequestEntity :" + decryptRequestEntity);
-
-                ResponseEntity<String> encryptedAadhaar = restTemplate.exchange(encryptionURl,
-                        HttpMethod.POST, decryptRequestEntity, String.class);
-
-                if (encryptedAadhaar.getStatusCode() != HttpStatus.OK) {
-                    throw new ResourceNotFoundException("Failed to decrypt Aadhaar number. Status code: " + encryptedAadhaar.getStatusCode());
+                    String encryptedUid = aesUtil.encrypt(sendOtpResponse.getUidData().getUid());
+                    aadhaarValue = encryptedUid;
                 }
-
-                JSONObject jsonObject = new JSONObject(encryptedAadhaar.getBody());
-                System.out.println("jsonObject : " + encryptedAadhaar.getBody());
-                JSONObject data = jsonObject.getJSONObject("data");
-                String aadhaarValue = data.getString("aadhaar");
-                System.out.println("Aadhaar value: " + aadhaarValue);
-
+                else{
+                    throw new ResourceNotFoundException("Something went wrong.");
+                }
+                System.err.println(" encrypted uid value: "+aadhaarValue);
                 responseDTO.setRet(sendOtpResponse.getRet());
                 responseDTO.setUid(aadhaarValue);
                 responseDTO.setName(sendOtpResponse.getUidData().getPoi().getName());
