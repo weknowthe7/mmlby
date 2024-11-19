@@ -56,7 +56,7 @@ public class GenerateTokenForVerifyOTP {
 
         byte[] pid_blockHash = encrypt2_5(pidBlock.toString().getBytes(), key.getEncoded(), timeStamp);
         String encryptPIDBlock = new String(org.bouncycastle.util.encoders.Base64.encode(pid_blockHash));
-        String sKey = new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(key, "/app/uidai_auth_preprod.cer")));
+        String sKey = new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(key, "/app/uidai_auth_prod.cer")));
 //        "C:\\Users\\LENOVO\\Downloads\\aadharkyc 2\\aadharkyc\\uidai_auth_preprod.cer"
         byte[] iv = AESCipher.generateIv(timeStamp);
         byte[] aad = AESCipher.generateAad(timeStamp);

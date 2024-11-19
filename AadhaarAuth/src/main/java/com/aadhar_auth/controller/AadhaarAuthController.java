@@ -48,4 +48,9 @@ public class AadhaarAuthController {
     public ResponseEntity<String> encrypt(@RequestParam String data){
         return new ResponseEntity<>(aesUtil.encrypt(data),HttpStatus.OK);
     }
+
+    @GetMapping("/decrypt")
+    public ResponseEntity<String> decrypt(@RequestParam String data){
+        return new ResponseEntity<>(aesUtil.decrypt(data),HttpStatus.OK);
+    }
 }
