@@ -22,6 +22,7 @@ public class ParsingToJSON {
 
     public String parseToJSON(String requestBody) throws JsonProcessingException {
 
+        System.err.println("coming requets body: "+requestBody);
         try {
             XmlMapper xmlMapper = new XmlMapper();
             KuaRes sendOtpResponse = xmlMapper.readValue(requestBody, KuaRes.class);
