@@ -27,9 +27,12 @@ public class ParsingToJSON {
 
     public String parseToJSON(String requestBody) throws JsonProcessingException {
         try {
+            System.err.println("request body payload "+ requestBody);
+
             XmlMapper xmlMapper = new XmlMapper();
             KuaRes sendOtpResponse = xmlMapper.readValue(requestBody, KuaRes.class);
 
+            System.err.println("sendOtpResponse payload "+ sendOtpResponse);
 
             UidDataResponseDTO responseDTO = new UidDataResponseDTO();
             String jsonResponse = "";
@@ -63,10 +66,7 @@ public class ParsingToJSON {
 
                     String encryptedUid = aesUtil.encrypt(sendOtpResponse.getUidData().getUid());
                     aadhaarValue = encryptedUid;
-                }
-                else{
-                    throw new ResourceNotFoundException("Something went wrong.");
-                }
+
                 System.err.println(" encrypted uid value: "+aadhaarValue);
                 responseDTO.setRet(sendOtpResponse.getRet());
                 responseDTO.setUid(aadhaarValue);
@@ -99,6 +99,11 @@ public class ParsingToJSON {
                 responseDTO.setLDataLm(sendOtpResponse.getUidData().getLData().getLm());
                 responseDTO.setLDataStreet(sendOtpResponse.getUidData().getLData().getStreet());
                 responseDTO.setLDataHouse(sendOtpResponse.getUidData().getLData().getHouse());
+
+                }
+                else{
+                    throw new ResourceNotFoundException("Something went wrong.");
+                }
 
                 ObjectMapper objectMapper = new ObjectMapper();
                 jsonResponse = objectMapper.writeValueAsString(responseDTO);
