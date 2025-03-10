@@ -1,10 +1,12 @@
 package com.aadhar_auth.service.response;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
 import lombok.Data;
 
 @Data
+@JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class SendOtpResponseDTO {
 
@@ -26,6 +28,9 @@ public class SendOtpResponseDTO {
     @JacksonXmlProperty(localName = "OtpRet")
     private String otpRet;
 
+    private String errCode;
+
+    private String errRemark;
 }
 
 

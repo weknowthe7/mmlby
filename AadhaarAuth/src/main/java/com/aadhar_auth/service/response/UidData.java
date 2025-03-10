@@ -8,12 +8,10 @@ import lombok.Data;
 @Data
 @JacksonXmlRootElement(localName = "UidData")
 public class UidData {
-
 //    @JacksonXmlProperty(isAttribute = true)
 //    private String uid;
     @XmlAttribute
     private String uid;
-
     @JacksonXmlProperty(isAttribute = true, localName = "Poi")
     private Poi poi;
     @JacksonXmlProperty(isAttribute = true, localName = "Poa")
@@ -22,5 +20,4 @@ public class UidData {
     private LData lData;
     @JacksonXmlProperty(isAttribute = true, localName = "Pht")
     private String pht;
-
 }
