@@ -68,9 +68,9 @@ public class AadhaarAuthController {
             System.err.println("Authentication Failed: " + errorRemark);
             ObjectMapper objectMapper = new ObjectMapper();
             ObjectNode errorResponse = objectMapper.createObjectNode();
-            errorResponse.put("status", "Failure");
             errorResponse.put("errorCode", errorCode);
             errorResponse.put("errorMessage", errorRemark);
+            errorResponse.put("status", "Failure");
             return new ResponseEntity<>(objectMapper.writeValueAsString(errorResponse), HttpStatus.BAD_REQUEST);
         }
 
