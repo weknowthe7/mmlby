@@ -59,8 +59,8 @@ public class AuthRequestServiceImpl implements AuthRequestService {
         }
 
         System.err.println("testing aadhaar is present or not "+userDetailsRepository.countByAadhaarNo(decryptedAadhaar));
-        if (userDetailsRepository.countByAadhaarNo(decryptedAadhaar) > 0) {
-            throw new ResourceAlreadyExists("Aadhaar number already registered: " + decryptedAadhaar);
+        if (userDetailsRepository.countByAadhaarNo(decryptedAadhaar) == 0) {
+            throw new ResourceAlreadyExists("Aadhaar number not registered: " + decryptedAadhaar);
         }
 
         System.err.println("captcha is present or not "+userDetailsRepository.countByCaptcha(decryptedCaptcha));
