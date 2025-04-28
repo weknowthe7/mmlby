@@ -64,7 +64,8 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             throw new ResourceNotFoundException("Aadhaar number not registered: " + decryptedAadhaar);
         }
 
-        Boolean isVerified =  userDetailsRepository.isAadhaarVerified(decryptedAadhaar);
+        Long count = userDetailsRepository.countVerifiedAadhaar(decryptedAadhaar);
+        Boolean isVerified = count > 0;
         logger.info("aadhaar number verification status: "+isVerified +" for aadhaar number: "+decryptedAadhaar);
         if (isVerified) {
             throw new ResourceAlreadyExists("Aadhaar already verified for: " + decryptedAadhaar);
