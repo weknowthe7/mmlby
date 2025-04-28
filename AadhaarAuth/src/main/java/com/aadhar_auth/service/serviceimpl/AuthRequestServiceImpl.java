@@ -59,11 +59,11 @@ public class AuthRequestServiceImpl implements AuthRequestService {
         }
 
         System.err.println("testing aadhaar is present or not "+userDetailsRepository.countByAadhaarNo(decryptedAadhaar));
-        if (userDetailsRepository.countByAadhaarNo(sentOtpRequest.getAadhaar()) == 0) {
+        if (userDetailsRepository.countByAadhaarNo(decryptedAadhaar) == 0) {
             throw new ResourceAlreadyExists("Aadhaar number not registered: " + decryptedAadhaar);
         }
 
-        Boolean isVerified =  userDetailsRepository.isAadhaarVerified(sentOtpRequest.getAadhaar());
+        Boolean isVerified =  userDetailsRepository.isAadhaarVerified(decryptedAadhaar);
         System.err.println("aadhaar number verification status: "+isVerified +" for aadhaar number: "+decryptedAadhaar);
         if (isVerified) {
             throw new ResourceAlreadyExists("Aadhaar already verified for: " + decryptedAadhaar);
