@@ -51,40 +51,39 @@ public class AuthRequestServiceImpl implements AuthRequestService {
 
         String decryptedAadhaar = aesUtil.decrypt(sentOtpRequest.getAadhaar());
         String decryptedCaptcha = aesUtil.decrypt(sentOtpRequest.getCaptcha());
-        System.err.println("decrypted aadhaar: "+ decryptedAadhaar);
+        logger.info("decrypted aadhaar: {}.", decryptedAadhaar);
 
         if (!isValidAadhaar(decryptedAadhaar)) {
             logger.warn("Invalid Aadhaar number in sent otp: {}. Aadhaar must be a 12-digit number starting with 2-9.", decryptedAadhaar);
             throw new ResourceNotFoundException("Invalid Aadhaar Number.");
         }
 
-        System.err.println("testing aadhaar is present or not "+userDetailsRepository.countByAadhaarNo(decryptedAadhaar));
-        if (userDetailsRepository.countByAadhaarNo(decryptedAadhaar) == 0) {
-            throw new ResourceAlreadyExists("Aadhaar number not registered: " + decryptedAadhaar);
+        Long aadhaarCount = userDetailsRepository.countByAadhaarNo(decryptedAadhaar);
+        logger.info("testing aadhaar is present or not {}.",aadhaarCount);
+        if (aadhaarCount == 0) {
+            throw new ResourceNotFoundException("Aadhaar number not registered: " + decryptedAadhaar);
         }
 
         Boolean isVerified =  userDetailsRepository.isAadhaarVerified(decryptedAadhaar);
-        System.err.println("aadhaar number verification status: "+isVerified +" for aadhaar number: "+decryptedAadhaar);
+        logger.info("aadhaar number verification status: "+isVerified +" for aadhaar number: "+decryptedAadhaar);
         if (isVerified) {
             throw new ResourceAlreadyExists("Aadhaar already verified for: " + decryptedAadhaar);
         }
 
-        System.err.println("captcha is present or not "+userDetailsRepository.countByCaptcha(decryptedCaptcha));
-
+        logger.info("captcha is present or not "+userDetailsRepository.countByCaptcha(decryptedCaptcha));
         if (userDetailsRepository.countByCaptcha(decryptedCaptcha) == 0) {
             throw new ResourceAlreadyExists("Invalid Captcha " + decryptedCaptcha);
         }
 
         try {
             String requestBody = generateTokenService.GenerateTokenValuesUsignAadhar(decryptedAadhaar);
-            System.out.println("AuaRequestBody : " + requestBody);
-
+            logger.info("AuaRequestBody : " + requestBody);
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_XML);
 
             HttpEntity<String> requestEntity = new HttpEntity<>(requestBody, headers);
             String auaResponse = restTemplate.postForObject(auaURlForSendingOtp, requestEntity, String.class);
-            System.out.println("auaXMLResponse " + auaResponse);
+            logger.info("auaXMLResponse " + auaResponse);
 
             return auaResponse;
         } catch (ResourceNotFoundException ex) {
