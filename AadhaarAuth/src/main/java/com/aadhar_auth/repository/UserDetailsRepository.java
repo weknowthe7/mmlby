@@ -7,13 +7,30 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface UserDetailsRepository extends JpaRepository<UserDetails,Long> {
-    @Query(value = "SELECT COUNT(*) FROM ladlibehan.applications WHERE aadharNumber = :aadhaarNo", nativeQuery = true)
+public interface UserDetailsRepository extends JpaRepository<UserDetails, Long> {
+    @Query(value = "SELECT COUNT(*) FROM ladlibehan.combined_aadhar WHERE aadharNumber = :aadhaarNo", nativeQuery = true)
     public Long countByAadhaarNo(@Param("aadhaarNo") String aadhaarNo);
 
 
     @Query(value = "SELECT COUNT(*) FROM ladlibehan.captchas WHERE captcha = :captcha", nativeQuery = true)
     public Long countByCaptcha(@Param("captcha") String captcha);
 
-    @Query(value = "SELECT COUNT(*) FROM ladlibehan.applications WHERE aadharNumber = :aadhaarNo AND verifiedAt IS NOT NULL", nativeQuery = true)
-    Long countVerifiedAadhaar(@Param("aadhaarNo") String aadhaarNo);}
+    @Query(
+            value = """
+                    SELECT 
+                      CASE 
+                        WHEN EXISTS (
+                          SELECT 1
+                          FROM ladlibehan.combined_aadhar
+                          WHERE aadharNumber = :aadhaarNumber
+                            AND verifiedAt IS NOT NULL
+                            AND verifiedAt >= CURDATE() - INTERVAL 1 YEAR
+                        )
+                        THEN TRUE
+                        ELSE FALSE
+                      END
+                    """,
+            nativeQuery = true
+    )
+    Long isVerifiedWithinLastYear(@Param("aadhaarNumber") String aadhaarNumber);
+}
