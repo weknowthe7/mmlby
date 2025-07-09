@@ -8,11 +8,11 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface UserDetailsRepository extends JpaRepository<UserDetails, Long> {
-    @Query(value = "SELECT COUNT(*) FROM ladlibehan.combined_aadhar WHERE aadharNumber = :aadhaarNo", nativeQuery = true)
+    @Query(value = "SELECT COUNT(*) FROM ladakibahin.combined_aadhar WHERE aadharNumber = :aadhaarNo", nativeQuery = true)
     public Long countByAadhaarNo(@Param("aadhaarNo") String aadhaarNo);
 
 
-    @Query(value = "SELECT COUNT(*) FROM ladlibehan.captchas WHERE captcha = :captcha", nativeQuery = true)
+    @Query(value = "SELECT COUNT(*) FROM ladakibahin.captchas WHERE captcha = :captcha", nativeQuery = true)
     public Long countByCaptcha(@Param("captcha") String captcha);
 
     @Query(
@@ -21,7 +21,7 @@ public interface UserDetailsRepository extends JpaRepository<UserDetails, Long> 
                       CASE 
                         WHEN EXISTS (
                           SELECT 1
-                          FROM ladlibehan.combined_aadhar
+                          FROM ladakibahin.combined_aadhar
                           WHERE aadharNumber = :aadhaarNumber
                             AND verifiedAt IS NOT NULL
                             AND verifiedAt >= CURDATE() - INTERVAL 1 YEAR

@@ -8,12 +8,14 @@ import com.aadhar_auth.repository.UserDetailsRepository;
 import com.aadhar_auth.service.AuthRequestService;
 import com.aadhar_auth.service.ParsingToJSON;
 import com.aadhar_auth.service.response.SendOtpResponseDTO;
-import com.fasterxml.jackson.databind.JsonNode;
+import com.aadhar_auth.service.serviceimpl.AuthRequestServiceImpl;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -34,6 +36,8 @@ public class AadhaarAuthController {
     private final ParsingToJSON parsingToJSON;
     private final AESUtil aesUtil;
     private final UserDetailsRepository userDetailsRepository;
+
+    private static final Logger logger = LoggerFactory.getLogger(AuthRequestServiceImpl.class);
 
     @GetMapping
     public ResponseEntity<String> applicationStatus(){
@@ -57,27 +61,61 @@ public class AadhaarAuthController {
 //        return new ResponseEntity<>(parsingToJSON.parseToJSON(xmlResponse), HttpStatus.OK);
 //    }
 
-    @PostMapping("/aadhaar-verify")
+   @PostMapping("/aadhaar-verify")
     public ResponseEntity<String> verifyOtp(@Valid @RequestBody VerifyOtpRequest verifyOtpRequest) throws Exception {
-        String xmlResponse = authRequestService.verifyOTPByKUA(verifyOtpRequest);
-        System.err.println("New XML raw verify Response: " + xmlResponse);
-        String errorCode = extractErrorCode(xmlResponse);
-        String errorRemark = ErrorCodeUtil.getErrorMessage(errorCode);
+    // 1. OTP Verification
+    String xmlResponse = authRequestService.verifyOTPByKUA(verifyOtpRequest);
+    System.err.println("OTP Verification XML Response: " + xmlResponse);
 
-        if (errorCode != null && !errorCode.isEmpty()) {
-            System.err.println("Authentication Failed: " + errorRemark);
-            ObjectMapper objectMapper = new ObjectMapper();
-            ObjectNode errorResponse = objectMapper.createObjectNode();
-            errorResponse.put("errorCode", errorCode);
-            errorResponse.put("errorMessage", errorRemark);
-            errorResponse.put("status", "Failure");
-            return new ResponseEntity<>(objectMapper.writeValueAsString(errorResponse), HttpStatus.BAD_REQUEST);
-        }
+    // 2. Check for error
+    String errorCode = extractErrorCode(xmlResponse);
+    String errorRemark = ErrorCodeUtil.getErrorMessage(errorCode);
 
-        String jsonResponse = parsingToJSON.parseToJSON(xmlResponse);
-
-        return new ResponseEntity<>(jsonResponse, HttpStatus.OK);
+    if (errorCode != null && !errorCode.isEmpty()) {
+        ObjectMapper objectMapper = new ObjectMapper();
+        ObjectNode errorResponse = objectMapper.createObjectNode();
+        errorResponse.put("errorCode", errorCode);
+//        errorResponse.put("errorMessage", errorRemark);
+        errorResponse.put("errorMessage", "OTP verification failed: Invalid OTP or expired.");
+        errorResponse.put("status", "Failure");
+        return new ResponseEntity<>(objectMapper.writeValueAsString(errorResponse), HttpStatus.BAD_REQUEST);
     }
+
+    // 3. Extract UID (reference number) from <UidData uid="...">
+       String referenceUid = authRequestService.extractUidFromXml(xmlResponse); //  CORRECT
+
+
+    if (referenceUid == null || referenceUid.isEmpty()) {
+        return ResponseEntity.badRequest().body("Reference UID not found in response.");
+    }
+
+    // 4. Store using STRUID
+    String storedRefNumber = authRequestService.storeReferenceNumber(referenceUid);
+    if (storedRefNumber == null) {
+        return ResponseEntity.internalServerError().body("Failed to store UID using STRUID");
+    }
+
+
+
+       logger.debug("Received KUA Response: {}", storedRefNumber);
+
+       System.out.println("kuaXMLResponse : " + storedRefNumber);
+
+
+    // 5. Get actual Aadhaar using GETUID
+    String aadhaarNumber = authRequestService.getAadhaarFromReference(storedRefNumber);
+    if (aadhaarNumber == null) {
+        return ResponseEntity.internalServerError().body("Failed to get Aadhaar using GETUID");
+    }
+
+    // 6. Return Aadhaar number
+    ObjectMapper objectMapper = new ObjectMapper();
+    ObjectNode success = objectMapper.createObjectNode();
+    success.put("aadhaar", aadhaarNumber);
+    success.put("status", "Success");
+    return ResponseEntity.ok(objectMapper.writeValueAsString(success));
+
+}
 
     @GetMapping("/encrypt")
     public ResponseEntity<String> encrypt(@RequestParam String data){
@@ -102,4 +140,5 @@ public class AadhaarAuthController {
         }
         return "999";
     }
+
 }

@@ -2,7 +2,6 @@ package com.aadhar_auth.service.serviceimpl;
 
 import com.aadhar_auth.Util.AESUtil;
 import com.aadhar_auth.domain.UserDetails;
-import com.aadhar_auth.exception.CaptchaNotFoundException;
 import com.aadhar_auth.exception.ResourceAlreadyExists;
 import com.aadhar_auth.exception.ResourceNotFoundException;
 import com.aadhar_auth.mapper.UserDetailsMapper;
@@ -135,6 +134,50 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             remoteAddr = request.getRemoteAddr();
         }
         return remoteAddr;
+    }
+
+
+    public String storeReferenceNumber(String uid) {
+        try {
+            String url = "https://kua25.maharashtra.gov.in/kua25/KUA/rest/reqDataVault" +
+                    "?id=" + uid + "&operation=STRUID";
+
+            ResponseEntity<String> response = restTemplate.getForEntity(url, String.class);
+            String body = response.getBody();
+
+            // <KuaRes ret="1118446kuaXMLResponse770482958336"/>
+            return body.replaceAll(".*ret=\"(\\d+)\".*", "$1");
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    public String getAadhaarFromReference(String referenceNumber) {
+        try {
+            String url = "https://kua25.maharashtra.gov.in/kua25/KUA/rest/reqDataVault" +
+                    "?id=" + referenceNumber + "&operation=GETUID";
+
+            ResponseEntity<String> response = restTemplate.getForEntity(url, String.class);
+            String body = response.getBody();
+
+            // <KuaRes ret="840588404141"/>
+            return body.replaceAll(".*ret=\"(\\d{12})\".*", "$1");
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+    public String extractUidFromXml(String xml) {
+        try {
+            // Example: <UidData uid="1113403268824944640">
+            return xml.replaceAll(".*<UidData uid=\"(\\d+)\".*", "$1");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
     }
 
 }

@@ -39,7 +39,7 @@ public class GenerateTokenForVerifyOTP {
         System.out.println("Token : " + token);
 
         String kuaSKey = new String(org.bouncycastle.util.encoders.Base64
-                .encode(encryptUsingPublicKEy(key, "/app/DIT.cer")));
+                .encode(encryptUsingPublicKEy(key, "DIT.cer")));
 
 //        "/app/DIT.cer"
 //        "C:\\Users\\LENOVO\\Downloads\\aadharkyc 2\\aadharkyc\\AadhaarAuth\\DIT.cer"
@@ -58,7 +58,7 @@ public class GenerateTokenForVerifyOTP {
 
         byte[] pid_blockHash = encrypt2_5(pidBlock.toString().getBytes(), key.getEncoded(), timeStamp);
         String encryptPIDBlock = new String(org.bouncycastle.util.encoders.Base64.encode(pid_blockHash));
-        String sKey = new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(key, "/app/uidai_auth_preprod.cer")));
+        String sKey = new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(key, "uidai_auth_preprod.cer")));
 //        "C:\\Users\\LENOVO\\Downloads\\aadharkyc 2\\aadharkyc\\uidai_auth_preprod.cer"
 ///app/uidai_auth_preprod.cer
 //        C:\Users\LENOVO\Desktop\laadki behan\aadharkyc\AadhaarAuth\DIT.cer

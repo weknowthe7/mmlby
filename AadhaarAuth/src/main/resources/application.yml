@@ -3,9 +3,9 @@ spring:
     name : AadhaarAuth
 
   datasource:
-    url: jdbc:mysql://testdbalpha.c6y8bv9dmjr8.ap-south-1.rds.amazonaws.com/ladlibehan
-    username: admin
-    password: Alphaware#2024
+    url: jdbc:mysql://localhost:3306/ladlibehan
+    username: root
+    password: Neo@14178
     driver-class-name: com.mysql.cj.jdbc.Driver
   jpa:
     hibernate:
@@ -29,9 +29,11 @@ kua:
   verifyOTP: https://kuaqa.maharashtra.gov.in/kua25/KUA/rest/kycreq 
   xmlnsURI: http://kua.maharashtra.gov.in/kyc/gom-kyc-request
 
-encryptionURl : https://ladkibahinapi.alphaware.io/user/encrypt-cypher
-decryptionURl :  https://ladkibahinapi.alphaware.io/user/decrypt-cypher
+encryptionURl : http://localhost:5000/user/encrypt-cypher
+decryptionURl : http://localhost:5000/user/decrypt-cypher
 
 aes:
   secret-key: Gv8cW5oD2bN7lYcp3mLwxYwFi7qeQx+UmPbKv7oHFaU=
   init-vector: encryptionIntVec
+
+Url_To: https://kua25.maharashtra.gov.in/kua25/KUA/rest/reqDataVault?id=1118446770482958336&operation=GETUID
