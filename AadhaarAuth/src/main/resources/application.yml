@@ -14,6 +14,16 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.MySQLDialect
 
+#logging:
+#  level:
+#    com:
+#      aadhar_auth:
+#          interceptor:
+#            RestTemplateLoggingInterceptor=DEBUG
+
+logging:
+  level:
+    com.aadhar_auth.interceptor.RestTemplateLoggingInterceptor: DEBUG
 
 aua:
   sendOtpUrl: https://auaqa.maharashtra.gov.in/aua/rest/authreqv2

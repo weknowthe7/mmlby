@@ -15,6 +15,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
@@ -26,7 +28,11 @@ public class AuthRequestServiceImpl implements AuthRequestService {
 
     private final GenerateTokenValues generateTokenService;
     private final GenerateTokenForVerifyOTP generateTokenForVerifyOTP;
-    private final RestTemplate restTemplate;
+
+    @Autowired
+    @Qualifier("restTemplateTwo")
+    RestTemplate restTemplate;
+
     private final AESUtil aesUtil;
     private final UserDetailsMapper userDetailsMapper;
     private final UserDetailsRepository userDetailsRepository;
