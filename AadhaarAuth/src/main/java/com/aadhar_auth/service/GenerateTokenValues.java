@@ -61,7 +61,7 @@ public class GenerateTokenValues {
 
         String kuaSKey =
                 new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(key
-                        , "/app/DIT.cer")));
+                        , "DIT.cer")));
         //C:\Users\LENOVO\Desktop\my ladki bahin\aadharkyc\AadhaarAuth\DIT.cer
         //"/app/DIT.cer"
         System.out.println("KUASKEY : " + kuaSKey);
@@ -163,7 +163,9 @@ public class GenerateTokenValues {
         InputStream fileInputStream = null;
         try {
             CertificateFactory certFactory = CertificateFactory.getInstance(CERTIFICATE_TYPE, JCE_PROVIDER);
-            fileInputStream = new FileInputStream(new File(publicFile));
+            ClassPathResource classPathResource = new ClassPathResource(publicFile);
+            fileInputStream = classPathResource.getInputStream();
+//            fileInputStream = new FileInputStream(new File(publicFile));
             X509Certificate cert = (X509Certificate) certFactory.generateCertificate(fileInputStream);
             publicKey = cert.getPublicKey();
             return publicKey;
