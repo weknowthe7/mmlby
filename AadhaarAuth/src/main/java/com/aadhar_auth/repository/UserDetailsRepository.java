@@ -9,7 +9,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface UserDetailsRepository extends JpaRepository<UserDetails, Long> {
 
-    @Query(value = "SELECT COUNT(*) FROM ladlibehan.applications WHERE aadharNumber = :aadhaarNo", nativeQuery = true)
+    @Query(value = "SELECT COUNT(*) FROM ladlibehan.applications WHERE aadhaarNumber = :aadhaarNo", nativeQuery = true)
     public Long countByAadhaarNo(@Param("aadhaarNo") String aadhaarNo);
 
 
@@ -22,10 +22,10 @@ public interface UserDetailsRepository extends JpaRepository<UserDetails, Long> 
                       CASE 
                         WHEN EXISTS (
                           SELECT 1
-                          FROM ladlibehan.combined_aadhar
-                          WHERE aadharNumber = :aadhaarNumber
-                            AND verifiedAt IS NOT NULL
-                            AND verifiedAt >= CURDATE() - INTERVAL 1 YEAR
+                          FROM ladlibehan.applications
+                          WHERE aadhaarNumber = :aadhaarNumber
+                            AND aadhaarVerifiedAt IS NOT NULL
+                            AND aadhaarVerifiedAt >= CURDATE() - INTERVAL 1 YEAR
                         )
                         THEN TRUE
                         ELSE FALSE
