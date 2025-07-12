@@ -70,8 +70,9 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             throw new ResourceAlreadyExists("Aadhaar already verified for the current year.");
         }
 
-        logger.info("captcha is present or not "+userDetailsRepository.countByCaptcha(decryptedCaptcha));
-        if (userDetailsRepository.countByCaptcha(decryptedCaptcha) == 0) {
+        Long countByCaptcha = userDetailsRepository.countByCaptcha(decryptedCaptcha);
+        logger.info("captcha is present or not {}",countByCaptcha);
+        if (countByCaptcha == 0) {
             throw new ResourceAlreadyExists("Invalid Captcha " + decryptedCaptcha);
         }
 

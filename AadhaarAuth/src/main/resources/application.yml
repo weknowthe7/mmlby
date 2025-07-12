@@ -35,5 +35,3 @@ decryptionURl : http://localhost:5000/user/decrypt-cypher
 aes:
   secret-key: Gv8cW5oD2bN7lYcp3mLwxYwFi7qeQx+UmPbKv7oHFaU=
   init-vector: encryptionIntVec
-
-Url_To: https://kua25.maharashtra.gov.in/kua25/KUA/rest/reqDataVault?id=1118446770482958336&operation=GETUID
