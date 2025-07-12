@@ -8,7 +8,8 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface UserDetailsRepository extends JpaRepository<UserDetails, Long> {
-    @Query(value = "SELECT COUNT(*) FROM ladakibahin.combined_aadhar WHERE aadharNumber = :aadhaarNo", nativeQuery = true)
+
+    @Query(value = "SELECT COUNT(*) FROM ladakibahin.applications WHERE aadharNumber = :aadhaarNo", nativeQuery = true)
     public Long countByAadhaarNo(@Param("aadhaarNo") String aadhaarNo);
 
 

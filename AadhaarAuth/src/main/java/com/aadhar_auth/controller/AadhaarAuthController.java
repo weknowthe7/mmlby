@@ -54,12 +54,15 @@ public class AadhaarAuthController {
                 HttpStatus.OK);
     }
 
+
+
 //    @PostMapping("/aadhaar-verify")
 //    public ResponseEntity<String> verifyOtp(@Valid @RequestBody VerifyOtpRequest verifyOtpRequest) throws Exception {
 //        String xmlResponse = authRequestService.verifyOTPByKUA(verifyOtpRequest);
 //        System.err.println("xml raw verify Response: "+xmlResponse);
 //        return new ResponseEntity<>(parsingToJSON.parseToJSON(xmlResponse), HttpStatus.OK);
 //    }
+
 
    @PostMapping("/aadhaar-verify")
     public ResponseEntity<String> verifyOtp(@Valid @RequestBody VerifyOtpRequest verifyOtpRequest) throws Exception {
@@ -122,6 +125,8 @@ public class AadhaarAuthController {
         return new ResponseEntity<>(aesUtil.encrypt(data),HttpStatus.OK);
     }
 
+
+
     @GetMapping("/decrypt")
     public ResponseEntity<String> decrypt(@RequestParam String data){
         return new ResponseEntity<>(aesUtil.decrypt(data),HttpStatus.OK);
@@ -140,5 +145,6 @@ public class AadhaarAuthController {
         }
         return "999";
     }
+
 
 }
