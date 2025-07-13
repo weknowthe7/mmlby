@@ -2,6 +2,7 @@ package com.aadhar_auth.repository;
 
 import com.aadhar_auth.domain.UserDetails;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -34,4 +35,14 @@ public interface UserDetailsRepository extends JpaRepository<UserDetails, Long> 
             nativeQuery = true
     )
     Long isVerifiedWithinLastYear(@Param("aadhaarNumber") String aadhaarNumber);
+
+    @Query(value = "SELECT COUNT(*) FROM ladlibehan.applications WHERE uuid = :uuid", nativeQuery = true)
+    Long countByUuid(@Param("uuid") String uuid);
+
+    @Query(value = "SELECT uuid FROM ladlibehan.applications WHERE aadhaarNumber = :aadhaarNumber", nativeQuery = true)
+    String findUuidByAadhaarNumber(@Param("aadhaarNumber") String aadhaarNumber);
+
+    @Modifying
+    @Query(value = "UPDATE ladlibehan.applications SET relativeAadhaarNumber = :relativeAadhaarNumber WHERE uuid = :uuid", nativeQuery = true)
+    int setRelativeAadhaarNumber(@Param("uuid") String uuid, @Param("relativeAadhaarNumber") String relativeAadhaarNumber);
 }

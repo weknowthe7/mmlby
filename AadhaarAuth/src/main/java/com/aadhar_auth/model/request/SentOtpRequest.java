@@ -23,4 +23,9 @@ public class SentOtpRequest {
 
     @NotEmpty
     private String captcha;
+
+    @NotNull
+    private Boolean isDependent;
+
+    private String uuid;
 }

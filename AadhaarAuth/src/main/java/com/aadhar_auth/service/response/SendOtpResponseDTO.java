@@ -28,6 +28,8 @@ public class SendOtpResponseDTO {
     @JacksonXmlProperty(localName = "OtpRet")
     private String otpRet;
 
+    private String uuid;
+
     private String errCode;
 
     private String errRemark;

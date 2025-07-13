@@ -54,6 +54,7 @@ public class RestTemplateLoggingInterceptor implements ClientHttpRequestIntercep
             log.debug("Status code  : {}", response.getStatusCode());
             log.debug("Status text  : {}", response.getStatusText());
             log.debug("Headers      : {}", response.getHeaders());
+//            InetAddress.getLocalHost().get
             // It's crucial to use BufferingClientHttpRequestFactory to read the body multiple times
             // otherwise, the stream will be consumed and the actual application won't be able to read it.
             log.debug("Response body: {}", StreamUtils.copyToString(response.getBody(), StandardCharsets.UTF_8));

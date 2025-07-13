@@ -5,6 +5,7 @@ import com.aadhar_auth.domain.UserDetails;
 import com.aadhar_auth.exception.ResourceAlreadyExists;
 import com.aadhar_auth.exception.ResourceNotFoundException;
 import com.aadhar_auth.mapper.UserDetailsMapper;
+import com.aadhar_auth.model.AadhaarAuthResponseDTO;
 import com.aadhar_auth.model.request.SentOtpRequest;
 import com.aadhar_auth.model.request.VerifyOtpRequest;
 import com.aadhar_auth.repository.UserDetailsRepository;
@@ -20,6 +21,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
 @Service
@@ -49,11 +51,10 @@ public class AuthRequestServiceImpl implements AuthRequestService {
     @Value("${decryptionURl}")
     private String decryptionURl;
 
-    public String sendOtpUsingAUAbyAadhaar(SentOtpRequest sentOtpRequest) throws Exception {
-        UserDetails userDetails =  userDetailsMapper.toEntity(sentOtpRequest);
-        userDetails.setIpAddress(getClientIp(httpServletRequest));
-        userDetailsRepository.save(userDetails);
+    @Transactional
+    public AadhaarAuthResponseDTO sendOtpUsingAUAbyAadhaar(SentOtpRequest sentOtpRequest) throws Exception {
 
+        // Validations
         String decryptedAadhaar = aesUtil.decrypt(sentOtpRequest.getAadhaar());
         String decryptedCaptcha = aesUtil.decrypt(sentOtpRequest.getCaptcha());
         logger.info("decrypted aadhaar: {}.", decryptedAadhaar);
@@ -63,17 +64,32 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             throw new ResourceNotFoundException("Invalid Aadhaar Number.");
         }
 
-        Long aadhaarCount = userDetailsRepository.countByAadhaarNo(decryptedAadhaar);
-        logger.info("testing aadhaar is present or not {}.",aadhaarCount);
-        if (aadhaarCount == 0) {
-            throw new ResourceNotFoundException("Aadhaar number not registered: " + decryptedAadhaar);
-        }
+        logger.info("Send OTP request for dependent: {}", sentOtpRequest.getIsDependent());
+        String uuid;
+        if (sentOtpRequest.getIsDependent()) {
 
-        Long count = userDetailsRepository.isVerifiedWithinLastYear(decryptedAadhaar);
-        Boolean isVerified = count > 0;
-        logger.info("aadhaar number verification status: "+isVerified +" for aadhaar number: "+decryptedAadhaar);
-        if (isVerified) {
-            throw new ResourceAlreadyExists("Aadhaar already verified for the current year.");
+            if (sentOtpRequest.getUuid().isBlank())
+                throw new ResourceNotFoundException("UUID is required.");
+
+            Long uuidCount = userDetailsRepository.countByUuid(sentOtpRequest.getUuid());
+            logger.info("testing UUID is present or not {}.",uuidCount);
+            if (uuidCount == 0) {
+                throw new ResourceNotFoundException("Aadhaar with UUID "+sentOtpRequest.getUuid()+" not registered.");
+            }
+        } else {
+
+            Long aadhaarCount = userDetailsRepository.countByAadhaarNo(decryptedAadhaar);
+            logger.info("testing aadhaar is present or not {}.",aadhaarCount);
+            if (aadhaarCount == 0) {
+                throw new ResourceNotFoundException("Aadhaar number not registered: " + decryptedAadhaar);
+            }
+
+            Long count = userDetailsRepository.isVerifiedWithinLastYear(decryptedAadhaar);
+            Boolean isVerified = count > 0;
+            logger.info("aadhaar number verification status: {} for aadhaar number: {}", isVerified, decryptedAadhaar);
+            if (isVerified) {
+                throw new ResourceAlreadyExists("Aadhaar already verified for the current year.");
+            }
         }
 
         Long countByCaptcha = userDetailsRepository.countByCaptcha(decryptedCaptcha);
@@ -82,17 +98,29 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             throw new ResourceAlreadyExists("Invalid Captcha " + decryptedCaptcha);
         }
 
+        UserDetails userDetails =  userDetailsMapper.toEntity(sentOtpRequest);
+        userDetails.setIpAddress(getClientIp(httpServletRequest));
+        userDetailsRepository.save(userDetails);
+
         try {
             String requestBody = generateTokenService.GenerateTokenValuesUsignAadhar(decryptedAadhaar);
-            logger.info("AuaRequestBody : " + requestBody);
+            logger.info("AuaRequestBody : {}", requestBody);
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_XML);
 
             HttpEntity<String> requestEntity = new HttpEntity<>(requestBody, headers);
             String auaResponse = restTemplate.postForObject(auaURlForSendingOtp, requestEntity, String.class);
-            logger.info("auaXMLResponse " + auaResponse);
+            logger.info("auaXMLResponse {}", auaResponse);
 
-            return auaResponse;
+            if (sentOtpRequest.getIsDependent()) {
+                uuid = sentOtpRequest.getUuid();
+                logger.info("updating relative Aadhaar Number of individual with Aadhaar UUID {} with {}", uuid, decryptedAadhaar);
+                userDetailsRepository.setRelativeAadhaarNumber(uuid, decryptedAadhaar);
+            } else {
+                uuid = userDetailsRepository.findUuidByAadhaarNumber(decryptedAadhaar);
+            }
+
+            return new AadhaarAuthResponseDTO(auaResponse, uuid);
         } catch (ResourceNotFoundException ex) {
             throw new ResourceNotFoundException(ex.getMessage());
         }
@@ -106,6 +134,19 @@ public class AuthRequestServiceImpl implements AuthRequestService {
         if (!isValidAadhaar(decryptedAadhaar)) {
             logger.warn("Invalid Aadhaar number in verify otp: {}. Aadhaar must be a 12-digit number starting with 2-9.", decryptedAadhaar);
             throw new ResourceNotFoundException("Invalid Aadhaar Number.");
+        }
+
+        if (verifyOtpRequest.getIsDependent()) {
+            if (verifyOtpRequest.getUuid().isBlank())
+                throw new ResourceNotFoundException("UUID is required.");
+
+            Long uuidCount = userDetailsRepository.countByUuid(verifyOtpRequest.getUuid());
+            logger.info("testing UUID is present or not {}.",uuidCount);
+            if (uuidCount == 0) {
+                throw new ResourceNotFoundException("Aadhaar with UUID "+verifyOtpRequest.getUuid()+" not registered.");
+            }
+        } else {
+
         }
 
         try {

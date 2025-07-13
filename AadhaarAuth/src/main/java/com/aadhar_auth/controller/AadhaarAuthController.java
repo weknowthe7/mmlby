@@ -2,6 +2,7 @@ package com.aadhar_auth.controller;
 
 import com.aadhar_auth.Util.AESUtil;
 import com.aadhar_auth.Util.ErrorCodeUtil;
+import com.aadhar_auth.model.AadhaarAuthResponseDTO;
 import com.aadhar_auth.model.request.SentOtpRequest;
 import com.aadhar_auth.model.request.VerifyOtpRequest;
 import com.aadhar_auth.repository.UserDetailsRepository;
@@ -46,10 +47,11 @@ public class AadhaarAuthController {
 
     @PostMapping("/aadhaar-auth")
     public ResponseEntity<SendOtpResponseDTO> sendOtp(@Valid @RequestBody SentOtpRequest SentOtpRequest) throws Exception {
-        String xmlResponse = authRequestService.sendOtpUsingAUAbyAadhaar(SentOtpRequest);
-        System.err.println("xml raw send response: "+xmlResponse);
+        AadhaarAuthResponseDTO aadhaarAuthResponseDTO = authRequestService.sendOtpUsingAUAbyAadhaar(SentOtpRequest);
+        System.err.println("xml raw send response: "+aadhaarAuthResponseDTO.getXmlResponse());
         XmlMapper xmlMapper = new XmlMapper();
-        SendOtpResponseDTO sendOtpResponse = xmlMapper.readValue(xmlResponse, SendOtpResponseDTO.class);
+        SendOtpResponseDTO sendOtpResponse = xmlMapper.readValue(aadhaarAuthResponseDTO.getXmlResponse(), SendOtpResponseDTO.class);
+        sendOtpResponse.setUuid(aadhaarAuthResponseDTO.getUuid());
         return new ResponseEntity<>(sendOtpResponse,
                 HttpStatus.OK);
     }
@@ -74,7 +76,7 @@ public class AadhaarAuthController {
     String errorCode = extractErrorCode(xmlResponse);
     String errorRemark = ErrorCodeUtil.getErrorMessage(errorCode);
 
-    if (errorCode != null && !errorCode.isEmpty()) {
+    if (!errorCode.isBlank()) {
         ObjectMapper objectMapper = new ObjectMapper();
         ObjectNode errorResponse = objectMapper.createObjectNode();
         errorResponse.put("errorCode", errorCode);
@@ -116,6 +118,8 @@ public class AadhaarAuthController {
     ObjectNode success = objectMapper.createObjectNode();
     success.put("aadhaar", aadhaarNumber);
     success.put("status", "Success");
+    success.put("uuid",referenceUid);
+//    success.put("husband",) TODO add husband flag
     return ResponseEntity.ok(objectMapper.writeValueAsString(success));
 
 }
