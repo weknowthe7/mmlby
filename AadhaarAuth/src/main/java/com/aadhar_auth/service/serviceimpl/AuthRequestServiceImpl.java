@@ -24,6 +24,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
+import java.sql.Timestamp;
+
 @Service
 @RequiredArgsConstructor
 public class AuthRequestServiceImpl implements AuthRequestService {
@@ -145,8 +147,6 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             if (uuidCount == 0) {
                 throw new ResourceNotFoundException("Aadhaar with UUID "+verifyOtpRequest.getUuid()+" not registered.");
             }
-        } else {
-
         }
 
         try {
@@ -192,7 +192,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
 
             ResponseEntity<String> response = restTemplate.getForEntity(url, String.class);
             String body = response.getBody();
-
+            logger.debug("Response body for Store Reference Number: {}",body);
             // <KuaRes ret="1118446kuaXMLResponse770482958336"/>
             return body.replaceAll(".*ret=\"(\\d+)\".*", "$1");
 
@@ -209,6 +209,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
 
             ResponseEntity<String> response = restTemplate.getForEntity(url, String.class);
             String body = response.getBody();
+            logger.debug("Response body for get Aadhaar From Reference Number: {}",body);
 
             // <KuaRes ret="840588404141"/>
             return body.replaceAll(".*ret=\"(\\d{12})\".*", "$1");
@@ -228,4 +229,21 @@ public class AuthRequestServiceImpl implements AuthRequestService {
         }
     }
 
+    @Transactional
+    public void persistVerificationRelatedProperties(String uuid, boolean isDependent, String relativeAadhaarRefNumber) {
+        Timestamp verifiedAt = new Timestamp(System.currentTimeMillis());
+        if (isDependent) {
+            logger.info("Setting Relative Aadhaar Reference Number {} for given individual with UUID {} : at {}", relativeAadhaarRefNumber, uuid, verifiedAt);
+            userDetailsRepository.setRelativeAadhaarReferenceNumber(uuid, relativeAadhaarRefNumber, verifiedAt);
+        } else {
+            logger.info("Setting Aadhaar Verified at {} for given individual with UUID {}", verifiedAt, uuid);
+            userDetailsRepository.setAadhaarVerifiedAt(uuid, verifiedAt);
+        }
+    }
+
+    public Boolean findIfHusbandExists(String uuid) {
+        Boolean husbandExists = userDetailsRepository.doesHusbandExist(uuid);
+        logger.info("Does husband exist for given individual with UUID {} : {}", uuid, husbandExists);
+        return husbandExists;
+    }
 }

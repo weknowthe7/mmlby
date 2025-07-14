@@ -10,4 +10,6 @@ public interface AuthRequestService {
     public String storeReferenceNumber(String uid);
     public String getAadhaarFromReference(String referenceNumber);
     public String extractUidFromXml(String xml);
+    Boolean findIfHusbandExists(String uuid);
+    void persistVerificationRelatedProperties(String uuid, boolean isDependent, String relativeAadhaarRefNumber);
 }

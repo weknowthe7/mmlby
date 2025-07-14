@@ -113,13 +113,19 @@ public class AadhaarAuthController {
         return ResponseEntity.internalServerError().body("Failed to get Aadhaar using GETUID");
     }
 
-    // 6. Return Aadhaar number
+    // 6. Persist verification related properties
+    authRequestService.persistVerificationRelatedProperties(verifyOtpRequest.getUuid(), verifyOtpRequest.getIsDependent(), storedRefNumber);
+
+    // 6. Find is Husband exists
+    Boolean husbandExists = authRequestService.findIfHusbandExists(verifyOtpRequest.getUuid());
+
+    // 7. Return Aadhaar number
     ObjectMapper objectMapper = new ObjectMapper();
     ObjectNode success = objectMapper.createObjectNode();
     success.put("aadhaar", aadhaarNumber);
     success.put("status", "Success");
-    success.put("uuid",referenceUid);
-//    success.put("husband",) TODO add husband flag
+    success.put("uuid",verifyOtpRequest.getUuid());
+    success.put("doesHusbandExist",husbandExists);
     return ResponseEntity.ok(objectMapper.writeValueAsString(success));
 
 }

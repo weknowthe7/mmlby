@@ -7,6 +7,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.sql.Timestamp;
+
 @Repository
 public interface UserDetailsRepository extends JpaRepository<UserDetails, Long> {
 
@@ -45,4 +47,16 @@ public interface UserDetailsRepository extends JpaRepository<UserDetails, Long> 
     @Modifying
     @Query(value = "UPDATE ladlibehan.applications SET relativeAadhaarNumber = :relativeAadhaarNumber WHERE uuid = :uuid", nativeQuery = true)
     int setRelativeAadhaarNumber(@Param("uuid") String uuid, @Param("relativeAadhaarNumber") String relativeAadhaarNumber);
+
+    @Query(value = "SELECT husband FROM ladlibehan.applications WHERE uuid = :uuid", nativeQuery = true)
+    Boolean doesHusbandExist(@Param("uuid") String uuid);
+
+    @Modifying
+    @Query(value = "UPDATE ladlibehan.applications SET aadhaarVerifiedAt = :aadhaarVerifiedAt WHERE uuid = :uuid", nativeQuery = true)
+    int setAadhaarVerifiedAt(@Param("uuid") String uuid, @Param("aadhaarVerifiedAt") Timestamp aadhaarVerifiedAt);
+
+    @Modifying
+    @Query(value = "UPDATE ladlibehan.applications SET relativeAadhaarRefNumber = :relativeAadhaarRefNumber, relativeAadhaarVerifiedAt = :relativeAadhaarVerifiedAt WHERE uuid = :uuid", nativeQuery = true)
+    int setRelativeAadhaarReferenceNumber(@Param("uuid") String uuid, @Param("relativeAadhaarRefNumber") String relativeAadhaarRefNumber,
+                                          @Param("relativeAadhaarVerifiedAt") Timestamp relativeAadhaarVerifiedAt);
 }
