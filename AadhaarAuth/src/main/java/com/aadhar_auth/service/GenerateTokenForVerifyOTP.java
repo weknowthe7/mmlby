@@ -7,6 +7,7 @@ import org.bouncycastle.crypto.params.KeyParameter;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.bouncycastle.util.encoders.Hex;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.Cipher;
@@ -134,7 +135,9 @@ public class GenerateTokenForVerifyOTP {
         InputStream fileInputStream = null;
         try {
             CertificateFactory certFactory = CertificateFactory.getInstance(CERTIFICATE_TYPE, JCE_PROVIDER);
-            fileInputStream = new FileInputStream(new File(publicFile));
+            ClassPathResource classPathResource = new ClassPathResource(publicFile);
+            fileInputStream = classPathResource.getInputStream();
+//            fileInputStream = new FileInputStream(new File(publicFile));
             X509Certificate cert = (X509Certificate) certFactory.generateCertificate(fileInputStream);
             publicKey = cert.getPublicKey();
             return publicKey;
