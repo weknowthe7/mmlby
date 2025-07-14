@@ -102,7 +102,7 @@ public class AadhaarAuthController {
 
 
 
-       logger.debug("Received KUA Response: {}", storedRefNumber);
+       logger.info("Received KUA Response: {}", storedRefNumber);
 
        System.out.println("kuaXMLResponse : " + storedRefNumber);
 

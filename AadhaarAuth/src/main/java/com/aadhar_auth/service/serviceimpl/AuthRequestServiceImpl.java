@@ -70,7 +70,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
         String uuid;
         if (sentOtpRequest.getIsDependent()) {
 
-            if (sentOtpRequest.getUuid().isBlank())
+            if (sentOtpRequest.getUuid() == null || sentOtpRequest.getUuid().isBlank())
                 throw new ResourceNotFoundException("UUID is required.");
 
             Long uuidCount = userDetailsRepository.countByUuid(sentOtpRequest.getUuid());
@@ -194,7 +194,9 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             String body = response.getBody();
             logger.debug("Response body for Store Reference Number: {}",body);
             // <KuaRes ret="1118446kuaXMLResponse770482958336"/>
-            return body.replaceAll(".*ret=\"(\\d+)\".*", "$1");
+//            return body.replaceAll(".*ret=\"(\\d+)\".*", "$1");
+            return body.replaceAll(".*ret=\"([a-zA-Z0-9#\\-_]+)\".*", "$1");
+
 
         } catch (Exception e) {
             e.printStackTrace();
