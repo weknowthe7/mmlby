@@ -6,6 +6,8 @@ import com.aadhar_auth.exception.ResourceAlreadyExists;
 import com.aadhar_auth.exception.ResourceNotFoundException;
 import com.aadhar_auth.mapper.UserDetailsMapper;
 import com.aadhar_auth.model.AadhaarAuthResponseDTO;
+import com.aadhar_auth.model.AadhaarUserInfoDTO;
+import com.aadhar_auth.model.VerifyOtpResponseDTO;
 import com.aadhar_auth.model.request.SentOtpRequest;
 import com.aadhar_auth.model.request.VerifyOtpRequest;
 import com.aadhar_auth.repository.UserDetailsRepository;
@@ -232,20 +234,29 @@ public class AuthRequestServiceImpl implements AuthRequestService {
     }
 
     @Transactional
-    public void persistVerificationRelatedProperties(String uuid, boolean isDependent, String relativeAadhaarRefNumber) {
+    public void persistVerificationRelatedProperties(String uuid, boolean isDependent, AadhaarUserInfoDTO aadhaarUserInfoDTO) {
         Timestamp verifiedAt = new Timestamp(System.currentTimeMillis());
+
         if (isDependent) {
-            logger.info("Setting Relative Aadhaar Reference Number {} for given individual with UUID {} : at {}", relativeAadhaarRefNumber, uuid, verifiedAt);
-            userDetailsRepository.setRelativeAadhaarReferenceNumber(uuid, relativeAadhaarRefNumber, verifiedAt);
+            logger.info("Setting Relative Aadhaar Reference Number {} for given individual with UUID {} : at {}", aadhaarUserInfoDTO.getName(), uuid, verifiedAt);
+            userDetailsRepository.setRelativeAadhaarUserInfo(uuid, aadhaarUserInfoDTO.getName(), aadhaarUserInfoDTO.getDob(), aadhaarUserInfoDTO.getGender(),
+                    aadhaarUserInfoDTO.getDistrict(), aadhaarUserInfoDTO.getReferenceNumber(), verifiedAt);
         } else {
             logger.info("Setting Aadhaar Verified at {} for given individual with UUID {}", verifiedAt, uuid);
-            userDetailsRepository.setAadhaarVerifiedAt(uuid, verifiedAt);
+            userDetailsRepository.setAadhaarUserInfo(uuid, aadhaarUserInfoDTO.getName(), aadhaarUserInfoDTO.getDob(), aadhaarUserInfoDTO.getGender(),
+                    aadhaarUserInfoDTO.getDistrict(), aadhaarUserInfoDTO.getCo(), aadhaarUserInfoDTO.getReferenceNumber(), verifiedAt);
         }
     }
 
-    public Boolean findIfHusbandExists(String uuid) {
+    @Override
+    public VerifyOtpResponseDTO findDetailsForVerifyOtpResponse(String uuid) {
         Boolean husbandExists = userDetailsRepository.doesHusbandExist(uuid);
         logger.info("Does husband exist for given individual with UUID {} : {}", uuid, husbandExists);
-        return husbandExists;
+        String relativeName = userDetailsRepository.findRelativeNameByUuid(uuid);
+        boolean isRelativeAadhaarVerified = false;
+        Timestamp relativeAadhaarVerifiedAt = userDetailsRepository.findRelativeAadhaarVerifiedAt(uuid);
+        if (relativeAadhaarVerifiedAt != null)
+            isRelativeAadhaarVerified = true;
+        return new VerifyOtpResponseDTO(husbandExists, relativeName, isRelativeAadhaarVerified);
     }
 }

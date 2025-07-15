@@ -1,6 +1,8 @@
 package com.aadhar_auth.service;
 
 import com.aadhar_auth.model.AadhaarAuthResponseDTO;
+import com.aadhar_auth.model.AadhaarUserInfoDTO;
+import com.aadhar_auth.model.VerifyOtpResponseDTO;
 import com.aadhar_auth.model.request.SentOtpRequest;
 import com.aadhar_auth.model.request.VerifyOtpRequest;
 
@@ -10,6 +12,6 @@ public interface AuthRequestService {
     public String storeReferenceNumber(String uid);
     public String getAadhaarFromReference(String referenceNumber);
     public String extractUidFromXml(String xml);
-    Boolean findIfHusbandExists(String uuid);
-    void persistVerificationRelatedProperties(String uuid, boolean isDependent, String relativeAadhaarRefNumber);
+    void persistVerificationRelatedProperties(String uuid, boolean isDependent, AadhaarUserInfoDTO aadhaarUserInfoDTO);
+    VerifyOtpResponseDTO findDetailsForVerifyOtpResponse(String uuid);
 }

@@ -51,12 +51,21 @@ public interface UserDetailsRepository extends JpaRepository<UserDetails, Long> 
     @Query(value = "SELECT husband FROM ladlibehan.applications WHERE uuid = :uuid", nativeQuery = true)
     Boolean doesHusbandExist(@Param("uuid") String uuid);
 
-    @Modifying
-    @Query(value = "UPDATE ladlibehan.applications SET aadhaarVerifiedAt = :aadhaarVerifiedAt WHERE uuid = :uuid", nativeQuery = true)
-    int setAadhaarVerifiedAt(@Param("uuid") String uuid, @Param("aadhaarVerifiedAt") Timestamp aadhaarVerifiedAt);
+    @Query(value = "SELECT relativeName FROM ladlibehan.applications WHERE uuid = :uuid", nativeQuery = true)
+    String findRelativeNameByUuid(@Param("uuid") String uuid);
+
+    @Query(value = "SELECT relativeAadhaarVerifiedAt FROM ladlibehan.applications WHERE uuid = :uuid", nativeQuery = true)
+    Timestamp findRelativeAadhaarVerifiedAt(@Param("uuid") String uuid);
 
     @Modifying
-    @Query(value = "UPDATE ladlibehan.applications SET relativeAadhaarRefNumber = :relativeAadhaarRefNumber, relativeAadhaarVerifiedAt = :relativeAadhaarVerifiedAt WHERE uuid = :uuid", nativeQuery = true)
-    int setRelativeAadhaarReferenceNumber(@Param("uuid") String uuid, @Param("relativeAadhaarRefNumber") String relativeAadhaarRefNumber,
-                                          @Param("relativeAadhaarVerifiedAt") Timestamp relativeAadhaarVerifiedAt);
+    @Query(value = "UPDATE ladlibehan.applications SET aadhaarName = :aadhaarName, aadhaarDob = :aadhaarDob, aadhaarGender = :aadhaarGender, aadhaarDistrict = :aadhaarDistrict, aadharCO = :aadharCO, aadharRefNumber = :aadharRefNumber, aadhaarVerifiedAt =:aadhaarVerifiedAt WHERE uuid = :uuid", nativeQuery = true)
+    int setAadhaarUserInfo(@Param("uuid") String uuid, @Param("aadhaarName") String aadhaarName, @Param("aadhaarDob") String aadhaarDob, @Param("aadhaarGender") String aadhaarGender,
+                           @Param("aadhaarDistrict") String aadhaarDistrict, @Param("aadharCO") String aadharCO, @Param("aadharRefNumber") String aadharRefNumber,
+                           @Param("aadhaarVerifiedAt") Timestamp aadhaarVerifiedAt);
+
+    @Modifying
+    @Query(value = "UPDATE ladlibehan.applications SET aadhaarRelativeName = :aadhaarRelativeName, aadhaarRelativeDob = :aadhaarRelativeDob, aadhaarRelativeGender = :aadhaarRelativeGender, aadhaarRelativeDistrict = :aadhaarRelativeDistrict, relativeAadhaarRefNumber = :relativeAadhaarRefNumber, relativeAadhaarVerifiedAt = :relativeAadhaarVerifiedAt  WHERE uuid = :uuid", nativeQuery = true)
+    int setRelativeAadhaarUserInfo(@Param("uuid") String uuid, @Param("aadhaarRelativeName") String aadhaarRelativeName, @Param("aadhaarRelativeDob") String aadhaarRelativeDob,
+                                   @Param("aadhaarRelativeGender") String aadhaarRelativeGender, @Param("aadhaarRelativeDistrict") String aadhaarRelativeDistrict,
+                                   @Param("relativeAadhaarRefNumber") String relativeAadhaarRefNumber, @Param("relativeAadhaarVerifiedAt") Timestamp relativeAadhaarVerifiedAt);
 }

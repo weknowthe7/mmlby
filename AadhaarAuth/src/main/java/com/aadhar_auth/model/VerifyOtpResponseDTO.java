@@ -8,7 +8,7 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 public class VerifyOtpResponseDTO {
-    private String xmlResponse;
-    private String uuid;
     private Boolean husband;
+    private String relativeName;
+    private Boolean isRelativeAadhaarVerified;
 }
