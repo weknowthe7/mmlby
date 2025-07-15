@@ -100,7 +100,8 @@ public class AadhaarAuthController {
         return ResponseEntity.badRequest().body("Reference UID not found in response.");
     }
 
-    String decryptedAadhaarNumber = aesUtil.decrypt(referenceUid);
+    //String decryptedAadhaarNumber = aesUtil.decrypt(referenceUid);
+    String decryptedAadhaarNumber = referenceUid;
 
     // 4. Store using STRUID
     String storedRefNumber = authRequestService.storeReferenceNumber(decryptedAadhaarNumber);
