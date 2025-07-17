@@ -33,6 +33,12 @@ public class SendOtpResponseDTO {
     private String errCode;
 
     private String errRemark;
+
+    private Boolean doesHusbandExist;
+
+    private String relativeName;
+
+    private Boolean isRelativeAadhaarVerified;
 }
 
 

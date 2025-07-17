@@ -1,0 +1,82 @@
+2025-03-11 10:45:26 [HikariPool-1 housekeeper] WARN  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=15h24m11s332ms216µs300ns).
+2025-07-12 15:24:23 [background-preinit] INFO  o.h.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2025-07-12 15:24:23 [restartedMain] INFO  c.aadhar_auth.AadhaarAuthApplication - Starting AadhaarAuthApplication using Java 23.0.2 with PID 3980 (C:\Users\Shibin\Projects\Chandra Support\aadharkyc\AadhaarAuth\target\classes started by DELL in C:\Users\Shibin\Projects\Chandra Support\aadharkyc\AadhaarAuth)
+2025-07-12 15:24:23 [restartedMain] INFO  c.aadhar_auth.AadhaarAuthApplication - No active profile set, falling back to 1 default profile: "default"
+2025-07-12 15:24:23 [restartedMain] INFO  o.s.b.d.e.DevToolsPropertyDefaultsPostProcessor - Devtools property defaults active! Set 'spring.devtools.add-properties' to 'false' to disable
+2025-07-12 15:24:23 [restartedMain] INFO  o.s.b.d.e.DevToolsPropertyDefaultsPostProcessor - For additional web related logging consider setting the 'logging.level.web' property to 'DEBUG'
+2025-07-12 15:24:24 [restartedMain] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2025-07-12 15:24:24 [restartedMain] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 43 ms. Found 1 JPA repository interface.
+2025-07-12 15:24:24 [restartedMain] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat initialized with port 8080 (http)
+2025-07-12 15:24:24 [restartedMain] INFO  o.a.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8080"]
+2025-07-12 15:24:24 [restartedMain] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
+2025-07-12 15:24:24 [restartedMain] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.25]
+2025-07-12 15:24:24 [restartedMain] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+2025-07-12 15:24:24 [restartedMain] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1673 ms
+2025-07-12 15:24:25 [restartedMain] INFO  o.h.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+2025-07-12 15:24:25 [restartedMain] INFO  org.hibernate.Version - HHH000412: Hibernate ORM core version 6.5.2.Final
+2025-07-12 15:24:25 [restartedMain] INFO  o.h.c.i.RegionFactoryInitiator - HHH000026: Second-level cache disabled
+2025-07-12 15:24:25 [restartedMain] INFO  o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2025-07-12 15:24:25 [restartedMain] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2025-07-12 15:24:25 [restartedMain] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@4a3222e3
+2025-07-12 15:24:25 [restartedMain] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2025-07-12 15:24:25 [restartedMain] WARN  org.hibernate.orm.deprecation - HHH90000025: MySQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2025-07-12 15:24:26 [restartedMain] INFO  o.h.e.t.j.p.i.JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2025-07-12 15:24:26 [restartedMain] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2025-07-12 15:24:27 [restartedMain] INFO  o.s.d.j.r.query.QueryEnhancerFactory - Hibernate is in classpath; If applicable, HQL parser will be used.
+2025-07-12 15:24:27 [restartedMain] WARN  o.s.b.a.o.j.JpaBaseConfiguration$JpaWebConfiguration - spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2025-07-12 15:24:27 [restartedMain] INFO  o.s.b.d.a.OptionalLiveReloadServer - LiveReload server is running on port 35729
+2025-07-12 15:24:27 [restartedMain] INFO  o.a.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8080"]
+2025-07-12 15:24:27 [restartedMain] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat started on port 8080 (http) with context path '/'
+2025-07-12 15:24:27 [restartedMain] INFO  c.aadhar_auth.AadhaarAuthApplication - Started AadhaarAuthApplication in 4.85 seconds (process running for 5.334)
+2025-07-12 15:24:42 [http-nio-8080-exec-2] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2025-07-12 15:24:42 [http-nio-8080-exec-2] INFO  o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2025-07-12 15:24:42 [http-nio-8080-exec-2] INFO  o.s.web.servlet.DispatcherServlet - Completed initialization in 2 ms
+2025-07-12 15:24:42 [http-nio-8080-exec-2] INFO  c.a.s.s.AuthRequestServiceImpl - decrypted aadhaar: 431728112857.
+2025-07-12 15:24:42 [http-nio-8080-exec-2] INFO  c.a.s.s.AuthRequestServiceImpl - testing aadhaar is present or not 1.
+2025-07-12 15:24:42 [http-nio-8080-exec-2] INFO  c.a.s.s.AuthRequestServiceImpl - aadhaar number verification status: false for aadhaar number: 431728112857
+2025-07-12 15:24:42 [http-nio-8080-exec-2] INFO  c.a.s.s.AuthRequestServiceImpl - captcha is present or not 1
+2025-07-12 15:24:42 [http-nio-8080-exec-2] INFO  c.a.s.s.AuthRequestServiceImpl - AuaRequestBody : <Auth xmlns="http://aua.maharashtra.gov.in/auth/gom-auth-request"><Txn>OTP-Alpha-817726396</Txn><Ver>2.5</Ver><SubAUACode>SWCDG23066</SubAUACode><AUAToken>cf8c278b9ff170aa3de17098c1a81f93d96935efea1bc644592cb44b69fc4890</AUAToken><AUASkey>xcwK3DKmHwZGvDyqBd94YxlB5mJaTYGM0ss8Ks2axabjWDQdkqWBPyMyNYendXVpiqW51CYZY7FOvps3nzHXtEqyR2mC9GBD3mDA+4TlolA7WlIDYSIr2ldqLvWb0njf6IJ37S5VKYbK+6k7QwOIJh8Obeot/gLfxy2eqUW48RIp5CzKZyeBUCSH4Vw1sbmU5SwMa2ThlfkWyiDSB9GQ64NLMIWZbxkUk6ditTJDNoB4mqvlbSWS8aubsGnvpikeJ8LjEN28I9jK8EUf/eVIuPWkLzkTjEqK5XJ97HWPufrai4JNA5LG1Dj5L5VgYiyCrc1CtXT9YyH5IPyf7Iw/Fg==</AUASkey><ReqType>otp</ReqType><DeviceId>TEST</DeviceId><UID>7JMPiB4n1LEnwZfgsvvR6A==</UID><type>A</type><Ch>01</Ch></Auth>
+2025-07-12 15:24:43 [http-nio-8080-exec-2] INFO  c.a.s.s.AuthRequestServiceImpl - auaXMLResponse <?xml version="1.0" encoding="UTF-8" standalone="yes"?><AuthRes xmlns:ns2="http://aua.maharashtra.gov.in/auth/gom-auth-request"><SubAUAtransId>OTP-Alpha-817726396</SubAUAtransId><ResponseMsg>Unauthorised Sub-AUA IP</ResponseMsg><ResponseCode>1017</ResponseCode></AuthRes>
+2025-07-12 15:30:54 [SpringApplicationShutdownHook] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+2025-07-12 15:30:54 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2025-07-12 15:30:54 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2025-07-12 15:30:58 [background-preinit] INFO  o.h.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.1.Final
+2025-07-12 15:30:58 [restartedMain] INFO  c.aadhar_auth.AadhaarAuthApplication - Starting AadhaarAuthApplication using Java 23.0.2 with PID 14016 (C:\Users\Shibin\Projects\Chandra Support\aadharkyc\AadhaarAuth\target\classes started by DELL in C:\Users\Shibin\Projects\Chandra Support\aadharkyc\AadhaarAuth)
+2025-07-12 15:30:58 [restartedMain] INFO  c.aadhar_auth.AadhaarAuthApplication - No active profile set, falling back to 1 default profile: "default"
+2025-07-12 15:30:58 [restartedMain] INFO  o.s.b.d.e.DevToolsPropertyDefaultsPostProcessor - Devtools property defaults active! Set 'spring.devtools.add-properties' to 'false' to disable
+2025-07-12 15:30:58 [restartedMain] INFO  o.s.b.d.e.DevToolsPropertyDefaultsPostProcessor - For additional web related logging consider setting the 'logging.level.web' property to 'DEBUG'
+2025-07-12 15:30:59 [restartedMain] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2025-07-12 15:30:59 [restartedMain] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 47 ms. Found 1 JPA repository interface.
+2025-07-12 15:31:00 [restartedMain] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat initialized with port 8080 (http)
+2025-07-12 15:31:00 [restartedMain] INFO  o.a.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8080"]
+2025-07-12 15:31:00 [restartedMain] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
+2025-07-12 15:31:00 [restartedMain] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.25]
+2025-07-12 15:31:00 [restartedMain] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+2025-07-12 15:31:00 [restartedMain] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 1699 ms
+2025-07-12 15:31:00 [restartedMain] INFO  o.h.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+2025-07-12 15:31:00 [restartedMain] INFO  org.hibernate.Version - HHH000412: Hibernate ORM core version 6.5.2.Final
+2025-07-12 15:31:00 [restartedMain] INFO  o.h.c.i.RegionFactoryInitiator - HHH000026: Second-level cache disabled
+2025-07-12 15:31:00 [restartedMain] INFO  o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2025-07-12 15:31:00 [restartedMain] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2025-07-12 15:31:01 [restartedMain] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@3c6eb55f
+2025-07-12 15:31:01 [restartedMain] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2025-07-12 15:31:01 [restartedMain] WARN  org.hibernate.orm.deprecation - HHH90000025: MySQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2025-07-12 15:31:02 [restartedMain] INFO  o.h.e.t.j.p.i.JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2025-07-12 15:31:02 [restartedMain] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2025-07-12 15:31:02 [restartedMain] INFO  o.s.d.j.r.query.QueryEnhancerFactory - Hibernate is in classpath; If applicable, HQL parser will be used.
+2025-07-12 15:31:02 [restartedMain] WARN  o.s.b.a.o.j.JpaBaseConfiguration$JpaWebConfiguration - spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2025-07-12 15:31:02 [restartedMain] INFO  o.s.b.d.a.OptionalLiveReloadServer - LiveReload server is running on port 35729
+2025-07-12 15:31:02 [restartedMain] INFO  o.a.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8080"]
+2025-07-12 15:31:02 [restartedMain] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat started on port 8080 (http) with context path '/'
+2025-07-12 15:31:02 [restartedMain] INFO  c.aadhar_auth.AadhaarAuthApplication - Started AadhaarAuthApplication in 4.926 seconds (process running for 5.426)
+2025-07-12 15:31:06 [http-nio-8080-exec-3] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2025-07-12 15:31:06 [http-nio-8080-exec-3] INFO  o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2025-07-12 15:31:06 [http-nio-8080-exec-3] INFO  o.s.web.servlet.DispatcherServlet - Completed initialization in 0 ms
+2025-07-12 15:31:06 [http-nio-8080-exec-3] INFO  c.a.s.s.AuthRequestServiceImpl - decrypted aadhaar: 431728112857.
+2025-07-12 15:31:06 [http-nio-8080-exec-3] INFO  c.a.s.s.AuthRequestServiceImpl - testing aadhaar is present or not 1.
+2025-07-12 15:31:06 [http-nio-8080-exec-3] INFO  c.a.s.s.AuthRequestServiceImpl - aadhaar number verification status: false for aadhaar number: 431728112857
+2025-07-12 15:31:06 [http-nio-8080-exec-3] INFO  c.a.s.s.AuthRequestServiceImpl - captcha is present or not 1
+2025-07-12 15:31:06 [http-nio-8080-exec-3] WARN  o.s.w.s.m.m.a.ExceptionHandlerExceptionResolver - Resolved [java.lang.RuntimeException: Could not intialize encryption module]
+2025-07-12 15:31:16 [SpringApplicationShutdownHook] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+2025-07-12 15:31:16 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2025-07-12 15:31:16 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.

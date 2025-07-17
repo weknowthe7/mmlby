@@ -10,4 +10,7 @@ import lombok.Setter;
 public class AadhaarAuthResponseDTO {
     private String xmlResponse;
     private String uuid;
+    private Boolean husband;
+    private String relativeName;
+    private Boolean isRelativeAadhaarVerified;
 }

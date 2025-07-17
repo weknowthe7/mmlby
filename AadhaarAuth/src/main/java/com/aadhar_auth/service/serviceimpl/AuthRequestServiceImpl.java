@@ -124,7 +124,15 @@ public class AuthRequestServiceImpl implements AuthRequestService {
                 uuid = userDetailsRepository.findUuidByAadhaarNumber(decryptedAadhaar);
             }
 
-            return new AadhaarAuthResponseDTO(auaResponse, uuid);
+            Boolean husbandExists = userDetailsRepository.doesHusbandExist(uuid);
+            logger.info("Does husband exist for given individual with UUID {} : {}", uuid, husbandExists);
+            String relativeName = userDetailsRepository.findRelativeNameByUuid(uuid);
+            boolean isRelativeAadhaarVerified = false;
+            Timestamp relativeAadhaarVerifiedAt = userDetailsRepository.findRelativeAadhaarVerifiedAt(uuid);
+            if (relativeAadhaarVerifiedAt != null)
+                isRelativeAadhaarVerified = true;
+
+            return new AadhaarAuthResponseDTO(auaResponse, uuid, husbandExists, relativeName, isRelativeAadhaarVerified);
         } catch (ResourceNotFoundException ex) {
             throw new ResourceNotFoundException(ex.getMessage());
         }
