@@ -16,6 +16,7 @@ import com.aadhar_auth.service.GenerateTokenForVerifyOTP;
 import com.aadhar_auth.service.GenerateTokenValues;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -92,7 +93,9 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             Boolean isVerified = count > 0;
             logger.info("aadhaar number verification status: {} for aadhaar number: {}", isVerified, decryptedAadhaar);
             if (isVerified) {
-                throw new ResourceAlreadyExists("Aadhaar already verified for the current year.");
+//                throw new ResourceAlreadyExists("Aadhaar already verified for the current year.");
+                uuid = userDetailsRepository.findUuidByAadhaarNumber(decryptedAadhaar);
+                return getAadhaarAuthResponseDTO(uuid, null, true);
             }
         }
 
@@ -124,18 +127,22 @@ public class AuthRequestServiceImpl implements AuthRequestService {
                 uuid = userDetailsRepository.findUuidByAadhaarNumber(decryptedAadhaar);
             }
 
-            Boolean husbandExists = userDetailsRepository.doesHusbandExist(uuid);
-            logger.info("Does husband exist for given individual with UUID {} : {}", uuid, husbandExists);
-            String relativeName = userDetailsRepository.findRelativeNameByUuid(uuid);
-            boolean isRelativeAadhaarVerified = false;
-            Timestamp relativeAadhaarVerifiedAt = userDetailsRepository.findRelativeAadhaarVerifiedAt(uuid);
-            if (relativeAadhaarVerifiedAt != null)
-                isRelativeAadhaarVerified = true;
-
-            return new AadhaarAuthResponseDTO(auaResponse, uuid, husbandExists, relativeName, isRelativeAadhaarVerified);
+            return getAadhaarAuthResponseDTO(uuid, auaResponse, false);
         } catch (ResourceNotFoundException ex) {
             throw new ResourceNotFoundException(ex.getMessage());
         }
+    }
+
+    private @NotNull AadhaarAuthResponseDTO getAadhaarAuthResponseDTO(String uuid, String auaResponse, boolean alreadyAadhaarVerified) {
+        Boolean husbandExists = userDetailsRepository.doesHusbandExist(uuid);
+        logger.info("Does husband exist for given individual with UUID {} : {}", uuid, husbandExists);
+        String relativeName = userDetailsRepository.findRelativeNameByUuid(uuid);
+        boolean isRelativeAadhaarVerified = false;
+        Timestamp relativeAadhaarVerifiedAt = userDetailsRepository.findRelativeAadhaarVerifiedAt(uuid);
+        if (relativeAadhaarVerifiedAt != null)
+            isRelativeAadhaarVerified = true;
+
+        return new AadhaarAuthResponseDTO(auaResponse, uuid, husbandExists, relativeName, isRelativeAadhaarVerified, alreadyAadhaarVerified);
     }
 
     public String verifyOTPByKUA(VerifyOtpRequest verifyOtpRequest) throws Exception {

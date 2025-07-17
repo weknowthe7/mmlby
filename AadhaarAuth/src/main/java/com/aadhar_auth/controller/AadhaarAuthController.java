@@ -54,26 +54,19 @@ public class AadhaarAuthController {
 
     @PostMapping("/aadhaar-auth")
     public ResponseEntity<SendOtpResponseDTO> sendOtp(@Valid @RequestBody SentOtpRequest SentOtpRequest) throws Exception {
-        boolean alreadyVerified = false;
-        AadhaarAuthResponseDTO aadhaarAuthResponseDTO = null;
-        try{
-            aadhaarAuthResponseDTO = authRequestService.sendOtpUsingAUAbyAadhaar(SentOtpRequest);
-        }catch(ResourceAlreadyExists e){
-            if(!"Aadhaar already verified for the current year.".equals(e.getMessage())){
-                throw new ResourceAlreadyExists(e.getMessage());
-            }else{
-                alreadyVerified = true;
-            }
-        }
-        //AadhaarAuthResponseDTO aadhaarAuthResponseDTO = authRequestService.sendOtpUsingAUAbyAadhaar(SentOtpRequest);
-        System.err.println("xml raw send response: "+aadhaarAuthResponseDTO.getXmlResponse());
-        XmlMapper xmlMapper = new XmlMapper();
-        SendOtpResponseDTO sendOtpResponse = xmlMapper.readValue(aadhaarAuthResponseDTO.getXmlResponse(), SendOtpResponseDTO.class);
-        sendOtpResponse.setUuid(aadhaarAuthResponseDTO.getUuid());
-        if(alreadyVerified){
+        AadhaarAuthResponseDTO aadhaarAuthResponseDTO = authRequestService.sendOtpUsingAUAbyAadhaar(SentOtpRequest);
+        SendOtpResponseDTO sendOtpResponse;
+        if (aadhaarAuthResponseDTO.isAlreadyVerified()) {
+            sendOtpResponse = new SendOtpResponseDTO();
             sendOtpResponse.setDoesHusbandExist(aadhaarAuthResponseDTO.getHusband());
             sendOtpResponse.setRelativeName(aadhaarAuthResponseDTO.getRelativeName());
             sendOtpResponse.setIsRelativeAadhaarVerified(aadhaarAuthResponseDTO.getIsRelativeAadhaarVerified());
+            sendOtpResponse.setUuid(aadhaarAuthResponseDTO.getUuid());
+        } else {
+            System.err.println("xml raw send response: " + aadhaarAuthResponseDTO.getXmlResponse());
+            XmlMapper xmlMapper = new XmlMapper();
+            sendOtpResponse = xmlMapper.readValue(aadhaarAuthResponseDTO.getXmlResponse(), SendOtpResponseDTO.class);
+            sendOtpResponse.setUuid(aadhaarAuthResponseDTO.getUuid());
         }
         return new ResponseEntity<>(sendOtpResponse,
                 HttpStatus.OK);
@@ -218,12 +211,12 @@ public class AadhaarAuthController {
             NodeList poaList = uidDataElement.getElementsByTagNameNS(null, "Poa");
 
             if (poaList.getLength() > 0) {
-                Element poiElement = (Element) poiList.item(0);
-                String dist = poiElement.getAttribute("dist");
+                Element poaElement = (Element) poaList.item(0);
+                String dist = poaElement.getAttribute("dist");
                 logger.info("dist: {}", dist);
                 aadhaarUserInfoDTO.setDistrict(dist);
                 if (!isDependent) {
-                    String co = poiElement.getAttribute("co");
+                    String co = poaElement.getAttribute("co");
                     logger.info("co: {}", co);
                     aadhaarUserInfoDTO.setCo(co);
                 }
