@@ -33,7 +33,6 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import java.io.IOException;
 import java.io.StringReader;
-import com.aadhar_auth.exception.ResourceAlreadyExists;
 
 @RestController
 @RequiredArgsConstructor

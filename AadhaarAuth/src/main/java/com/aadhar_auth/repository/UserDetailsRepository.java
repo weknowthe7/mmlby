@@ -68,4 +68,8 @@ public interface UserDetailsRepository extends JpaRepository<UserDetails, Long> 
     int setRelativeAadhaarUserInfo(@Param("uuid") String uuid, @Param("aadhaarRelativeName") String aadhaarRelativeName, @Param("aadhaarRelativeDob") String aadhaarRelativeDob,
                                    @Param("aadhaarRelativeGender") String aadhaarRelativeGender, @Param("aadhaarRelativeDistrict") String aadhaarRelativeDistrict,
                                    @Param("relativeAadhaarRefNumber") String relativeAadhaarRefNumber, @Param("relativeAadhaarVerifiedAt") Timestamp relativeAadhaarVerifiedAt);
+
+    @Modifying
+    @Query(value = "UPDATE ladlibehan.applications SET uuid = :txn WHERE aadhaarNumber = :aadhaarNumber", nativeQuery = true)
+    int setTxnAsUuidForAadhaarNumber(@Param("txn") String txn, @Param("aadhaarNumber") String aadhaarNumber);
 }

@@ -21,7 +21,6 @@ import java.security.cert.X509Certificate;
 import java.text.SimpleDateFormat;
 import java.util.Base64;
 import java.util.Date;
-import java.util.Random;
 
 @Service
 public class GenerateTokenForVerifyOTP {
@@ -31,12 +30,11 @@ public class GenerateTokenForVerifyOTP {
 
     private static String encUID;
 
-    private static String txn = "UKC:"+GenerateTokenValues.txn;
-
-    public String generateTknReqBodyForOtpVerification(String aadhaar, String otp) throws Exception {
+    public String generateTknReqBodyForOtpVerification(String aadhaar, String otp, String uuid) throws Exception {
 
         Key key = generateSessionKey(256);
-        String token = generateToken(key, aadhaar);
+        String txnNo = "UKC:"+uuid;
+        String token = generateToken(key, aadhaar, txnNo);
         System.out.println("Token : " + token);
 
         String kuaSKey = new String(org.bouncycastle.util.encoders.Base64
@@ -83,7 +81,7 @@ public class GenerateTokenForVerifyOTP {
         xmlBuilder.append("<Token>").append(token).append("</Token>");
         xmlBuilder.append("<KUASkey>").append(kuaSKey).append("</KUASkey>");
         xmlBuilder.append("<sa>SWCDG23066</sa>");
-        xmlBuilder.append("<saTxn>").append(txn).append("</saTxn>");
+        xmlBuilder.append("<saTxn>").append(txnNo).append("</saTxn>");
         xmlBuilder.append("<Data type=\"X\">").append(encryptPIDBlock).append("</Data>");
         xmlBuilder.append("<Hmac>").append(encryptHashPIDBlock).append("</Hmac>");
         xmlBuilder.append("<Skey ci=\"20250929\">").append(sKey).append("</Skey>");
@@ -98,7 +96,7 @@ public class GenerateTokenForVerifyOTP {
         return xmlBuilder.toString();
     }
 
-    private static String generateToken(Key key, String aadhaar) throws Exception {
+    private static String generateToken(Key key, String aadhaar, String txnNo) throws Exception {
 
          encUID = new String(org.bouncycastle.util.encoders.Base64.encode(Encrypt(aadhaar.getBytes(), key)));
 
@@ -108,8 +106,8 @@ public class GenerateTokenForVerifyOTP {
 
         String HA256KeyValue = byteArray2Hex(generateSha256Hash(encodedkey.getBytes()));
 
-        System.out.println("txn value in kua : " + txn);
-        String hashTxn = byteArray2Hex(generateSha256Hash(txn.getBytes()));
+        System.out.println("txn value in kua : " + txnNo);
+        String hashTxn = byteArray2Hex(generateSha256Hash(txnNo.getBytes()));
 
         System.out.println("PasswordUID :" + PasswordUID);
         System.out.println("encUID :" + encUID);

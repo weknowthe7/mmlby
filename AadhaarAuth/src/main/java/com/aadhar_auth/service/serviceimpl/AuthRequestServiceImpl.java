@@ -28,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
 import java.sql.Timestamp;
+import java.util.Random;
 
 @Service
 @RequiredArgsConstructor
@@ -46,6 +47,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
     private final HttpServletRequest httpServletRequest;
 
     private static final Logger logger = LoggerFactory.getLogger(AuthRequestServiceImpl.class);
+    private static Random randomNo = new Random();
 
     @Value("${aua.sendOtpUrl}")
     private String auaURlForSendingOtp;
@@ -110,7 +112,8 @@ public class AuthRequestServiceImpl implements AuthRequestService {
         userDetailsRepository.save(userDetails);
 
         try {
-            String requestBody = generateTokenService.GenerateTokenValuesUsignAadhar(decryptedAadhaar);
+            String txnNo = "OTP-Alpha-" + randomNo.nextInt(999999999);
+            String requestBody = generateTokenService.GenerateTokenValuesUsignAadhar(decryptedAadhaar, txnNo);
             logger.info("AuaRequestBody : {}", requestBody);
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_XML);
@@ -124,7 +127,8 @@ public class AuthRequestServiceImpl implements AuthRequestService {
                 logger.info("updating relative Aadhaar Number of individual with Aadhaar UUID {} with {}", uuid, decryptedAadhaar);
                 userDetailsRepository.setRelativeAadhaarNumber(uuid, decryptedAadhaar);
             } else {
-                uuid = userDetailsRepository.findUuidByAadhaarNumber(decryptedAadhaar);
+                userDetailsRepository.setTxnAsUuidForAadhaarNumber(txnNo, decryptedAadhaar);
+                uuid = txnNo;
             }
 
             return getAadhaarAuthResponseDTO(uuid, auaResponse, false);
@@ -168,7 +172,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
 
         try {
 
-            String kuaRequestBody = generateTokenForVerifyOTP.generateTknReqBodyForOtpVerification(decryptedAadhaar, verifyOtpRequest.getOtp());
+            String kuaRequestBody = generateTokenForVerifyOTP.generateTknReqBodyForOtpVerification(decryptedAadhaar, verifyOtpRequest.getOtp(), verifyOtpRequest.getUuid());
             logger.debug("Generated KUA Request Body for OTP Verification: {}", kuaRequestBody);
             System.out.println("KuaRequestBody : " + kuaRequestBody);
 
