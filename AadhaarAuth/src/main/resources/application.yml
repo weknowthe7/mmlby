@@ -13,13 +13,17 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.MySQLDialect
+  ssl:
+    enabled: true
+    protocol: TLS
+    enabled-protocols: TLSv1.2
 
-#logging:
-#  level:
-#    com:
-#      aadhar_auth:
-#          interceptor:
-#            RestTemplateLoggingInterceptor=DEBUG
+  #logging:
+  #  level:
+  #    com:
+  #      aadhar_auth:
+  #          interceptor:
+  #            RestTemplateLoggingInterceptor=DEBUG
 
 logging:
   level:
@@ -36,7 +40,7 @@ aua:
   ch: 01
 
 kua:
-  verifyOTP: https://kuaqa.maharashtra.gov.in/kua25/KUA/rest/kycreq 
+  verifyOTP: https://kuaqa.maharashtra.gov.in/kua25/KUA/rest/kycreq
   xmlnsURI: http://kua.maharashtra.gov.in/kyc/gom-kyc-request
 
 decryptionURl : http://180.149.243.230:5000/user/decrypt-cypher
