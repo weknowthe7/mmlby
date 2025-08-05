@@ -40,10 +40,10 @@ public class GenerateTokenForVerifyOTP {
         System.out.println("Token : " + token);
 
         String kuaSKey = new String(org.bouncycastle.util.encoders.Base64
-                .encode(encryptUsingPublicKEy(key, "DIT.cer")));
+                .encode(encryptUsingPublicKEy(key, "JMENEW.cer")));
 
-//        "/app/DIT.cer"
-//        "C:\\Users\\LENOVO\\Downloads\\aadharkyc 2\\aadharkyc\\AadhaarAuth\\DIT.cer"
+//        "/app/JMENEW.cer"
+//        "C:\\Users\\LENOVO\\Downloads\\aadharkyc 2\\aadharkyc\\AadhaarAuth\\JMENEW.cer"
         System.out.println("KUASKEY : " + kuaSKey);
 
         Date date = new Date();
@@ -59,10 +59,10 @@ public class GenerateTokenForVerifyOTP {
 
         byte[] pid_blockHash = encrypt2_5(pidBlock.toString().getBytes(), key.getEncoded(), timeStamp);
         String encryptPIDBlock = new String(org.bouncycastle.util.encoders.Base64.encode(pid_blockHash));
-        String sKey = new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(key, "uidai_auth_preprod.cer")));
-//        "C:\\Users\\LENOVO\\Downloads\\aadharkyc 2\\aadharkyc\\uidai_auth_preprod.cer"
-///app/uidai_auth_preprod.cer
-//        C:\Users\LENOVO\Desktop\laadki behan\aadharkyc\AadhaarAuth\DIT.cer
+        String sKey = new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(key, "uidai_authprod.cer")));
+//        "C:\\Users\\LENOVO\\Downloads\\aadharkyc 2\\aadharkyc\\uidai_authprod.cer"
+///app/uidai_authprod.cer
+//        C:\Users\LENOVO\Desktop\laadki behan\aadharkyc\AadhaarAuth\JMENEW.cer
         byte[] iv = AESCipher.generateIv(timeStamp);
         byte[] aad = AESCipher.generateAad(timeStamp);
         System.out.println(pidBlock.toString());
