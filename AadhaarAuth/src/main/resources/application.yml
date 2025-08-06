@@ -13,13 +13,17 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.MySQLDialect
+  ssl:
+    enabled: true
+    protocol: TLS
+    enabled-protocols: TLSv1.2
 
-#logging:
-#  level:
-#    com:
-#      aadhar_auth:
-#          interceptor:
-#            RestTemplateLoggingInterceptor=DEBUG
+  #logging:
+  #  level:
+  #    com:
+  #      aadhar_auth:
+  #          interceptor:
+  #            RestTemplateLoggingInterceptor=DEBUG
 
 logging:
   level:

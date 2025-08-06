@@ -28,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
 import java.sql.Timestamp;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -110,7 +111,13 @@ public class AuthRequestServiceImpl implements AuthRequestService {
         userDetailsRepository.save(userDetails);
 
         try {
-            String requestBody = generateTokenService.GenerateTokenValuesUsignAadhar(decryptedAadhaar);
+            String txnNo;
+            if (sentOtpRequest.getIsDependent()) {
+                txnNo = sentOtpRequest.getUuid();
+            } else {
+                txnNo = "OTP-Alpha-".concat(UUID.randomUUID().toString());
+            }
+            String requestBody = generateTokenService.GenerateTokenValuesUsignAadhar(decryptedAadhaar, txnNo);
             logger.info("AuaRequestBody : {}", requestBody);
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_XML);
@@ -124,7 +131,8 @@ public class AuthRequestServiceImpl implements AuthRequestService {
                 logger.info("updating relative Aadhaar Number of individual with Aadhaar UUID {} with {}", uuid, decryptedAadhaar);
                 userDetailsRepository.setRelativeAadhaarNumber(uuid, decryptedAadhaar);
             } else {
-                uuid = userDetailsRepository.findUuidByAadhaarNumber(decryptedAadhaar);
+                userDetailsRepository.setTxnAsUuidForAadhaarNumber(txnNo, decryptedAadhaar);
+                uuid = txnNo;
             }
 
             return getAadhaarAuthResponseDTO(uuid, auaResponse, false);
@@ -168,8 +176,8 @@ public class AuthRequestServiceImpl implements AuthRequestService {
 
         try {
 
-            String kuaRequestBody = generateTokenForVerifyOTP.generateTknReqBodyForOtpVerification(decryptedAadhaar, verifyOtpRequest.getOtp());
-            logger.debug("Generated KUA Request Body for OTP Verification: {}", kuaRequestBody);
+            String kuaRequestBody = generateTokenForVerifyOTP.generateTknReqBodyForOtpVerification(decryptedAadhaar, verifyOtpRequest.getOtp(), verifyOtpRequest.getUuid());
+            logger.info("Generated KUA Request Body for OTP Verification: {}", kuaRequestBody);
             System.out.println("KuaRequestBody : " + kuaRequestBody);
 
             HttpHeaders headers = new HttpHeaders();
@@ -177,7 +185,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
 
             HttpEntity<String> requestEntity = new HttpEntity<>(kuaRequestBody, headers);
             String kuaXMLResponse = restTemplate.postForObject(kuaURlForOtpVerification, requestEntity, String.class);
-            logger.debug("Received KUA Response: {}", kuaXMLResponse);
+            logger.info("Received KUA Response: {}", kuaXMLResponse);
 
             System.out.println("kuaXMLResponse : " + kuaXMLResponse);
 

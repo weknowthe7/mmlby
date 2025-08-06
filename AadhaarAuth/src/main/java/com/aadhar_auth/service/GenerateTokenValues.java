@@ -1,6 +1,5 @@
 package com.aadhar_auth.service;
 
-import lombok.RequiredArgsConstructor;
 import org.bouncycastle.crypto.engines.AESEngine;
 import org.bouncycastle.crypto.modes.GCMBlockCipher;
 import org.bouncycastle.crypto.params.AEADParameters;
@@ -20,7 +19,6 @@ import java.security.*;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
 import java.util.Base64;
-import java.util.Random;
 
 @Service
 public class GenerateTokenValues {
@@ -46,17 +44,12 @@ public class GenerateTokenValues {
     @Value("${aua.ch}")
     private String chapter;
 
-    static Random randomNo = new Random();
-    static long randomTxnNO = randomNo.nextInt(999999999);
-
-    static String txn = "OTP-Alpha-"+randomTxnNO;
-
     private static String encUID;
 
-    public String GenerateTokenValuesUsignAadhar(String aadhar) throws Exception {
+    public String GenerateTokenValuesUsignAadhar(String aadhar, String txnNo) throws Exception {
 
         Key key = generateSessionKey(256);
-        String token = generateToken(key, aadhar);
+        String token = generateToken(key, aadhar, txnNo);
         System.out.println("Token : " + token);
 
         String kuaSKey =
@@ -93,7 +86,7 @@ public class GenerateTokenValues {
         byte[] aad = generateaad(timeStamp);
 
 
-        System.out.println("OTP-Alpha-"+randomTxnNO);
+        System.out.println(txnNo);
         System.out.println("Data : " + encryptPIDBlock);
         System.out.println("SKEY : " + sKey);
 
@@ -105,7 +98,7 @@ public class GenerateTokenValues {
 
         StringBuilder xmlBuilder = new StringBuilder();
         xmlBuilder.append("<Auth xmlns=\"").append(xmlnsURI).append("\">");
-        xmlBuilder.append("<Txn>").append(txn).append("</Txn>");
+        xmlBuilder.append("<Txn>").append(txnNo).append("</Txn>");
         xmlBuilder.append("<Ver>").append(version).append("</Ver>");
         xmlBuilder.append("<SubAUACode>PWCDG23066</SubAUACode>");
         xmlBuilder.append("<AUAToken>").append(token).append("</AUAToken>");
@@ -124,7 +117,7 @@ public class GenerateTokenValues {
 
     }
 
-    private static String generateToken(Key key, String aadhar) throws Exception {
+    private static String generateToken(Key key, String aadhar, String txnNo) throws Exception {
 
          encUID =
                 new String(org.bouncycastle.util.encoders.Base64.encode(Encrypt(aadhar.getBytes(),
@@ -136,8 +129,8 @@ public class GenerateTokenValues {
 
         String HA256KeyValue = byteArray2Hex(generateSha256Hash(encodedkey.getBytes()));
 
-        System.out.println("txn in aua : " + txn);
-        String hashTxn = byteArray2Hex(generateSha256Hash((txn).getBytes()));
+        System.out.println("txn in aua : " + txnNo);
+        String hashTxn = byteArray2Hex(generateSha256Hash((txnNo).getBytes()));
 
         System.out.println("PasswordUID :" + PasswordUID);
         System.out.println("encUID :" + encUID);
