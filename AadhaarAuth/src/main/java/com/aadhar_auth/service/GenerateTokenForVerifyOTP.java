@@ -84,7 +84,7 @@ public class GenerateTokenForVerifyOTP {
         xmlBuilder.append("<saTxn>").append(txnNo).append("</saTxn>");
         xmlBuilder.append("<Data type=\"X\">").append(encryptPIDBlock).append("</Data>");
         xmlBuilder.append("<Hmac>").append(encryptHashPIDBlock).append("</Hmac>");
-        xmlBuilder.append("<Skey ci=\"20250929\">").append(sKey).append("</Skey>");
+        xmlBuilder.append("<Skey ci=\"20250923\">").append(sKey).append("</Skey>");
         xmlBuilder.append("<Uses otp=\"y\" pin=\"n\" bio=\"n\" pfa=\"n\" pa=\"n\" pi=\"n\"/>");
         xmlBuilder.append("<Meta rdsId=\"\" rdsVer=\"\" dpId=\"\" dc=\"\" mi=\"\" mc=\"\"/>");
         xmlBuilder.append("<type>A</type>");
