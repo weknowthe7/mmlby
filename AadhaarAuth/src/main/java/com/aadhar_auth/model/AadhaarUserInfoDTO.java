@@ -13,4 +13,11 @@ public class AadhaarUserInfoDTO {
     private String co;
     private String district;
     private String referenceNumber;
+
+    private String pincode;
+    private String house;
+    private String street;
+    private String vtc;
+    private String state;
+    private String address;
 }

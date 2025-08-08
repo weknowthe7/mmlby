@@ -31,7 +31,7 @@ public class KuaRes {
     @JacksonXmlProperty(localName = "Rar" , isAttribute = true)
     private String rar;
 
-    @JacksonXmlProperty(localName = "UidData" , isAttribute = true)
+    @JacksonXmlProperty(localName = "UidData")
     private UidData uidData;
 
 }

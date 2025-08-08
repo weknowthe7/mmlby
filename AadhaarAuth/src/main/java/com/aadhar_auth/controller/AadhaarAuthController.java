@@ -47,8 +47,8 @@ public class AadhaarAuthController {
     private static final Logger logger = LoggerFactory.getLogger(AuthRequestServiceImpl.class);
 
     @GetMapping
-    public ResponseEntity<String> applicationStatus(){
-        return  new ResponseEntity<>("application is running...", HttpStatus.OK);
+    public ResponseEntity<String> applicationStatus() {
+        return new ResponseEntity<>("application is running...", HttpStatus.OK);
     }
 
     @PostMapping("/aadhaar-auth")
@@ -72,7 +72,6 @@ public class AadhaarAuthController {
     }
 
 
-
 //    @PostMapping("/aadhaar-verify")
 //    public ResponseEntity<String> verifyOtp(@Valid @RequestBody VerifyOtpRequest verifyOtpRequest) throws Exception {
 //        String xmlResponse = authRequestService.verifyOTPByKUA(verifyOtpRequest);
@@ -81,86 +80,84 @@ public class AadhaarAuthController {
 //    }
 
 
-   @PostMapping("/aadhaar-verify")
+    @PostMapping("/aadhaar-verify")
     public ResponseEntity<String> verifyOtp(@Valid @RequestBody VerifyOtpRequest verifyOtpRequest) throws Exception {
-    // 1. OTP Verification
-    String xmlResponse = authRequestService.verifyOTPByKUA(verifyOtpRequest);
-    System.err.println("OTP Verification XML Response: " + xmlResponse);
+        // 1. OTP Verification
+        String xmlResponse = authRequestService.verifyOTPByKUA(verifyOtpRequest);
+        System.err.println("OTP Verification XML Response: " + xmlResponse);
 
-    // 2. Check for error
-    String errorCode = extractErrorCode(xmlResponse);
-    String errorRemark = ErrorCodeUtil.getErrorMessage(errorCode);
+        // 2. Check for error
+        String errorCode = extractErrorCode(xmlResponse);
+        String errorRemark = ErrorCodeUtil.getErrorMessage(errorCode);
 
-    if (!errorCode.isBlank()) {
-        ObjectMapper objectMapper = new ObjectMapper();
-        ObjectNode errorResponse = objectMapper.createObjectNode();
-        errorResponse.put("errorCode", errorCode);
+        if (!errorCode.isBlank()) {
+            ObjectMapper objectMapper = new ObjectMapper();
+            ObjectNode errorResponse = objectMapper.createObjectNode();
+            errorResponse.put("errorCode", errorCode);
 //        errorResponse.put("errorMessage", errorRemark);
-        errorResponse.put("errorMessage", "OTP verification failed: Invalid OTP or expired.");
-        errorResponse.put("status", "Failure");
-        return new ResponseEntity<>(objectMapper.writeValueAsString(errorResponse), HttpStatus.BAD_REQUEST);
-    }
+            errorResponse.put("errorMessage", "OTP verification failed: Invalid OTP or expired.");
+            errorResponse.put("status", "Failure");
+            return new ResponseEntity<>(objectMapper.writeValueAsString(errorResponse), HttpStatus.BAD_REQUEST);
+        }
 
-    // 3. Extract UID (reference number) from <UidData uid="...">
-       String referenceUid = authRequestService.extractUidFromXml(xmlResponse); //  CORRECT
+        // 3. Extract UID (reference number) from <UidData uid="...">
+        String referenceUid = authRequestService.extractUidFromXml(xmlResponse); //  CORRECT
 
 
-    if (referenceUid == null || referenceUid.isEmpty()) {
-        return ResponseEntity.badRequest().body("Reference UID not found in response.");
-    }
+        if (referenceUid == null || referenceUid.isEmpty()) {
+            return ResponseEntity.badRequest().body("Reference UID not found in response.");
+        }
 
-    String decryptedAadhaarNumber = aesUtil.decrypt(verifyOtpRequest.getAadhaar());
+        String decryptedAadhaarNumber = aesUtil.decrypt(verifyOtpRequest.getAadhaar());
 //    String decryptedAadhaarNumber = referenceUid;
 
-    // 4. Store using STRUID
-    String storedRefNumber = authRequestService.storeReferenceNumber(decryptedAadhaarNumber);
-    if (storedRefNumber == null) {
-        return ResponseEntity.internalServerError().body("Failed to store UID using STRUID");
+        // 4. Store using STRUID
+        String storedRefNumber = authRequestService.storeReferenceNumber(decryptedAadhaarNumber);
+        if (storedRefNumber == null) {
+            return ResponseEntity.internalServerError().body("Failed to store UID using STRUID");
+        }
+
+
+        logger.info("Received KUA Response: {}", storedRefNumber);
+
+        System.out.println("kuaXMLResponse : " + storedRefNumber);
+
+
+        // 5. Get actual Aadhaar using GETUID
+        String aadhaarNumber = authRequestService.getAadhaarFromReference(storedRefNumber);
+        if (aadhaarNumber == null) {
+            return ResponseEntity.internalServerError().body("Failed to get Aadhaar using GETUID");
+        }
+
+        AadhaarUserInfoDTO aadhaarUserInfoDTO = extractAadhaarUserInfo(xmlResponse, verifyOtpRequest.getIsDependent(), storedRefNumber);
+
+        // 6. Persist verification related properties
+        authRequestService.persistVerificationRelatedProperties(verifyOtpRequest.getUuid(), verifyOtpRequest.getIsDependent(), aadhaarUserInfoDTO);
+
+        // 7. Find VerifyOtpResponseDTO
+        VerifyOtpResponseDTO verifyOtpResponseDTO = authRequestService.findDetailsForVerifyOtpResponse(verifyOtpRequest.getUuid());
+
+        ObjectMapper objectMapper = new ObjectMapper();
+        ObjectNode success = objectMapper.createObjectNode();
+        success.put("aadhaar", aadhaarNumber);
+        success.put("status", "Success");
+        success.put("uuid", verifyOtpRequest.getUuid());
+        success.put("doesHusbandExist", verifyOtpResponseDTO.getHusband());
+        success.put("relativeName", verifyOtpResponseDTO.getRelativeName());
+        success.put("isRelativeAadhaarVerified", verifyOtpResponseDTO.getIsRelativeAadhaarVerified());
+        return ResponseEntity.ok(objectMapper.writeValueAsString(success));
+
     }
-
-
-
-       logger.info("Received KUA Response: {}", storedRefNumber);
-
-       System.out.println("kuaXMLResponse : " + storedRefNumber);
-
-
-    // 5. Get actual Aadhaar using GETUID
-    String aadhaarNumber = authRequestService.getAadhaarFromReference(storedRefNumber);
-    if (aadhaarNumber == null) {
-        return ResponseEntity.internalServerError().body("Failed to get Aadhaar using GETUID");
-    }
-
-    AadhaarUserInfoDTO aadhaarUserInfoDTO = extractAadhaarUserInfo(xmlResponse, verifyOtpRequest.getIsDependent(), storedRefNumber);
-
-    // 6. Persist verification related properties
-    authRequestService.persistVerificationRelatedProperties(verifyOtpRequest.getUuid(), verifyOtpRequest.getIsDependent(), aadhaarUserInfoDTO);
-
-    // 7. Find VerifyOtpResponseDTO
-    VerifyOtpResponseDTO verifyOtpResponseDTO = authRequestService.findDetailsForVerifyOtpResponse(verifyOtpRequest.getUuid());
-
-    ObjectMapper objectMapper = new ObjectMapper();
-    ObjectNode success = objectMapper.createObjectNode();
-    success.put("aadhaar", aadhaarNumber);
-    success.put("status", "Success");
-    success.put("uuid", verifyOtpRequest.getUuid());
-    success.put("doesHusbandExist", verifyOtpResponseDTO.getHusband());
-    success.put("relativeName", verifyOtpResponseDTO.getRelativeName());
-    success.put("isRelativeAadhaarVerified", verifyOtpResponseDTO.getIsRelativeAadhaarVerified());
-    return ResponseEntity.ok(objectMapper.writeValueAsString(success));
-
-}
 
     @GetMapping("/encrypt")
-    public ResponseEntity<String> encrypt(@RequestParam String data){
-        return new ResponseEntity<>(aesUtil.encrypt(data),HttpStatus.OK);
+    public ResponseEntity<String> encrypt(@RequestParam String data) {
+        return new ResponseEntity<>(aesUtil.encrypt(data), HttpStatus.OK);
     }
-
 
 
     @GetMapping("/decrypt")
-    public ResponseEntity<String> decrypt(@RequestParam String data){
-        return new ResponseEntity<>(aesUtil.decrypt(data),HttpStatus.OK);
+    public ResponseEntity<String> decrypt(@RequestParam String data) {
+        return new ResponseEntity<>(aesUtil.decrypt(data), HttpStatus.OK);
     }
 
     private String extractErrorCode(String xmlResponse) {
@@ -177,50 +174,167 @@ public class AadhaarAuthController {
         return "999";
     }
 
-    private static AadhaarUserInfoDTO extractAadhaarUserInfo(String xmlResponse, boolean isDependent, String referenceNumber) throws ParserConfigurationException, IOException, SAXException {
+//    private static AadhaarUserInfoDTO extractAadhaarUserInfo(String xmlResponse, boolean isDependent, String referenceNumber) throws ParserConfigurationException, IOException, SAXException {
+//
+//        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+//        factory.setNamespaceAware(true);
+//        DocumentBuilder builder = factory.newDocumentBuilder();
+//        Document doc = builder.parse(new InputSource(new StringReader(xmlResponse)));
+//        Element root = doc.getDocumentElement(); // This will be <KuaRes>
+//        NodeList uidDataList = root.getElementsByTagNameNS(null, "UidData");
+//        AadhaarUserInfoDTO aadhaarUserInfoDTO = new AadhaarUserInfoDTO();
+//        aadhaarUserInfoDTO.setReferenceNumber(referenceNumber);
+//        if (uidDataList.getLength() > 0) {
+//            Element uidDataElement = (Element) uidDataList.item(0);
+//
+//            // Get the Poi element within UidData
+//            NodeList poiList = uidDataElement.getElementsByTagNameNS(null, "Poi");
+//
+//            if (poiList.getLength() > 0) {
+//                Element poiElement = (Element) poiList.item(0);
+//                String name = poiElement.getAttribute("name");
+//                String dob = poiElement.getAttribute("dob");
+//                String gender = poiElement.getAttribute("gender");
+//                logger.info("name: {}", name);
+//                logger.info("dob: {}", dob);
+//                logger.info("gender: {}", gender);
+//                aadhaarUserInfoDTO.setName(name);
+//                aadhaarUserInfoDTO.setDob(dob);
+//                aadhaarUserInfoDTO.setGender(gender);
+//            }
+//
+//            // Get the Poa element within UidData
+////            NodeList poaList = uidDataElement.getElementsByTagNameNS(null, "Poa");
+////
+////            if (poaList.getLength() > 0) {
+////                Element poaElement = (Element) poaList.item(0);
+////                String dist = poaElement.getAttribute("dist");
+////                logger.info("dist: {}", dist);
+////                aadhaarUserInfoDTO.setDistrict(dist);
+////                if (!isDependent) {
+////                    String co = poaElement.getAttribute("co");
+////                    logger.info("co: {}", co);
+////                    aadhaarUserInfoDTO.setCo(co);
+////                }
+////            }
+//
+//            // Get the Poa element within UidData
+//            NodeList poaList = uidDataElement.getElementsByTagNameNS(null, "Poa");
+//            if (poaList.getLength() > 0) {
+//                Element poaElement = (Element) poaList.item(0);
+//                String dist = poaElement.getAttribute("dist");
+//                String pc = poaElement.getAttribute("pc");
+//                String house = poaElement.getAttribute("house");
+//                String street = poaElement.getAttribute("street");
+//                String vtc = poaElement.getAttribute("vtc");
+//                String state = poaElement.getAttribute("state");
+//                logger.info("dist: {}", dist);
+//                logger.info("pincode: {}", pc);
+//                logger.info("house: {}", house);
+//                logger.info("street: {}", street);
+//                logger.info("vtc: {}", vtc);
+//                logger.info("state: {}", state);
+//                aadhaarUserInfoDTO.setDistrict(dist);
+//                aadhaarUserInfoDTO.setPincode(pc);
+//                aadhaarUserInfoDTO.setHouse(house);
+//                aadhaarUserInfoDTO.setStreet(street);
+//                aadhaarUserInfoDTO.setVtc(vtc);
+//                aadhaarUserInfoDTO.setState(state);
+//
+//                // Concatenate address fields
+//                StringBuilder addressBuilder = new StringBuilder();
+//                if (house != null && !house.isEmpty()) addressBuilder.append(house).append(", ");
+//                if (street != null && !street.isEmpty()) addressBuilder.append(street).append(", ");
+//                if (vtc != null && !vtc.isEmpty()) addressBuilder.append(vtc).append(", ");
+//                if (dist != null && !dist.isEmpty()) addressBuilder.append(dist).append(", ");
+//                if (state != null && !state.isEmpty()) addressBuilder.append(state);
+//                // Remove trailing comma and space, if any
+//                String address = addressBuilder.toString().replaceAll(",\\s*$", "");
+//                aadhaarUserInfoDTO.setAddress(address);
+//                logger.info("Concatenated address: {}", address);
+//
+//                if (!isDependent) {
+//                    String co = poaElement.getAttribute("co");
+//                    logger.info("co: {}", co);
+//                    aadhaarUserInfoDTO.setCo(co);
+//                }
+//            }
+//            return aadhaarUserInfoDTO;
+//    }
+//}
 
-        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-        factory.setNamespaceAware(true);
-        DocumentBuilder builder = factory.newDocumentBuilder();
-        Document doc = builder.parse(new InputSource(new StringReader(xmlResponse)));
-        Element root = doc.getDocumentElement(); // This will be <KuaRes>
-        NodeList uidDataList = root.getElementsByTagNameNS(null, "UidData");
-        AadhaarUserInfoDTO aadhaarUserInfoDTO = new AadhaarUserInfoDTO();
-        aadhaarUserInfoDTO.setReferenceNumber(referenceNumber);
-        if (uidDataList.getLength() > 0) {
-            Element uidDataElement = (Element) uidDataList.item(0);
+private static AadhaarUserInfoDTO extractAadhaarUserInfo(String xmlResponse, boolean isDependent, String referenceNumber) throws ParserConfigurationException, IOException, SAXException {
 
-            // Get the Poi element within UidData
-            NodeList poiList = uidDataElement.getElementsByTagNameNS(null, "Poi");
+    DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+    factory.setNamespaceAware(true);
+    DocumentBuilder builder = factory.newDocumentBuilder();
+    Document doc = builder.parse(new InputSource(new StringReader(xmlResponse)));
+    Element root = doc.getDocumentElement(); // This will be <KuaRes>
+    NodeList uidDataList = root.getElementsByTagNameNS(null, "UidData");
 
-            if (poiList.getLength() > 0) {
-                Element poiElement = (Element) poiList.item(0);
-                String name = poiElement.getAttribute("name");
-                String dob = poiElement.getAttribute("dob");
-                String gender = poiElement.getAttribute("gender");
-                logger.info("name: {}", name);
-                logger.info("dob: {}", dob);
-                logger.info("gender: {}", gender);
-                aadhaarUserInfoDTO.setName(name);
-                aadhaarUserInfoDTO.setDob(dob);
-                aadhaarUserInfoDTO.setGender(gender);
-            }
+    AadhaarUserInfoDTO aadhaarUserInfoDTO = new AadhaarUserInfoDTO();
+    aadhaarUserInfoDTO.setReferenceNumber(referenceNumber);
 
-            // Get the Poa element within UidData
-            NodeList poaList = uidDataElement.getElementsByTagNameNS(null, "Poa");
+    if (uidDataList.getLength() > 0) {
+        Element uidDataElement = (Element) uidDataList.item(0);
 
-            if (poaList.getLength() > 0) {
-                Element poaElement = (Element) poaList.item(0);
-                String dist = poaElement.getAttribute("dist");
-                logger.info("dist: {}", dist);
-                aadhaarUserInfoDTO.setDistrict(dist);
-                if (!isDependent) {
-                    String co = poaElement.getAttribute("co");
-                    logger.info("co: {}", co);
-                    aadhaarUserInfoDTO.setCo(co);
-                }
+        NodeList poiList = uidDataElement.getElementsByTagNameNS(null, "Poi");
+        if (poiList.getLength() > 0) {
+            Element poiElement = (Element) poiList.item(0);
+            String name = poiElement.getAttribute("name");
+            String dob = poiElement.getAttribute("dob");
+            String gender = poiElement.getAttribute("gender");
+            logger.info("name: {}", name);
+            logger.info("dob: {}", dob);
+            logger.info("gender: {}", gender);
+            aadhaarUserInfoDTO.setName(name);
+            aadhaarUserInfoDTO.setDob(dob);
+            aadhaarUserInfoDTO.setGender(gender);
+        }
+
+        NodeList poaList = uidDataElement.getElementsByTagNameNS(null, "Poa");
+        if (poaList.getLength() > 0) {
+            Element poaElement = (Element) poaList.item(0);
+            String dist = poaElement.getAttribute("dist");
+            String pc = poaElement.getAttribute("pc");
+            String house = poaElement.getAttribute("house");
+            String street = poaElement.getAttribute("street");
+            String vtc = poaElement.getAttribute("vtc");
+            String state = poaElement.getAttribute("state");
+            logger.info("dist: {}", dist);
+            logger.info("pincode: {}", pc);
+            logger.info("house: {}", house);
+            logger.info("street: {}", street);
+            logger.info("vtc: {}", vtc);
+            logger.info("state: {}", state);
+            aadhaarUserInfoDTO.setDistrict(dist);
+            aadhaarUserInfoDTO.setPincode(pc);
+            aadhaarUserInfoDTO.setHouse(house);
+            aadhaarUserInfoDTO.setStreet(street);
+            aadhaarUserInfoDTO.setVtc(vtc);
+            aadhaarUserInfoDTO.setState(state);
+
+            StringBuilder addressBuilder = new StringBuilder();
+            if (house != null && !house.isEmpty()) addressBuilder.append(house).append(", ");
+            if (street != null && !street.isEmpty()) addressBuilder.append(street).append(", ");
+            if (vtc != null && !vtc.isEmpty()) addressBuilder.append(vtc).append(", ");
+            if (dist != null && !dist.isEmpty()) addressBuilder.append(dist).append(", ");
+            if (state != null && !state.isEmpty()) addressBuilder.append(state);
+            String address = addressBuilder.toString().replaceAll(",\\s*$", "");
+            aadhaarUserInfoDTO.setAddress(address);
+            logger.info("Concatenated address: {}", address);
+
+            if (!isDependent) {
+                String co = poaElement.getAttribute("co");
+                logger.info("co: {}", co);
+                aadhaarUserInfoDTO.setCo(co);
             }
         }
+
         return aadhaarUserInfoDTO;
+    }
+
+    logger.warn("No <UidData> found in XML response.");
+    return aadhaarUserInfoDTO;
     }
 }
