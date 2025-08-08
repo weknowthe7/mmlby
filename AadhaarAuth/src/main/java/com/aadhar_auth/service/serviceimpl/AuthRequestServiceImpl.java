@@ -263,11 +263,11 @@ public class AuthRequestServiceImpl implements AuthRequestService {
         if (isDependent) {
             logger.info("Setting Relative Aadhaar Reference Number {} for given individual with UUID {} : at {}", aadhaarUserInfoDTO.getName(), uuid, verifiedAt);
             userDetailsRepository.setRelativeAadhaarUserInfo(uuid, aadhaarUserInfoDTO.getName(), aadhaarUserInfoDTO.getDob(), aadhaarUserInfoDTO.getGender(),
-                    aadhaarUserInfoDTO.getDistrict(), aadhaarUserInfoDTO.getReferenceNumber(), verifiedAt);
+                    aadhaarUserInfoDTO.getDistrict(), aadhaarUserInfoDTO.getPincode(), aadhaarUserInfoDTO.getAddress(), aadhaarUserInfoDTO.getReferenceNumber(), verifiedAt);
         } else {
             logger.info("Setting Aadhaar Verified at {} for given individual with UUID {}", verifiedAt, uuid);
             userDetailsRepository.setAadhaarUserInfo(uuid, aadhaarUserInfoDTO.getName(), aadhaarUserInfoDTO.getDob(), aadhaarUserInfoDTO.getGender(),
-                    aadhaarUserInfoDTO.getDistrict(), aadhaarUserInfoDTO.getCo(), aadhaarUserInfoDTO.getReferenceNumber(), verifiedAt);
+                    aadhaarUserInfoDTO.getDistrict(), aadhaarUserInfoDTO.getPincode(), aadhaarUserInfoDTO.getAddress(), aadhaarUserInfoDTO.getCo(), aadhaarUserInfoDTO.getReferenceNumber(), verifiedAt);
         }
     }
 

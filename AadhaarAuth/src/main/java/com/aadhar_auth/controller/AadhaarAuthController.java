@@ -212,8 +212,29 @@ public class AadhaarAuthController {
             if (poaList.getLength() > 0) {
                 Element poaElement = (Element) poaList.item(0);
                 String dist = poaElement.getAttribute("dist");
+                String pc = poaElement.getAttribute("pc");
+                String house = poaElement.getAttribute("house");
+                String street = poaElement.getAttribute("street");
+                String vtc = poaElement.getAttribute("vtc");
+                String dist = poaElement.getAttribute("dist");
+                String state = poaElement.getAttribute("state");
+                // Concatenate only non-empty fields with ", "
+                String address = String.join(", ",
+                        java.util.stream.Stream.of(house, street, vtc, dist, state)
+                                .filter(s -> s != null && !s.trim().isEmpty())
+                                .toArray(String[]::new)
+                );
                 logger.info("dist: {}", dist);
-                aadhaarUserInfoDTO.setDistrict(dist);
+                logger.info("pc: {}", pc);
+                logger.info("house: {}", house);
+                logger.info("street: {}", street);
+                logger.info("vtc: {}", vtc);
+                logger.info("dist: {}", dist);
+                logger.info("state: {}", state);
+                logger.info("address: {}", address);
+                aadhaarUserInfoDTO.setDistrict(dist);                
+                aadhaarUserInfoDTO.setPincode(pc);
+                aadhaarUserInfoDTO.setAddress(address);
                 if (!isDependent) {
                     String co = poaElement.getAttribute("co");
                     logger.info("co: {}", co);
