@@ -211,7 +211,6 @@ public class AadhaarAuthController {
 
             if (poaList.getLength() > 0) {
                 Element poaElement = (Element) poaList.item(0);
-                String dist = poaElement.getAttribute("dist");
                 String pc = poaElement.getAttribute("pc");
                 String house = poaElement.getAttribute("house");
                 String street = poaElement.getAttribute("street");
@@ -224,7 +223,6 @@ public class AadhaarAuthController {
                                 .filter(s -> s != null && !s.trim().isEmpty())
                                 .toArray(String[]::new)
                 );
-                logger.info("dist: {}", dist);
                 logger.info("pc: {}", pc);
                 logger.info("house: {}", house);
                 logger.info("street: {}", street);
