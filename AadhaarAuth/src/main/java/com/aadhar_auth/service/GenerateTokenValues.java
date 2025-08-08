@@ -54,9 +54,9 @@ public class GenerateTokenValues {
 
         String kuaSKey =
                 new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(key
-                        , "DIT.cer")));
-        //C:\Users\LENOVO\Desktop\my ladki bahin\aadharkyc\AadhaarAuth\DIT.cer
-        //"/app/DIT.cer"
+                        , "JMENEW.cer")));
+        //C:\Users\LENOVO\Desktop\my ladki bahin\aadharkyc\AadhaarAuth\JMENEW.cer
+        //"/app/JMENEW.cer"
         System.out.println("KUASKEY : " + kuaSKey);
 
         StringBuilder pidBlock = new StringBuilder();
@@ -79,9 +79,9 @@ public class GenerateTokenValues {
         String encryptPIDBlock = new String(org.bouncycastle.util.encoders.Base64.encode(pid_blockHash));
         String sKey =
                 new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(key
-                        , "uidai_auth_preprod.cer")));
-        //"/app/uidai_auth_preprod.cer")));
-        //C:\Users\LENOVO\Desktop\my ladki bahin\aadharkyc uidai_auth_preprod.cer
+                        , "uidai_authprod.cer")));
+        //"/app/uidai_authprod.cer")));
+        //C:\Users\LENOVO\Desktop\my ladki bahin\aadharkyc uidai_authprod.cer
         byte[] iv = generateIv(timeStamp);
         byte[] aad = generateaad(timeStamp);
 
@@ -100,7 +100,7 @@ public class GenerateTokenValues {
         xmlBuilder.append("<Auth xmlns=\"").append(xmlnsURI).append("\">");
         xmlBuilder.append("<Txn>").append(txnNo).append("</Txn>");
         xmlBuilder.append("<Ver>").append(version).append("</Ver>");
-        xmlBuilder.append("<SubAUACode>SWCDG23066</SubAUACode>");
+        xmlBuilder.append("<SubAUACode>PWCDG23066</SubAUACode>");
         xmlBuilder.append("<AUAToken>").append(token).append("</AUAToken>");
         xmlBuilder.append("<AUASkey>").append(kuaSKey).append("</AUASkey>");
         xmlBuilder.append("<ReqType>").append(reqType).append("</ReqType>");
