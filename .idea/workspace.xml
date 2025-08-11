@@ -5,21 +5,11 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="08647f9b-a846-41ba-b356-3daa0d892404" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/AadhaarAuth/JMENEW.cer" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/resources/JMENEW.cer" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/resources/uidai_authprod.cer" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/AadhaarAuth/uidai_authprod.cer" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/JMENEW.cer" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/uidai_authprod.cer" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/controller/AadhaarAuthController.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/controller/AadhaarAuthController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/model/AadhaarUserInfoDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/model/AadhaarUserInfoDTO.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/model/AadhaarAuthResponseDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/model/AadhaarAuthResponseDTO.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/model/VerifyOtpResponseDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/model/VerifyOtpResponseDTO.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/repository/UserDetailsRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/repository/UserDetailsRepository.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/GenerateTokenForVerifyOTP.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/GenerateTokenForVerifyOTP.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/GenerateTokenValues.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/GenerateTokenValues.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/Test.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/Test.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/Token.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/Token.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/serviceimpl/AuthRequestServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/serviceimpl/AuthRequestServiceImpl.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/resources/application.yml" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/resources/application.yml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -50,7 +40,7 @@
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager": "true",
     "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "Merging feature/suraj-adhar-verify",
+    "git-widget-placeholder": "feature/suraj-adhar-verify",
     "ignore.virus.scanning.warn.message": "true",
     "last_opened_file_path": "C:/suraj/ladki/aadharkyc",
     "project.structure.last.edited": "SDKs",
@@ -68,5 +58,26 @@
       <updated>1754554380357</updated>
     </task>
     <servers />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="OPEN_GENERIC_TABS">
+      <map>
+        <entry key="14735c8a-6f58-444a-885b-c6c4d85985e0" value="TOOL_WINDOW" />
+      </map>
+    </option>
+    <option name="TAB_STATES">
+      <map>
+        <entry key="14735c8a-6f58-444a-885b-c6c4d85985e0">
+          <value>
+            <State />
+          </value>
+        </entry>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
   </component>
 </project>

@@ -25,4 +25,6 @@ public class AadhaarAuthResponseDTO {
     private String relativeName;
     private Boolean isRelativeAadhaarVerified;
     private transient boolean isAlreadyVerified;
+    private Boolean isCastFormSubmitted;
+
 }

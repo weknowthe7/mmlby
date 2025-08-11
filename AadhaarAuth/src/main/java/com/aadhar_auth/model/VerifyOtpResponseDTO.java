@@ -11,4 +11,6 @@ public class VerifyOtpResponseDTO {
     private Boolean husband;
     private String relativeName;
     private Boolean isRelativeAadhaarVerified;
+    private Boolean isCastFormSubmitted;
+
 }

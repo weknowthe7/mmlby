@@ -149,15 +149,22 @@ public class AuthRequestServiceImpl implements AuthRequestService {
 
     private @NotNull AadhaarAuthResponseDTO getAadhaarAuthResponseDTO(String uuid, String auaResponse, boolean alreadyAadhaarVerified) {
         Boolean husbandExists = userDetailsRepository.doesHusbandExist(uuid);
-        logger.info("Does husband exist for given individual with UUID {} : {}", uuid, husbandExists);
         String relativeName = userDetailsRepository.findRelativeNameByUuid(uuid);
         boolean isRelativeAadhaarVerified = false;
         Timestamp relativeAadhaarVerifiedAt = userDetailsRepository.findRelativeAadhaarVerifiedAt(uuid);
         if (relativeAadhaarVerifiedAt != null)
             isRelativeAadhaarVerified = true;
 
-        return new AadhaarAuthResponseDTO(auaResponse, uuid, husbandExists, relativeName, isRelativeAadhaarVerified, alreadyAadhaarVerified);
+        String castValue = userDetailsRepository.findCastByUuid(uuid);
+        Boolean isCastFormSubmitted = castValue != null && !castValue.trim().isEmpty();
+
+        AadhaarAuthResponseDTO dto = new AadhaarAuthResponseDTO(auaResponse, uuid, husbandExists, relativeName, isRelativeAadhaarVerified, alreadyAadhaarVerified, isCastFormSubmitted);
+        return dto;
     }
+
+
+    //return new AadhaarAuthResponseDTO(auaResponse, uuid, husbandExists, relativeName, isRelativeAadhaarVerified, alreadyAadhaarVerified);
+
 
     public String verifyOTPByKUA(VerifyOtpRequest verifyOtpRequest) throws Exception {
 
@@ -280,12 +287,20 @@ public class AuthRequestServiceImpl implements AuthRequestService {
     @Override
     public VerifyOtpResponseDTO findDetailsForVerifyOtpResponse(String uuid) {
         Boolean husbandExists = userDetailsRepository.doesHusbandExist(uuid);
-        logger.info("Does husband exist for given individual with UUID {} : {}", uuid, husbandExists);
         String relativeName = userDetailsRepository.findRelativeNameByUuid(uuid);
         boolean isRelativeAadhaarVerified = false;
         Timestamp relativeAadhaarVerifiedAt = userDetailsRepository.findRelativeAadhaarVerifiedAt(uuid);
         if (relativeAadhaarVerifiedAt != null)
             isRelativeAadhaarVerified = true;
-        return new VerifyOtpResponseDTO(husbandExists, relativeName, isRelativeAadhaarVerified);
+
+        String castValue = userDetailsRepository.findCastByUuid(uuid);
+        Boolean isCastFormSubmitted = castValue != null && !castValue.trim().isEmpty();
+
+        VerifyOtpResponseDTO dto = new VerifyOtpResponseDTO(husbandExists, relativeName, isRelativeAadhaarVerified, isCastFormSubmitted);
+        return dto;
+
+
+
+    // return new VerifyOtpResponseDTO(husbandExists, relativeName, isRelativeAadhaarVerified);
     }
 }
