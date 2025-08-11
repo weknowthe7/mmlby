@@ -12,6 +12,8 @@ public class AadhaarUserInfoDTO {
     private String gender;
     private String co;
     private String district;
+    private String pincode;
+    private String address;
     private String referenceNumber;
 
     private String pincode;

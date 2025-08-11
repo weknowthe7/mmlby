@@ -31,7 +31,7 @@
 //        System.out.println("Token : " + token);
 //
 //        String kuaSKey = new String(org.bouncycastle.util.encoders.Base64
-//                .encode(encryptUsingPublicKEy(key, "D:\\Aadhaar\\dit.cer")));
+//                .encode(encryptUsingPublicKEy(key, "D:\\Aadhaar\\JMENEW.cer")));
 //
 //        System.out.println("KUASKEY : " + kuaSKey);
 //

@@ -71,10 +71,10 @@
 //
 //
 //        String auaSKey =
-//                new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(sesKey,"D:\\Aadhar\\dit.cer")));
+//                new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(sesKey,"D:\\Aadhar\\JMENEW.cer")));
 //
 //        String SKey =
-//                new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(sesKey,"D:\\Aadhar\\uidai_auth_preprod.cer")));
+//                new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(sesKey,"D:\\Aadhar\\uidai_authprod.cer")));
 //        // System.out.println("Encrypted key: "+auaSKey+ " & length: "+auaSKey.length());
 ////	  	StringBuilder build2 = new StringBuilder();
 ////	      build2.append("<Auth xmlns=\"http://aua.maharashtra.gov.in/auth/gom-auth-request\">");

@@ -28,7 +28,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
 import java.sql.Timestamp;
-import java.util.UUID;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Random;
 
 @Service
 @RequiredArgsConstructor
@@ -47,6 +49,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
     private final HttpServletRequest httpServletRequest;
 
     private static final Logger logger = LoggerFactory.getLogger(AuthRequestServiceImpl.class);
+    private static Random randomNo = new Random();
 
     @Value("${aua.sendOtpUrl}")
     private String auaURlForSendingOtp;
@@ -115,7 +118,10 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             if (sentOtpRequest.getIsDependent()) {
                 txnNo = sentOtpRequest.getUuid();
             } else {
-                txnNo = "OTP-Alpha-".concat(UUID.randomUUID().toString());
+                String randomNumber = String.valueOf(randomNo.nextInt(999999999));
+                // Format the current date and time using the defined formatter.
+                String currentTimeStamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"));
+                txnNo = "OTP-Alpha-"+randomNumber+currentTimeStamp;
             }
             String requestBody = generateTokenService.GenerateTokenValuesUsignAadhar(decryptedAadhaar, txnNo);
             logger.info("AuaRequestBody : {}", requestBody);
@@ -263,11 +269,11 @@ public class AuthRequestServiceImpl implements AuthRequestService {
         if (isDependent) {
             logger.info("Setting Relative Aadhaar Reference Number {} for given individual with UUID {} : at {}", aadhaarUserInfoDTO.getName(), uuid, verifiedAt);
             userDetailsRepository.setRelativeAadhaarUserInfo(uuid, aadhaarUserInfoDTO.getName(), aadhaarUserInfoDTO.getDob(), aadhaarUserInfoDTO.getGender(),
-                    aadhaarUserInfoDTO.getDistrict(), aadhaarUserInfoDTO.getReferenceNumber(), verifiedAt);
+                    aadhaarUserInfoDTO.getDistrict(), aadhaarUserInfoDTO.getPincode(), aadhaarUserInfoDTO.getAddress(), aadhaarUserInfoDTO.getReferenceNumber(), verifiedAt);
         } else {
             logger.info("Setting Aadhaar Verified at {} for given individual with UUID {}", verifiedAt, uuid);
             userDetailsRepository.setAadhaarUserInfo(uuid, aadhaarUserInfoDTO.getName(), aadhaarUserInfoDTO.getDob(), aadhaarUserInfoDTO.getGender(),
-                    aadhaarUserInfoDTO.getDistrict(), aadhaarUserInfoDTO.getCo(), aadhaarUserInfoDTO.getReferenceNumber(), verifiedAt);
+                    aadhaarUserInfoDTO.getDistrict(), aadhaarUserInfoDTO.getPincode(), aadhaarUserInfoDTO.getAddress(), aadhaarUserInfoDTO.getCo(), aadhaarUserInfoDTO.getReferenceNumber(), verifiedAt);
         }
     }
 
