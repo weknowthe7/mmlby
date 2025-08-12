@@ -11,7 +11,7 @@ import lombok.Setter;
 @NoArgsConstructor
 public class AadhaarAuthResponseDTO {
 
-//    public AadhaarAuthResponseDTO(String xmlResponse, String uuid, Boolean husband, String relativeName, Boolean isRelativeAadhaarVerified) {
+//  public AadhaarAuthResponseDTO(String xmlResponse, String uuid, Boolean husband, String relativeName, Boolean isRelativeAadhaarVerified) {
 //        this.xmlResponse = xmlResponse;
 //        this.uuid = uuid;
 //        this.husband = husband;
@@ -25,4 +25,11 @@ public class AadhaarAuthResponseDTO {
     private String relativeName;
     private Boolean isRelativeAadhaarVerified;
     private transient boolean isAlreadyVerified;
-}
+    private Boolean isCastFormSubmitted;
+
+    // Manually add this getter
+   // public Boolean getIsRelativeAadhaarVerified() {
+       // return isRelativeAadhaarVerified;
+    }
+
+

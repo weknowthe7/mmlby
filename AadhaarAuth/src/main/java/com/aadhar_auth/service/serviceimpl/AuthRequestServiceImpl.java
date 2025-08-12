@@ -81,14 +81,14 @@ public class AuthRequestServiceImpl implements AuthRequestService {
                 throw new ResourceNotFoundException("UUID is required.");
 
             Long uuidCount = userDetailsRepository.countByUuid(sentOtpRequest.getUuid());
-            logger.info("testing UUID is present or not {}.",uuidCount);
+            logger.info("testing UUID is present or not {}.", uuidCount);
             if (uuidCount == 0) {
-                throw new ResourceNotFoundException("Aadhaar with UUID "+sentOtpRequest.getUuid()+" not registered.");
+                throw new ResourceNotFoundException("Aadhaar with UUID " + sentOtpRequest.getUuid() + " not registered.");
             }
         } else {
 
             Long aadhaarCount = userDetailsRepository.countByAadhaarNo(decryptedAadhaar);
-            logger.info("testing aadhaar is present or not {}.",aadhaarCount);
+            logger.info("testing aadhaar is present or not {}.", aadhaarCount);
             if (aadhaarCount == 0) {
                 throw new ResourceNotFoundException("Aadhaar number not registered: " + decryptedAadhaar);
             }
@@ -104,12 +104,12 @@ public class AuthRequestServiceImpl implements AuthRequestService {
         }
 
         Long countByCaptcha = userDetailsRepository.countByCaptcha(decryptedCaptcha);
-        logger.info("captcha is present or not {}",countByCaptcha);
+        logger.info("captcha is present or not {}", countByCaptcha);
         if (countByCaptcha == 0) {
             throw new ResourceAlreadyExists("Invalid Captcha " + decryptedCaptcha);
         }
 
-        UserDetails userDetails =  userDetailsMapper.toEntity(sentOtpRequest);
+        UserDetails userDetails = userDetailsMapper.toEntity(sentOtpRequest);
         userDetails.setIpAddress(getClientIp(httpServletRequest));
         userDetailsRepository.save(userDetails);
 
@@ -121,7 +121,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
                 String randomNumber = String.valueOf(randomNo.nextInt(999999999));
                 // Format the current date and time using the defined formatter.
                 String currentTimeStamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"));
-                txnNo = "OTP-Alpha-"+randomNumber+currentTimeStamp;
+                txnNo = "OTP-Alpha-" + randomNumber + currentTimeStamp;
             }
             String requestBody = generateTokenService.GenerateTokenValuesUsignAadhar(decryptedAadhaar, txnNo);
             logger.info("AuaRequestBody : {}", requestBody);
@@ -149,15 +149,23 @@ public class AuthRequestServiceImpl implements AuthRequestService {
 
     private @NotNull AadhaarAuthResponseDTO getAadhaarAuthResponseDTO(String uuid, String auaResponse, boolean alreadyAadhaarVerified) {
         Boolean husbandExists = userDetailsRepository.doesHusbandExist(uuid);
-        logger.info("Does husband exist for given individual with UUID {} : {}", uuid, husbandExists);
         String relativeName = userDetailsRepository.findRelativeNameByUuid(uuid);
         boolean isRelativeAadhaarVerified = false;
         Timestamp relativeAadhaarVerifiedAt = userDetailsRepository.findRelativeAadhaarVerifiedAt(uuid);
         if (relativeAadhaarVerifiedAt != null)
             isRelativeAadhaarVerified = true;
 
-        return new AadhaarAuthResponseDTO(auaResponse, uuid, husbandExists, relativeName, isRelativeAadhaarVerified, alreadyAadhaarVerified);
+        String castValue = userDetailsRepository.findCastByUuid(uuid);
+        Boolean isCastFormSubmitted = castValue != null && !castValue.trim().isEmpty();
+
+        AadhaarAuthResponseDTO dto = new AadhaarAuthResponseDTO(auaResponse, uuid, husbandExists, relativeName, isRelativeAadhaarVerified, alreadyAadhaarVerified, isCastFormSubmitted);
+        return dto;
+
     }
+
+
+       // return new AadhaarAuthResponseDTO(auaResponse, uuid, husbandExists, relativeName, isRelativeAadhaarVerified, alreadyAadhaarVerified);
+
 
     public String verifyOTPByKUA(VerifyOtpRequest verifyOtpRequest) throws Exception {
 
@@ -174,9 +182,9 @@ public class AuthRequestServiceImpl implements AuthRequestService {
                 throw new ResourceNotFoundException("UUID is required.");
 
             Long uuidCount = userDetailsRepository.countByUuid(verifyOtpRequest.getUuid());
-            logger.info("testing UUID is present or not {}.",uuidCount);
+            logger.info("testing UUID is present or not {}.", uuidCount);
             if (uuidCount == 0) {
-                throw new ResourceNotFoundException("Aadhaar with UUID "+verifyOtpRequest.getUuid()+" not registered.");
+                throw new ResourceNotFoundException("Aadhaar with UUID " + verifyOtpRequest.getUuid() + " not registered.");
             }
         }
 
@@ -223,7 +231,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
 
             ResponseEntity<String> response = restTemplate.getForEntity(url, String.class);
             String body = response.getBody();
-            logger.debug("Response body for Store Reference Number: {}",body);
+            logger.debug("Response body for Store Reference Number: {}", body);
             // <KuaRes ret="1118446kuaXMLResponse770482958336"/>
 //            return body.replaceAll(".*ret=\"(\\d+)\".*", "$1");
             return body.replaceAll(".*ret=\"([a-zA-Z0-9#\\-_]+)\".*", "$1");
@@ -242,7 +250,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
 
             ResponseEntity<String> response = restTemplate.getForEntity(url, String.class);
             String body = response.getBody();
-            logger.debug("Response body for get Aadhaar From Reference Number: {}",body);
+            logger.debug("Response body for get Aadhaar From Reference Number: {}", body);
 
             // <KuaRes ret="840588404141"/>
             return body.replaceAll(".*ret=\"(\\d{12})\".*", "$1");
@@ -252,6 +260,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             return null;
         }
     }
+
     public String extractUidFromXml(String xml) {
         try {
             // Example: <UidData uid="1113403268824944640">
@@ -280,12 +289,17 @@ public class AuthRequestServiceImpl implements AuthRequestService {
     @Override
     public VerifyOtpResponseDTO findDetailsForVerifyOtpResponse(String uuid) {
         Boolean husbandExists = userDetailsRepository.doesHusbandExist(uuid);
-        logger.info("Does husband exist for given individual with UUID {} : {}", uuid, husbandExists);
         String relativeName = userDetailsRepository.findRelativeNameByUuid(uuid);
         boolean isRelativeAadhaarVerified = false;
         Timestamp relativeAadhaarVerifiedAt = userDetailsRepository.findRelativeAadhaarVerifiedAt(uuid);
         if (relativeAadhaarVerifiedAt != null)
             isRelativeAadhaarVerified = true;
-        return new VerifyOtpResponseDTO(husbandExists, relativeName, isRelativeAadhaarVerified);
-    }
+
+
+       String castValue = userDetailsRepository.findCastByUuid(uuid);
+        Boolean isCastFormSubmitted = castValue != null && !castValue.trim().isEmpty();
+
+       VerifyOtpResponseDTO dto = new VerifyOtpResponseDTO(husbandExists, relativeName, isRelativeAadhaarVerified, isCastFormSubmitted);
+        return dto;
+   }
 }

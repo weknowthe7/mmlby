@@ -59,7 +59,7 @@ public class AadhaarAuthController {
             sendOtpResponse = new SendOtpResponseDTO();
             sendOtpResponse.setDoesHusbandExist(aadhaarAuthResponseDTO.getHusband());
             sendOtpResponse.setRelativeName(aadhaarAuthResponseDTO.getRelativeName());
-            sendOtpResponse.setIsRelativeAadhaarVerified(aadhaarAuthResponseDTO.getIsRelativeAadhaarVerified());
+            sendOtpResponse.setIsRelativeAadhaarVerified(aadhaarAuthResponseDTO.getIsRelativeAadhaarVerified());//isRelativeAadhaarVerified;
             sendOtpResponse.setUuid(aadhaarAuthResponseDTO.getUuid());
         } else {
             System.err.println("xml raw send response: " + aadhaarAuthResponseDTO.getXmlResponse());
