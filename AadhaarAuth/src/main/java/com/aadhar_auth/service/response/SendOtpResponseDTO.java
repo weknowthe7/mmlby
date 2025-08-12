@@ -39,6 +39,8 @@ public class SendOtpResponseDTO {
     private String relativeName;
 
     private Boolean isRelativeAadhaarVerified;
+
+    private Boolean isCastFormSubmitted;
 }
 
 

@@ -61,6 +61,7 @@ public class AadhaarAuthController {
             sendOtpResponse.setRelativeName(aadhaarAuthResponseDTO.getRelativeName());
             sendOtpResponse.setIsRelativeAadhaarVerified(aadhaarAuthResponseDTO.getIsRelativeAadhaarVerified());//isRelativeAadhaarVerified;
             sendOtpResponse.setUuid(aadhaarAuthResponseDTO.getUuid());
+            sendOtpResponse.setIsCastFormSubmitted(aadhaarAuthResponseDTO.getIsCastFormSubmitted());
         } else {
             System.err.println("xml raw send response: " + aadhaarAuthResponseDTO.getXmlResponse());
             XmlMapper xmlMapper = new XmlMapper();
@@ -147,6 +148,7 @@ public class AadhaarAuthController {
     success.put("doesHusbandExist", verifyOtpResponseDTO.getHusband());
     success.put("relativeName", verifyOtpResponseDTO.getRelativeName());
     success.put("isRelativeAadhaarVerified", verifyOtpResponseDTO.getIsRelativeAadhaarVerified());
+    success.put("isCastFormSubmitted", verifyOtpResponseDTO.getIsCastFormSubmitted());
     return ResponseEntity.ok(objectMapper.writeValueAsString(success));
 
 }
