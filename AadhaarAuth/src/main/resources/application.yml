@@ -30,17 +30,17 @@ logging:
     com.aadhar_auth.interceptor.RestTemplateLoggingInterceptor: DEBUG
 
 aua:
-  sendOtpUrl: https://aua25.maharashtra.gov.in/aua25/aua/rest/authreqv2
+  sendOtpUrl: https://auaqa.maharashtra.gov.in/aua/rest/authreqv2
   xmlnsURI: http://aua.maharashtra.gov.in/auth/gom-auth-request
   version: 2.5
-  subAUACode: PWCDG23066
+  subAUACode: SWCDG23066
   reqType: otp
   deviceId: TEST
   type: A
   ch: 01
 
 kua:
-  verifyOTP: https://kua25.maharashtra.gov.in/kua25/KUA/rest/kycreq
+  verifyOTP: https://kuaqa.maharashtra.gov.in/kua25/KUA/rest/kycreq
   xmlnsURI: http://kua.maharashtra.gov.in/kyc/gom-kyc-request
 
 decryptionURl: http://180.149.243.230:5000/user/decrypt-cypher
