@@ -3,7 +3,7 @@ spring:
     name: AadhaarAuth
 
   datasource:
-    url: jdbc:mysql://10.10.84.115:3306/ladlibehan
+    url: jdbc:mysql://10.10.92.11:3306/ladlibehan
     username: root
     password: 3EyQaAGUzRVG3Wt
     driver-class-name: com.mysql.cj.jdbc.Driver
@@ -43,8 +43,8 @@ kua:
   verifyOTP: https://kua25.maharashtra.gov.in/kua25/KUA/rest/kycreq
   xmlnsURI: http://kua.maharashtra.gov.in/kyc/gom-kyc-request
 
-decryptionURl: http://180.149.243.230:5000/user/decrypt-cypher
-encryptionURl: http://180.149.243.230:5000/user/encrypt-cypher
+decryptionURl: http://103.228.150.223:5000/user/decrypt-cypher
+encryptionURl: http://103.228.150.223:5000/user/encrypt-cypher
 
 aes:
   secret-key: Gv8cW5oD2bN7lYcp3mLwxYwFi7qeQx+UmPbKv7oHFaU=
