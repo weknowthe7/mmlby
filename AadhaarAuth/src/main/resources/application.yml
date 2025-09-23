@@ -49,3 +49,21 @@ encryptionURl: http://180.149.243.230:5000/user/encrypt-cypher
 aes:
   secret-key: Gv8cW5oD2bN7lYcp3mLwxYwFi7qeQx+UmPbKv7oHFaU=
   init-vector: encryptionIntVec
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics   # enable specific actuator endpoints
+      base-path: /actuator               # default is /actuator (optional)
+  endpoint:
+    health:
+      show-details: always               # show full health info instead of just UP/DOWN
+
+info:
+  app:
+    name: Aadhaar Authentication Service
+    version: 1.0.0
+    description: Company Aadhaar Auth microservice
+
+

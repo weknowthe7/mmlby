@@ -68,6 +68,8 @@ public class AuthRequestServiceImpl implements AuthRequestService {
         String decryptedCaptcha = aesUtil.decrypt(sentOtpRequest.getCaptcha());
         logger.info("decrypted aadhaar: {}.", decryptedAadhaar);
 
+
+
         if (!isValidAadhaar(decryptedAadhaar)) {
             logger.warn("Invalid Aadhaar number in sent otp: {}. Aadhaar must be a 12-digit number starting with 2-9.", decryptedAadhaar);
             throw new ResourceNotFoundException("Invalid Aadhaar Number.");
