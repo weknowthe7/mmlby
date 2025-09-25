@@ -1,3 +1,10 @@
+server:
+  port: 8080
+  tomcat:
+    max-threads: 600
+    accept-count: 300
+    connection-timeout: 40000
+
 spring:
   application:
     name: AadhaarAuth
