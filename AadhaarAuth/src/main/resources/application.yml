@@ -14,6 +14,7 @@ spring:
     username: root
     password: 3EyQaAGUzRVG3Wt
     driver-class-name: com.mysql.cj.jdbc.Driver
+    type: com.zaxxer.hikari.HikariDataSource
     hikari:
       maximum-pool-size: 400 # start with 150, monitor and adjust
       minimum-idle: 400 # keep 20 always ready
@@ -41,6 +42,8 @@ spring:
 logging:
   level:
     com.aadhar_auth.interceptor.RestTemplateLoggingInterceptor: DEBUG
+    com.zaxxer.hikari: DEBUG
+    org.springframework.jdbc.datasource: DEBUG
 
 aua:
   sendOtpUrl: https://aua25.maharashtra.gov.in/aua25/aua/rest/authreqv2
