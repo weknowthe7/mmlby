@@ -15,7 +15,7 @@ spring:
     password: 3EyQaAGUzRVG3Wt
     driver-class-name: com.mysql.cj.jdbc.Driver
     hikari:
-      maximum-pool-size: 150 # start with 150, monitor and adjust
+      maximum-pool-size: 50 # start with 150, monitor and adjust
       minimum-idle: 10 # keep 20 always ready
       connection-timeout: 30000 # 30s, same as now
       idle-timeout: 30000 # 5 min, reclaim unused
