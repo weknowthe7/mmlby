@@ -85,6 +85,15 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             if (uuidCount == 0) {
                 throw new ResourceNotFoundException("Aadhaar with UUID " + sentOtpRequest.getUuid() + " not registered.");
             }
+            String applicantAadhaar = userDetailsRepository.findApplicantAadhaarByUuid(sentOtpRequest.getUuid());
+
+            // Check if dependent Aadhaar is same as applicant Aadhaar
+            if (applicantAadhaar != null && applicantAadhaar.equals(decryptedAadhaar)) {
+                throw new ResourceAlreadyExists("Relative Aadhaar number cannot be the same as applicant Aadhaar number.");
+            }
+
+
+
         } else {
 
             Long aadhaarCount = userDetailsRepository.countByAadhaarNo(decryptedAadhaar);

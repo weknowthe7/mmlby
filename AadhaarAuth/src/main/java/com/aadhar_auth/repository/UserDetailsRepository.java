@@ -60,6 +60,9 @@ public interface UserDetailsRepository extends JpaRepository<UserDetails, Long> 
     @Query(value = "SELECT cast FROM ladlibehan.applications WHERE uuid = :uuid", nativeQuery = true)
     String findCastByUuid(@Param("uuid") String uuid);
 
+    @Query(value = "SELECT aadhaarNumber FROM ladlibehan.applications WHERE uuid = :uuid", nativeQuery = true)
+    String findApplicantAadhaarByUuid(@Param("uuid") String uuid);
+
 
     @Modifying
     @Query(value = "UPDATE ladlibehan.applications SET aadhaarName = :aadhaarName, aadhaarDob = STR_TO_DATE(:aadhaarDob,'%d-%m-%Y'), aadhaarGender = :aadhaarGender, aadhaarDistrict = :aadhaarDistrict, aadhaarPincode = :aadhaarPincode, aadhaarAddress = :aadhaarAddress, aadharCO = :aadharCO, aadharRefNumber = :aadharRefNumber, aadhaarVerifiedAt =:aadhaarVerifiedAt WHERE uuid = :uuid", nativeQuery = true)
