@@ -19,46 +19,43 @@ public class RestTemplateLoggingInterceptor implements ClientHttpRequestIntercep
 
     @Override
     public ClientHttpResponse intercept(HttpRequest request, byte[] body, ClientHttpRequestExecution execution) throws IOException {
-        // Log the request
-        logRequest(request, body);
+        StringBuilder logBuilder = new StringBuilder();
+
+        // Record start time
+        long startTime = System.currentTimeMillis();
+
+        // Build request log
+        logBuilder.append("===========================Outgoing request begin================================================\n");
+        logBuilder.append("URI         : ").append(request.getURI()).append("\n");
+        try {
+            logBuilder.append("Host Address: ").append(InetAddress.getLocalHost().getHostAddress()).append("\n");
+        } catch (UnknownHostException e) {
+            logBuilder.append("Host Address: unknown (").append(e.getMessage()).append(")\n");
+        }
+        logBuilder.append("Method      : ").append(request.getMethod()).append("\n");
+        logBuilder.append("Headers     : ").append(request.getHeaders()).append("\n");
+        logBuilder.append("Request body: ").append(new String(body, StandardCharsets.UTF_8)).append("\n");
+        logBuilder.append("===========================Outgoing request end==================================================\n");
 
         // Execute the request
         ClientHttpResponse response = execution.execute(request, body);
 
-        // Log the response
-        logResponse(response);
+        // Calculate time taken in seconds
+        long durationMs = System.currentTimeMillis() - startTime;
+        double durationSeconds = durationMs / 1000.0;
+
+        // Build response log
+        logBuilder.append("===========================Outgoing response begin===============================================\n");
+        logBuilder.append("Status code    : ").append(response.getStatusCode()).append("\n");
+        logBuilder.append("Status text    : ").append(response.getStatusText()).append("\n");
+        logBuilder.append("Headers        : ").append(response.getHeaders()).append("\n");
+        logBuilder.append("Response body  : ").append(StreamUtils.copyToString(response.getBody(), StandardCharsets.UTF_8)).append("\n");
+        logBuilder.append(String.format("Processing time: %.3f seconds\n", durationSeconds));
+        logBuilder.append("===========================Outgoing response end=================================================\n");
+
+        // Log everything in a single debug call
+        log.info(logBuilder.toString());
 
         return response;
-    }
-
-    private void logRequest(HttpRequest request, byte[] body) throws IOException {
-        if (log.isDebugEnabled()) {
-            log.debug("===========================request begin================================================");
-            log.debug("URI         : {}", request.getURI());
-            try {
-                // Get the local host's IP address
-                log.debug("Host Address: {}", InetAddress.getLocalHost().getHostAddress());
-            } catch (UnknownHostException e) {
-                log.warn("Could not determine local IP address for logging: {}", e.getMessage());
-            }
-            log.debug("Method      : {}", request.getMethod());
-            log.debug("Headers     : {}", request.getHeaders());
-            log.debug("Request body: {}", new String(body, StandardCharsets.UTF_8));
-            log.debug("===========================request end==================================================");
-        }
-    }
-
-    private void logResponse(ClientHttpResponse response) throws IOException {
-        if (log.isDebugEnabled()) {
-            log.debug("===========================response begin===============================================");
-            log.debug("Status code  : {}", response.getStatusCode());
-            log.debug("Status text  : {}", response.getStatusText());
-            log.debug("Headers      : {}", response.getHeaders());
-//            InetAddress.getLocalHost().get
-            // It's crucial to use BufferingClientHttpRequestFactory to read the body multiple times
-            // otherwise, the stream will be consumed and the actual application won't be able to read it.
-            log.debug("Response body: {}", StreamUtils.copyToString(response.getBody(), StandardCharsets.UTF_8));
-            log.debug("===========================response end=================================================");
-        }
     }
 }
