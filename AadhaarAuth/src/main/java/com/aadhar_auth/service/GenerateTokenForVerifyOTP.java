@@ -80,7 +80,7 @@ public class GenerateTokenForVerifyOTP {
             xmlBuilder.append("<appCode>KYCApp</appCode>");
         xmlBuilder.append("<Token>").append(token).append("</Token>");
         xmlBuilder.append("<KUASkey>").append(kuaSKey).append("</KUASkey>");
-        xmlBuilder.append("<sa>SWCDG23066</sa>");
+        xmlBuilder.append("<sa>PWCDG23066</sa>");
         xmlBuilder.append("<saTxn>").append(txnNo).append("</saTxn>");
         xmlBuilder.append("<Data type=\"X\">").append(encryptPIDBlock).append("</Data>");
         xmlBuilder.append("<Hmac>").append(encryptHashPIDBlock).append("</Hmac>");

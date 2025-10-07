@@ -100,7 +100,7 @@ public class GenerateTokenValues {
         xmlBuilder.append("<Auth xmlns=\"").append(xmlnsURI).append("\">");
         xmlBuilder.append("<Txn>").append(txnNo).append("</Txn>");
         xmlBuilder.append("<Ver>").append(version).append("</Ver>");
-        xmlBuilder.append("<SubAUACode>SWCDG23066</SubAUACode>");
+        xmlBuilder.append("<SubAUACode>PWCDG23066</SubAUACode>");
         xmlBuilder.append("<AUAToken>").append(token).append("</AUAToken>");
         xmlBuilder.append("<AUASkey>").append(kuaSKey).append("</AUASkey>");
         xmlBuilder.append("<ReqType>").append(reqType).append("</ReqType>");
