@@ -1,5 +1,5 @@
 server:
-  port: 8443
+  port: 8080
   tomcat:
     max-threads: 600
     accept-count: 300
