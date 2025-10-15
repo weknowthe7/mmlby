@@ -99,7 +99,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             Long aadhaarCount = userDetailsRepository.countByAadhaarNo(decryptedAadhaar);
             logger.info("testing aadhaar is present or not {}.", aadhaarCount);
             if (aadhaarCount == 0) {
-                throw new ResourceNotFoundException("Aadhaar number not registered: " + decryptedAadhaar);
+                throw new ResourceNotFoundException("हा आधार क्रमांक मुख्यमंत्री माझी लाडकी बहिण योजनेच्या यादीत नाही.");
             }
 
             Long count = userDetailsRepository.isVerifiedWithinLastYear(decryptedAadhaar);
