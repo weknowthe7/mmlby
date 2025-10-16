@@ -2,14 +2,10 @@ server:
   address: 0.0.0.0
   port: 8080
   tomcat:
-    #  Controls how many concurrent requests your app can process
-    max-threads: 400          # Default: 200 → increased for concurrency
-    min-spare-threads: 50     # Always keep warm threads ready
-    accept-count: 200         # Queue size for incoming requests before refusal
-    connection-timeout: 20000 # (20s) time to accept client connection
-    max-connections: 10000    # Allows more total TCP connections if many clients connect
-
-
+    max-threads: 400             # concurrent request threads
+    min-spare-threads: 50
+    accept-count: 400           # queue for new connections
+    connection-timeout: 15000
 spring:
   application:
     name: AadhaarAuth
@@ -70,3 +66,15 @@ encryptionURl: http://103.228.150.223:5000/user/encrypt-cypher
 aes:
   secret-key: Gv8cW5oD2bN7lYcp3mLwxYwFi7qeQx+UmPbKv7oHFaU=
   init-vector: encryptionIntVec
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+
