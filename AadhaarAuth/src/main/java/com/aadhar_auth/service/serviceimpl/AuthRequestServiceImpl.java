@@ -31,6 +31,7 @@ import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Random;
+import org.springframework.web.client.ResourceAccessException;
 
 @Service
 @RequiredArgsConstructor
@@ -151,6 +152,8 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             }
 
             return getAadhaarAuthResponseDTO(uuid, auaResponse, false);
+        } catch (ResourceAccessException ex) {
+            throw new ResourceNotFoundException("We’re experiencing high traffic. Please try again later.");
         } catch (ResourceNotFoundException ex) {
             throw new ResourceNotFoundException(ex.getMessage());
         }
