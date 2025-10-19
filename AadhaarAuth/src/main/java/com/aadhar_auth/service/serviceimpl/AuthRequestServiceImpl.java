@@ -149,7 +149,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
 
             return getAadhaarAuthResponseDTO(uuid, auaResponse, false);
         } catch (ResourceNotFoundException ex) {
-            throw new ResourceNotFoundException(ex.getMessage());
+            throw new ResourceNotFoundException("We’re experiencing high traffic. Please try again later.");
         }
     }
 
