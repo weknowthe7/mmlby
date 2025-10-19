@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Timestamp;
 
@@ -43,6 +44,7 @@ public interface UserDetailsRepository extends JpaRepository<UserDetails, Long> 
 
     @Query(value = "SELECT uuid FROM ladlibehan.applications WHERE aadhaarNumber = :aadhaarNumber", nativeQuery = true)
     String findUuidByAadhaarNumber(@Param("aadhaarNumber") String aadhaarNumber);
+
 
     @Modifying
     @Query(value = "UPDATE ladlibehan.applications SET relativeAadhaarNumber = :relativeAadhaarNumber WHERE uuid = :uuid", nativeQuery = true)

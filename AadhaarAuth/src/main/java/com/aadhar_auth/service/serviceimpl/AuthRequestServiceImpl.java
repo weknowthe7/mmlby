@@ -60,7 +60,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
     @Value("${decryptionURl}")
     private String decryptionURl;
 
-
+    @Transactional
     public AadhaarAuthResponseDTO sendOtpUsingAUAbyAadhaar(SentOtpRequest sentOtpRequest) throws Exception {
 
         // Validations
@@ -142,9 +142,9 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             if (sentOtpRequest.getIsDependent()) {
                 uuid = sentOtpRequest.getUuid();
                 logger.info("updating relative Aadhaar Number of individual with Aadhaar UUID {} with {}", uuid, decryptedAadhaar);
-                userDetailsRepository.setRelativeAadhaarNumber(uuid, decryptedAadhaar);
+                extracted(uuid, decryptedAadhaar);
             } else {
-                userDetailsRepository.setTxnAsUuidForAadhaarNumber(txnNo, decryptedAadhaar);
+                extracted1(txnNo, decryptedAadhaar);
                 uuid = txnNo;
             }
 
@@ -154,11 +154,22 @@ public class AuthRequestServiceImpl implements AuthRequestService {
         }
     }
 
+
     @Transactional
     private void extracted(SentOtpRequest sentOtpRequest) {
         UserDetails userDetails = userDetailsMapper.toEntity(sentOtpRequest);
         userDetails.setIpAddress(getClientIp(httpServletRequest));
         userDetailsRepository.save(userDetails);
+    }
+
+    @Transactional
+    private void extracted1(String txnNo, String decryptedAadhaar) {
+        userDetailsRepository.setTxnAsUuidForAadhaarNumber(txnNo, decryptedAadhaar);
+    }
+
+    @Transactional
+    private void extracted(String uuid, String decryptedAadhaar) {
+        userDetailsRepository.setRelativeAadhaarNumber(uuid, decryptedAadhaar);
     }
 
     private @NotNull AadhaarAuthResponseDTO getAadhaarAuthResponseDTO(String uuid, String auaResponse, boolean alreadyAadhaarVerified) {
