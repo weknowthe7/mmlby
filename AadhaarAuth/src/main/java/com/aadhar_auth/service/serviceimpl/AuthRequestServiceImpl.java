@@ -60,7 +60,6 @@ public class AuthRequestServiceImpl implements AuthRequestService {
     @Value("${decryptionURl}")
     private String decryptionURl;
 
-    @Transactional
     public AadhaarAuthResponseDTO sendOtpUsingAUAbyAadhaar(SentOtpRequest sentOtpRequest) throws Exception {
 
         // Validations
