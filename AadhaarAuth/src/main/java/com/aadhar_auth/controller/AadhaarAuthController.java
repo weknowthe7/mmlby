@@ -34,6 +34,17 @@ import javax.xml.parsers.ParserConfigurationException;
 import java.io.IOException;
 import java.io.StringReader;
 
+import org.springframework.beans.factory.annotation.Autowired;
+
+// RestTemplate related
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestTemplate;
+
+// Java collections
+import java.util.HashMap;
+import java.util.Map;
+import org.springframework.web.bind.annotation.RequestParam;
+
 @RestController
 @RequiredArgsConstructor
 @CrossOrigin(origins = "*")
@@ -49,6 +60,50 @@ public class AadhaarAuthController {
     @GetMapping
     public ResponseEntity<String> applicationStatus(){
         return  new ResponseEntity<>("application is running...", HttpStatus.OK);
+    }
+
+    @Autowired
+    private RestTemplate restTemplate;
+    
+    @GetMapping("/test-resttemplate-timeout")
+    public ResponseEntity<Map<String, Object>> testRestTemplateTimeout() {
+        Map<String, Object> response = new HashMap<>();
+        
+        // Test 1: Connection timeout (5 seconds)
+        try {
+            long start = System.currentTimeMillis();
+            String result1 = restTemplate.getForObject("http://httpbin.org/delay/10", String.class);
+            long duration1 = System.currentTimeMillis() - start;
+            response.put("connection_timeout_test", "FAILED - No timeout occurred");
+            response.put("connection_duration_ms", duration1);
+        } catch (ResourceAccessException e) {
+            response.put("connection_timeout_test", "PASSED - " + e.getMessage());
+        }
+        
+        // Test 2: Read timeout (10 seconds)  
+        try {
+            long start = System.currentTimeMillis();
+            String result2 = restTemplate.getForObject("http://localhost:8080/test-timeout?delay=15", String.class);
+            long duration2 = System.currentTimeMillis() - start;
+            response.put("read_timeout_test", "FAILED - No timeout occurred");
+            response.put("read_duration_ms", duration2);
+        } catch (ResourceAccessException e) {
+            response.put("read_timeout_test", "PASSED - " + e.getMessage());
+        }
+        
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/test-timeout")
+    public ResponseEntity<String> testTimeout(@RequestParam(defaultValue = "15") int delaySeconds) {
+        try {
+            System.out.println("Simulating delay of " + delaySeconds + " seconds...");
+            Thread.sleep(delaySeconds * 1000L);
+            return ResponseEntity.ok("Response after " + delaySeconds + " seconds");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return ResponseEntity.status(500).body("Interrupted");
+        }
     }
 
     @PostMapping("/aadhaar-auth")

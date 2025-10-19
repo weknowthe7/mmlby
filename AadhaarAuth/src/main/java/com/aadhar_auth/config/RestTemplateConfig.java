@@ -22,8 +22,8 @@ public class RestTemplateConfig {
                 // Add your custom logging interceptor
                 .additionalInterceptors(new RestTemplateLoggingInterceptor())
                 // Optional: Set connection and read timeouts
-//                .setConnectTimeout(Duration.ofSeconds(30))
-//                .setReadTimeout(Duration.ofSeconds(30))
+               .setConnectTimeout(Duration.ofSeconds(5))
+               .setReadTimeout(Duration.ofSeconds(10))
                 .build();
     }
 }
