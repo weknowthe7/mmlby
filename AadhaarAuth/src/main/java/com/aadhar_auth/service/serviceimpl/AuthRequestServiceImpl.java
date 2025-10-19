@@ -60,7 +60,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
     @Value("${decryptionURl}")
     private String decryptionURl;
 
-    @Transactional
+
     public AadhaarAuthResponseDTO sendOtpUsingAUAbyAadhaar(SentOtpRequest sentOtpRequest) throws Exception {
 
         // Validations
@@ -118,9 +118,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             throw new ResourceAlreadyExists("Invalid Captcha " + decryptedCaptcha);
         }
 
-        UserDetails userDetails = userDetailsMapper.toEntity(sentOtpRequest);
-        userDetails.setIpAddress(getClientIp(httpServletRequest));
-        userDetailsRepository.save(userDetails);
+        extracted(sentOtpRequest);
 
         try {
             String txnNo;
@@ -154,6 +152,13 @@ public class AuthRequestServiceImpl implements AuthRequestService {
         } catch (ResourceNotFoundException ex) {
             throw new ResourceNotFoundException(ex.getMessage());
         }
+    }
+
+    @Transactional
+    private void extracted(SentOtpRequest sentOtpRequest) {
+        UserDetails userDetails = userDetailsMapper.toEntity(sentOtpRequest);
+        userDetails.setIpAddress(getClientIp(httpServletRequest));
+        userDetailsRepository.save(userDetails);
     }
 
     private @NotNull AadhaarAuthResponseDTO getAadhaarAuthResponseDTO(String uuid, String auaResponse, boolean alreadyAadhaarVerified) {
