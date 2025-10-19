@@ -154,7 +154,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             logger.error("Timeout or I/O error while calling AUA server: {}", ex.getMessage(), ex);
 
             if (ex.getCause() instanceof java.net.SocketTimeoutException) {
-                throw new ResourceNotFoundException("AUA server is taking longer to respond. Please try again after some time.");
+                throw new ResourceNotFoundException("Please try again after some time.");
             } else {
                 throw new ResourceNotFoundException("We’re experiencing high traffic. Please try again later.");
             }
