@@ -25,6 +25,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
 import java.sql.Timestamp;
@@ -148,8 +149,15 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             }
 
             return getAadhaarAuthResponseDTO(uuid, auaResponse, false);
-        } catch (ResourceNotFoundException ex) {
-            throw new ResourceNotFoundException("We’re experiencing high traffic. Please try again later.");
+
+        } catch (ResourceAccessException ex) {
+            logger.error("Timeout or I/O error while calling AUA server: {}", ex.getMessage(), ex);
+
+            if (ex.getCause() instanceof java.net.SocketTimeoutException) {
+                throw new ResourceNotFoundException("AUA server is taking longer to respond. Please try again after some time.");
+            } else {
+                throw new ResourceNotFoundException("We’re experiencing high traffic. Please try again later.");
+            }
         }
     }
 
