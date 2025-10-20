@@ -54,9 +54,9 @@ public class RestTemplateConfig {
 
         // Configure timeouts
         RequestConfig requestConfig = RequestConfig.custom()
-                .setConnectTimeout(Timeout.ofSeconds(3))         // connection timeout
-                .setConnectionRequestTimeout(Timeout.ofSeconds(2)) // wait for connection from pool
-                .setResponseTimeout(Timeout.ofSeconds(5))        // read timeout
+                .setConnectTimeout(Timeout.ofSeconds(10))         // connection timeout
+                .setConnectionRequestTimeout(Timeout.ofSeconds(10)) // wait for connection from pool
+                .setResponseTimeout(Timeout.ofSeconds(10))        // read timeout
                 .build();
 
         // Build HttpClient

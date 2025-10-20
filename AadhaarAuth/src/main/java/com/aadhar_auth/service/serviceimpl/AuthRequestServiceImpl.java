@@ -162,7 +162,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
                     logger.error("[ASYNC] AUA OTP request failed: {}", error.getMessage(), error);
                 } else {
                     logger.info("[ASYNC] AUA OTP response received: {}", resp);
-                    // ✅ You can update DB or log the status here
+                    // You can update DB or log the status here
                 }
             });
 
@@ -218,7 +218,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
        // return new AadhaarAuthResponseDTO(auaResponse, uuid, husbandExists, relativeName, isRelativeAadhaarVerified, alreadyAadhaarVerified);
 
 
-    public CompletableFuture<String> verifyOTPByKUA(VerifyOtpRequest verifyOtpRequest) throws Exception {
+    public String verifyOTPByKUA(VerifyOtpRequest verifyOtpRequest) throws Exception {
 
         String decryptedAadhaar = aesUtil.decrypt(verifyOtpRequest.getAadhaar());
         System.err.println(decryptedAadhaar);
@@ -248,20 +248,16 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_XML);
 
-            CompletableFuture<String> kuaXMLResponse = asyncHttpXmlService.postXmlAsync(kuaURlForOtpVerification, kuaRequestBody, "KUA VERIFY OTP");
-
+            HttpEntity<String> requestEntity = new HttpEntity<>(kuaRequestBody, headers);
+            String kuaXMLResponse = restTemplate.postForObject(kuaURlForOtpVerification, requestEntity, String.class);
             logger.info("Received KUA Response: {}", kuaXMLResponse);
 
             System.out.println("kuaXMLResponse : " + kuaXMLResponse);
 
             return kuaXMLResponse;
-        }
-        catch (java.util.concurrent.TimeoutException e) {
-            logger.error("AUA server timeout for Aadhaar: {}", decryptedAadhaar);
-            throw new ResourceNotFoundException("AUA server is taking longer to respond. Please try again later.");
-        } catch (ResourceAccessException ex) {
-            logger.error("Timeout or I/O error while calling AUA server", ex);
-            throw new ResourceNotFoundException("We’re experiencing high traffic. Please try again later.");
+        } catch (ResourceNotFoundException ex) {
+            logger.error("Error occurred while verifying OTP for Aadhaar: {} with OTP: {}", decryptedAadhaar, verifyOtpRequest.getOtp(), ex);
+            throw new ResourceNotFoundException(ex.getMessage());
         }
     }
 
@@ -284,50 +280,30 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             String url = "https://kua25.maharashtra.gov.in/kua25/KUA/rest/reqDataVault" +
                     "?id=" + uid + "&operation=STRUID";
 
-            logger.info("[ASYNC] Storing reference number for UID: {}", uid);
-
-            CompletableFuture<String> future = asyncHttpXmlService.getAsync(url, "KUA STORE REF");
-            String body = future.get();
+            ResponseEntity<String> response = restTemplate.getForEntity(url, String.class);
+            String body = response.getBody();
             logger.debug("Response body for Store Reference Number: {}", body);
-
-            if (body == null) {
-                logger.warn("Empty response received from KUA for UID: {}", uid);
-                return null;
-            }
-
+            // <KuaRes ret="1118446kuaXMLResponse770482958336"/>
+//            return body.replaceAll(".*ret=\"(\\d+)\".*", "$1");
             return body.replaceAll(".*ret=\"([a-zA-Z0-9#\\-_]+)\".*", "$1");
+
 
         } catch (Exception e) {
             e.printStackTrace();
             return null;
         }
-
     }
-
 
     public String getAadhaarFromReference(String referenceNumber) {
         try {
             String url = "https://kua25.maharashtra.gov.in/kua25/KUA/rest/reqDataVault" +
                     "?id=" + referenceNumber + "&operation=GETUID";
 
-            logger.info("[ASYNC] Fetching Aadhaar for reference: {}", referenceNumber);
-
-            // Async GET call
-            String body = asyncHttpXmlService
-                    .getAsync(url, "KUA GET UID")
-                    .get();
-
-            //Wait with timeout (configurable)
-
-
+            ResponseEntity<String> response = restTemplate.getForEntity(url, String.class);
+            String body = response.getBody();
             logger.debug("Response body for get Aadhaar From Reference Number: {}", body);
 
-            if (body == null || body.isBlank()) {
-                logger.warn("Empty response received for reference number: {}", referenceNumber);
-                return null;
-            }
-
-            // Extract Aadhaar number from XML response
+            // <KuaRes ret="840588404141"/>
             return body.replaceAll(".*ret=\"(\\d{12})\".*", "$1");
 
         } catch (Exception e) {
@@ -371,10 +347,10 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             isRelativeAadhaarVerified = true;
 
 
-       String castValue = userDetailsRepository.findCastByUuid(uuid);
+        String castValue = userDetailsRepository.findCastByUuid(uuid);
         Boolean isCastFormSubmitted = castValue != null && !castValue.trim().isEmpty();
 
-       VerifyOtpResponseDTO dto = new VerifyOtpResponseDTO(husbandExists, relativeName, isRelativeAadhaarVerified, isCastFormSubmitted);
+        VerifyOtpResponseDTO dto = new VerifyOtpResponseDTO(husbandExists, relativeName, isRelativeAadhaarVerified, isCastFormSubmitted);
         return dto;
-   }
+    }
 }

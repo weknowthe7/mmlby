@@ -14,11 +14,10 @@ public class AadhaarAuthApplication {
     public static void main(String[] args) {
         SpringApplication.run(AadhaarAuthApplication.class, args);
     }
-
-    @Bean
+  /*  @Bean
     public RestTemplate restTemplate(){
         return new RestTemplate();
-    }
+    }*/
 
     @Bean
     public Filter loggingFilter() {

@@ -37,7 +37,7 @@ public class AsyncHttpXmlService {
     @Async("taskExecutor")
     public CompletableFuture<String> postXmlAsync(String url, String requestBody, String actionLabel) {
         log.info("[ASYNC] Sending {} POST request to URL: {}", actionLabel, url);
-
+         log.info("request body: {}",requestBody);
         return webClient.post()
                 .uri(url)
                 .contentType(MediaType.APPLICATION_XML)
@@ -53,8 +53,8 @@ public class AsyncHttpXmlService {
                 .toFuture();
     }
 
-    @Async("taskExecutor")
-    public CompletableFuture<String> getAsync(String url, String actionLabel) {
+   /* @Async("taskExecutor")
+    public String getAsync(String url, String actionLabel) {
         log.info("[ASYNC] Sending {} GET request to URL: {}", actionLabel, url);
 
         return webClient.get()
@@ -64,5 +64,5 @@ public class AsyncHttpXmlService {
                 .doOnSuccess(resp -> log.info("[ASYNC] {} GET response received successfully.", actionLabel))
                 .doOnError(err -> log.error("[ASYNC] Error during {} GET call: {}", actionLabel, err.getMessage(), err))
                 .toFuture();
-    }
+    }*/
 }

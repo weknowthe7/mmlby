@@ -85,7 +85,7 @@ public class AadhaarAuthController {
    @PostMapping("/aadhaar-verify")
     public ResponseEntity<String> verifyOtp(@Valid @RequestBody VerifyOtpRequest verifyOtpRequest) throws Exception {
     // 1. OTP Verification
-    String xmlResponse = authRequestService.verifyOTPByKUA(verifyOtpRequest).get();
+    String xmlResponse = authRequestService.verifyOTPByKUA(verifyOtpRequest);
     System.err.println("OTP Verification XML Response: " + xmlResponse);
 
     // 2. Check for error
