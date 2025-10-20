@@ -22,8 +22,7 @@ public class AsyncHttpXmlService {
         this.restTemplate = restTemplate;
     }
 
-    @Async("taskExecutor")
-    public CompletableFuture<String> postXmlAsync(String url, String requestBody, String actionLabel) {
+    public String postXmlAsync(String url, String requestBody, String actionLabel) {
         try {
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_XML);
@@ -32,32 +31,33 @@ public class AsyncHttpXmlService {
             log.info("[ASYNC] Sending {} request to URL: {}", actionLabel, url);
             String response = restTemplate.postForObject(url, requestEntity, String.class);
             log.info("[ASYNC] {} response received successfully.", actionLabel);
-            return CompletableFuture.completedFuture(response);
+            return response;
 
         } catch (ResourceAccessException ex) {
             log.error("[ASYNC] Timeout or network error while calling {}: {}", actionLabel, ex.getMessage(), ex);
-            return CompletableFuture.failedFuture(ex);
+            throw ex;
 
         } catch (Exception e) {
             log.error("[ASYNC] Unexpected error during {} call: {}", actionLabel, e.getMessage(), e);
-            return CompletableFuture.failedFuture(e);
+            throw e;
         }
     }
-    @Async("taskExecutor")
-    public CompletableFuture<String> getAsync(String url, String actionLabel) {
+
+//    @Async("taskExecutor")
+    public String getAsync(String url, String actionLabel) {
         try {
             log.info("[ASYNC] Sending {} GET request to URL: {}", actionLabel, url);
             String response = restTemplate.getForObject(url, String.class);
             log.info("[ASYNC] {} GET response received successfully.", actionLabel);
-            return CompletableFuture.completedFuture(response);
+            return response;
 
         } catch (ResourceAccessException ex) {
             log.error("[ASYNC] Timeout or network error during {} GET call: {}", actionLabel, ex.getMessage(), ex);
-            return CompletableFuture.failedFuture(ex);
+            throw  ex;
 
         } catch (Exception e) {
             log.error("[ASYNC] Unexpected error during {} GET call: {}", actionLabel, e.getMessage(), e);
-            return CompletableFuture.failedFuture(e);
+            throw e;
         }
     }
 }

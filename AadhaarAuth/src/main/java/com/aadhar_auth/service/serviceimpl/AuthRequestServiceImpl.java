@@ -74,38 +74,36 @@ public class AuthRequestServiceImpl implements AuthRequestService {
     public AadhaarAuthResponseDTO sendOtpUsingAUAbyAadhaar(SentOtpRequest sentOtpRequest) throws Exception {
 
         // Validations
-        logger.info("Received sendOtpUsingAUAbyAadhaar request for Aadhaar (encrypted).");
-
         String decryptedAadhaar = aesUtil.decrypt(sentOtpRequest.getAadhaar());
         String decryptedCaptcha = aesUtil.decrypt(sentOtpRequest.getCaptcha());
-        logger.info("Decrypted Aadhaar: {}", decryptedAadhaar);
+        logger.info("decrypted aadhaar: {}.", decryptedAadhaar);
 
         if (!isValidAadhaar(decryptedAadhaar)) {
-            logger.warn("Invalid Aadhaar number format: {}", decryptedAadhaar);
+            logger.warn("Invalid Aadhaar number in sent otp: {}. Aadhaar must be a 12-digit number starting with 2-9.", decryptedAadhaar);
             throw new ResourceNotFoundException("Invalid Aadhaar Number.");
         }
 
+        logger.info("Send OTP request for dependent: {}", sentOtpRequest.getIsDependent());
         String uuid;
         if (sentOtpRequest.getIsDependent()) {
-            logger.debug("Dependent Aadhaar flow triggered for UUID: {}", sentOtpRequest.getUuid());
 
-            if (sentOtpRequest.getUuid() == null || sentOtpRequest.getUuid().isBlank()) {
-                logger.warn("Dependent flow failed: UUID is missing");
+            if (sentOtpRequest.getUuid() == null || sentOtpRequest.getUuid().isBlank())
                 throw new ResourceNotFoundException("UUID is required.");
-            }
 
             Long uuidCount = userDetailsRepository.countByUuid(sentOtpRequest.getUuid());
+            logger.info("testing UUID is present or not {}.", uuidCount);
             if (uuidCount == 0) {
-                logger.warn("Dependent flow failed: UUID [{}] not found in database", sentOtpRequest.getUuid());
                 throw new ResourceNotFoundException("Aadhaar with UUID " + sentOtpRequest.getUuid() + " not registered.");
             }
-
             String applicantAadhaar = userDetailsRepository.findApplicantAadhaarByUuid(sentOtpRequest.getUuid());
+
+            // Check if dependent Aadhaar is same as applicant Aadhaar
             if (applicantAadhaar != null && applicantAadhaar.equals(decryptedAadhaar)) {
-                logger.warn("Dependent Aadhaar [{}] matches applicant Aadhaar [{}] — Not allowed.",
-                        decryptedAadhaar, applicantAadhaar);
                 throw new ResourceAlreadyExists("Relative Aadhaar number cannot be the same as applicant Aadhaar number.");
             }
+
+
+
         }
         else {
             Long aadhaarCount = userDetailsRepository.countByAadhaarNo(decryptedAadhaar);
@@ -125,11 +123,16 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             }
         }
 
-        boolean captchaExists = userDetailsRepository.existsByCaptcha(decryptedCaptcha);
-        logger.info("Captcha valid? {}", captchaExists);
-        if (!captchaExists) {
+
+        Long countByCaptcha = userDetailsRepository.countByCaptcha(decryptedCaptcha);
+        logger.info("captcha is present or not {}", countByCaptcha);
+        if (countByCaptcha == 0) {
             throw new ResourceAlreadyExists("Invalid Captcha " + decryptedCaptcha);
         }
+
+        UserDetails userDetails = userDetailsMapper.toEntity(sentOtpRequest);
+        userDetails.setIpAddress(getClientIp(httpServletRequest));
+        userDetailsRepository.save(userDetails);
 
         extracted(sentOtpRequest);
 
@@ -148,8 +151,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
 
             // ASYNC CALL WITH LOGS
             logger.info("Sending async OTP request to AUA...");
-            CompletableFuture<String> future = asyncHttpXmlService.postXmlAsync(auaURlForSendingOtp, requestBody, "AUA SEND OTP");
-            String auaResponse = future.get(otpTimeout, TimeUnit.SECONDS);
+            String auaResponse = asyncHttpXmlService.postXmlAsync(auaURlForSendingOtp, requestBody, "AUA SEND OTP");
             logger.info("AUA response received successfully for txn: {}", txnNo);
 
             if (sentOtpRequest.getIsDependent()) {
@@ -233,8 +235,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_XML);
 
-            CompletableFuture<String> future = asyncHttpXmlService.postXmlAsync(kuaURlForOtpVerification, kuaRequestBody, "KUA VERIFY OTP");
-            String kuaXMLResponse = future.get(otpTimeout, TimeUnit.SECONDS);
+            String kuaXMLResponse = asyncHttpXmlService.postXmlAsync(kuaURlForOtpVerification, kuaRequestBody, "KUA VERIFY OTP");
             logger.info("Received KUA Response: {}", kuaXMLResponse);
 
             System.out.println("kuaXMLResponse : " + kuaXMLResponse);
@@ -267,11 +268,9 @@ public class AuthRequestServiceImpl implements AuthRequestService {
 
             logger.info("[ASYNC] Storing reference number for UID: {}", uid);
 
-            CompletableFuture<String> future =
-                    asyncHttpXmlService.getAsync(url, "KUA STORE REF"); // ⭐ NEW METHOD getAsync()
+            String body =
+                    asyncHttpXmlService.getAsync(url, "KUA STORE REF"); // NEW METHOD getAsync()
 
-            // wait with timeout
-            String body = future.get(otpTimeout, TimeUnit.SECONDS);
 
             logger.debug("Response body for Store Reference Number: {}", body);
 
@@ -282,13 +281,11 @@ public class AuthRequestServiceImpl implements AuthRequestService {
 
             return body.replaceAll(".*ret=\"([a-zA-Z0-9#\\-_]+)\".*", "$1");
 
-        } catch (java.util.concurrent.TimeoutException e) {
-            logger.error("Timeout occurred while storing reference number for UID: {}", uid, e);
-            throw new ResourceNotFoundException("KUA service timed out. Please try again.");
         } catch (Exception e) {
-            logger.error("Unexpected error while storing reference number for UID: {}", uid, e);
+            e.printStackTrace();
             return null;
         }
+
     }
 
 
@@ -300,11 +297,11 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             logger.info("[ASYNC] Fetching Aadhaar for reference: {}", referenceNumber);
 
             // Async GET call
-            CompletableFuture<String> future =
+           String body =
                     asyncHttpXmlService.getAsync(url, "KUA GET UID");
 
-            // ⏳ Wait with timeout (configurable)
-            String body = future.get(otpTimeout, TimeUnit.SECONDS);
+            //Wait with timeout (configurable)
+
 
             logger.debug("Response body for get Aadhaar From Reference Number: {}", body);
 
@@ -316,11 +313,8 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             // Extract Aadhaar number from XML response
             return body.replaceAll(".*ret=\"(\\d{12})\".*", "$1");
 
-        } catch (java.util.concurrent.TimeoutException e) {
-            logger.error("Timeout while fetching Aadhaar from reference: {}", referenceNumber, e);
-            throw new ResourceNotFoundException("KUA service timed out. Please try again later.");
         } catch (Exception e) {
-            logger.error("Error while fetching Aadhaar from reference: {}", referenceNumber, e);
+            e.printStackTrace();
             return null;
         }
     }
