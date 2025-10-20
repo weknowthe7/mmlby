@@ -151,8 +151,20 @@ public class AuthRequestServiceImpl implements AuthRequestService {
 
             // ASYNC CALL WITH LOGS
             logger.info("Sending async OTP request to AUA...");
-            String auaResponse = asyncHttpXmlService.postXmlAsync(auaURlForSendingOtp, requestBody, "AUA SEND OTP");
-            logger.info("AUA response received successfully for txn: {}", txnNo);
+            CompletableFuture<String> future = asyncHttpXmlService.postXmlAsync(
+                    auaURlForSendingOtp,
+                    requestBody,
+                    "AUA SEND OTP"
+            );
+
+            future.whenComplete((resp, error) -> {
+                if (error != null) {
+                    logger.error("[ASYNC] AUA OTP request failed: {}", error.getMessage(), error);
+                } else {
+                    logger.info("[ASYNC] AUA OTP response received: {}", resp);
+                    // ✅ You can update DB or log the status here
+                }
+            });
 
             if (sentOtpRequest.getIsDependent()) {
                 uuid = sentOtpRequest.getUuid();
@@ -162,9 +174,10 @@ public class AuthRequestServiceImpl implements AuthRequestService {
                 uuid = txnNo;
             }
 
-            return getAadhaarAuthResponseDTO(uuid, auaResponse, false);
+            return getAadhaarAuthResponseDTO(uuid, "", false);
 
-        } catch (java.util.concurrent.TimeoutException e) {
+        }
+        catch (java.util.concurrent.TimeoutException e) {
             logger.error("AUA server timeout after 30 seconds for Aadhaar: {}", decryptedAadhaar);
             throw new ResourceNotFoundException("AUA server is taking longer to respond. Please try again later.");
         } catch (ResourceAccessException ex) {
@@ -205,7 +218,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
        // return new AadhaarAuthResponseDTO(auaResponse, uuid, husbandExists, relativeName, isRelativeAadhaarVerified, alreadyAadhaarVerified);
 
 
-    public String verifyOTPByKUA(VerifyOtpRequest verifyOtpRequest) throws Exception {
+    public CompletableFuture<String> verifyOTPByKUA(VerifyOtpRequest verifyOtpRequest) throws Exception {
 
         String decryptedAadhaar = aesUtil.decrypt(verifyOtpRequest.getAadhaar());
         System.err.println(decryptedAadhaar);
@@ -235,15 +248,20 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_XML);
 
-            String kuaXMLResponse = asyncHttpXmlService.postXmlAsync(kuaURlForOtpVerification, kuaRequestBody, "KUA VERIFY OTP");
+            CompletableFuture<String> kuaXMLResponse = asyncHttpXmlService.postXmlAsync(kuaURlForOtpVerification, kuaRequestBody, "KUA VERIFY OTP");
+
             logger.info("Received KUA Response: {}", kuaXMLResponse);
 
             System.out.println("kuaXMLResponse : " + kuaXMLResponse);
 
             return kuaXMLResponse;
-        } catch (ResourceNotFoundException ex) {
-            logger.error("Error occurred while verifying OTP for Aadhaar: {} with OTP: {}", decryptedAadhaar, verifyOtpRequest.getOtp(), ex);
-            throw new ResourceNotFoundException(ex.getMessage());
+        }
+        catch (java.util.concurrent.TimeoutException e) {
+            logger.error("AUA server timeout for Aadhaar: {}", decryptedAadhaar);
+            throw new ResourceNotFoundException("AUA server is taking longer to respond. Please try again later.");
+        } catch (ResourceAccessException ex) {
+            logger.error("Timeout or I/O error while calling AUA server", ex);
+            throw new ResourceNotFoundException("We’re experiencing high traffic. Please try again later.");
         }
     }
 
@@ -268,10 +286,8 @@ public class AuthRequestServiceImpl implements AuthRequestService {
 
             logger.info("[ASYNC] Storing reference number for UID: {}", uid);
 
-            String body =
-                    asyncHttpXmlService.getAsync(url, "KUA STORE REF"); // NEW METHOD getAsync()
-
-
+            CompletableFuture<String> future = asyncHttpXmlService.getAsync(url, "KUA STORE REF");
+            String body = future.get(otpTimeout, TimeUnit.SECONDS);
             logger.debug("Response body for Store Reference Number: {}", body);
 
             if (body == null) {
@@ -297,8 +313,9 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             logger.info("[ASYNC] Fetching Aadhaar for reference: {}", referenceNumber);
 
             // Async GET call
-           String body =
-                    asyncHttpXmlService.getAsync(url, "KUA GET UID");
+            String body = asyncHttpXmlService
+                    .getAsync(url, "KUA GET UID")
+                    .get(otpTimeout, TimeUnit.SECONDS);
 
             //Wait with timeout (configurable)
 

@@ -12,52 +12,57 @@ import org.springframework.web.client.RestTemplate;
 
 import java.util.concurrent.CompletableFuture;
 
-@Service
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Service;
+import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
+import reactor.core.publisher.Mono;
+
+import java.util.concurrent.CompletableFuture;
+
 @Slf4j
+@Service
 public class AsyncHttpXmlService {
 
-    private final RestTemplate restTemplate;
+    private final WebClient webClient;
 
-    public AsyncHttpXmlService(RestTemplate restTemplate) {
-        this.restTemplate = restTemplate;
+    @Autowired
+    public AsyncHttpXmlService(WebClient webClient) {
+        this.webClient = webClient;
     }
 
-    public String postXmlAsync(String url, String requestBody, String actionLabel) {
-        try {
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_XML);
-            HttpEntity<String> requestEntity = new HttpEntity<>(requestBody, headers);
+    @Async("taskExecutor")
+    public CompletableFuture<String> postXmlAsync(String url, String requestBody, String actionLabel) {
+        log.info("[ASYNC] Sending {} POST request to URL: {}", actionLabel, url);
 
-            log.info("[ASYNC] Sending {} request to URL: {}", actionLabel, url);
-            String response = restTemplate.postForObject(url, requestEntity, String.class);
-            log.info("[ASYNC] {} response received successfully.", actionLabel);
-            return response;
-
-        } catch (ResourceAccessException ex) {
-            log.error("[ASYNC] Timeout or network error while calling {}: {}", actionLabel, ex.getMessage(), ex);
-            throw ex;
-
-        } catch (Exception e) {
-            log.error("[ASYNC] Unexpected error during {} call: {}", actionLabel, e.getMessage(), e);
-            throw e;
-        }
+        return webClient.post()
+                .uri(url)
+                .contentType(MediaType.APPLICATION_XML)
+                .bodyValue(requestBody)
+                .retrieve()
+                .bodyToMono(String.class)
+                .doOnSuccess(resp -> log.info("[ASYNC] {} response received successfully.", actionLabel))
+                .doOnError(err -> log.error("[ASYNC] Error during {} call: {}", actionLabel, err.getMessage(), err))
+                .onErrorResume(WebClientResponseException.class, ex -> {
+                    log.error("[ASYNC] HTTP error during {}: {} - {}", actionLabel, ex.getStatusCode(), ex.getResponseBodyAsString());
+                    return Mono.error(ex);
+                })
+                .toFuture();
     }
 
-//    @Async("taskExecutor")
-    public String getAsync(String url, String actionLabel) {
-        try {
-            log.info("[ASYNC] Sending {} GET request to URL: {}", actionLabel, url);
-            String response = restTemplate.getForObject(url, String.class);
-            log.info("[ASYNC] {} GET response received successfully.", actionLabel);
-            return response;
+    @Async("taskExecutor")
+    public CompletableFuture<String> getAsync(String url, String actionLabel) {
+        log.info("[ASYNC] Sending {} GET request to URL: {}", actionLabel, url);
 
-        } catch (ResourceAccessException ex) {
-            log.error("[ASYNC] Timeout or network error during {} GET call: {}", actionLabel, ex.getMessage(), ex);
-            throw  ex;
-
-        } catch (Exception e) {
-            log.error("[ASYNC] Unexpected error during {} GET call: {}", actionLabel, e.getMessage(), e);
-            throw e;
-        }
+        return webClient.get()
+                .uri(url)
+                .retrieve()
+                .bodyToMono(String.class)
+                .doOnSuccess(resp -> log.info("[ASYNC] {} GET response received successfully.", actionLabel))
+                .doOnError(err -> log.error("[ASYNC] Error during {} GET call: {}", actionLabel, err.getMessage(), err))
+                .toFuture();
     }
 }

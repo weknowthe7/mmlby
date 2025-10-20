@@ -6,9 +6,11 @@ import com.aadhar_auth.model.VerifyOtpResponseDTO;
 import com.aadhar_auth.model.request.SentOtpRequest;
 import com.aadhar_auth.model.request.VerifyOtpRequest;
 
+import java.util.concurrent.CompletableFuture;
+
 public interface AuthRequestService {
     public AadhaarAuthResponseDTO sendOtpUsingAUAbyAadhaar(SentOtpRequest sentOtpRequest) throws Exception;
-    public String verifyOTPByKUA(VerifyOtpRequest verifyOtpRequest) throws Exception;
+    public CompletableFuture<String> verifyOTPByKUA(VerifyOtpRequest verifyOtpRequest) throws Exception;
     public String storeReferenceNumber(String uid);
     public String getAadhaarFromReference(String referenceNumber);
     public String extractUidFromXml(String xml);

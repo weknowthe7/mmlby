@@ -64,12 +64,12 @@ public class AadhaarAuthController {
             sendOtpResponse.setIsCastFormSubmitted(aadhaarAuthResponseDTO.getIsCastFormSubmitted());
         } else {
             System.err.println("xml raw send response: " + aadhaarAuthResponseDTO.getXmlResponse());
-            XmlMapper xmlMapper = new XmlMapper();
-            sendOtpResponse = xmlMapper.readValue(aadhaarAuthResponseDTO.getXmlResponse(), SendOtpResponseDTO.class);
+            sendOtpResponse = new SendOtpResponseDTO();
+//            sendOtpResponse = xmlMapper.readValue(aadhaarAuthResponseDTO.getXmlResponse(), SendOtpResponseDTO.class);
             sendOtpResponse.setUuid(aadhaarAuthResponseDTO.getUuid());
+            sendOtpResponse.setOtpRet("y");
         }
-        return new ResponseEntity<>(sendOtpResponse,
-                HttpStatus.OK);
+        return new ResponseEntity<>(sendOtpResponse, HttpStatus.OK);
     }
 
 
@@ -85,7 +85,7 @@ public class AadhaarAuthController {
    @PostMapping("/aadhaar-verify")
     public ResponseEntity<String> verifyOtp(@Valid @RequestBody VerifyOtpRequest verifyOtpRequest) throws Exception {
     // 1. OTP Verification
-    String xmlResponse = authRequestService.verifyOTPByKUA(verifyOtpRequest);
+    String xmlResponse = authRequestService.verifyOTPByKUA(verifyOtpRequest).get();
     System.err.println("OTP Verification XML Response: " + xmlResponse);
 
     // 2. Check for error

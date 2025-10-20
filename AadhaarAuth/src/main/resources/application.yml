@@ -68,18 +68,11 @@ management:
   endpoints:
     web:
       exposure:
-        include: "health,info,prometheus,metrics,threaddump,env"
+        include: health, info, prometheus
   endpoint:
-    health:
-      show-details: always
+    prometheus:
+      enabled: true
   metrics:
-    tags:
-      application: AadhaarAuth
-    enable:
-      jvm: true
-      process: true
-      system: true
-  prometheus:
-    metrics:
-      export:
+    export:
+      prometheus:
         enabled: true
