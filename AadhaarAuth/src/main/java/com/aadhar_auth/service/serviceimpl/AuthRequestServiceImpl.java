@@ -67,7 +67,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
     @Value("${decryptionURl}")
     private String decryptionURl;
 
-    @Value("${otp.timeout:30}")
+//    @Value("${otp.timeout:30}")
     private int otpTimeout;
 
 
@@ -287,7 +287,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             logger.info("[ASYNC] Storing reference number for UID: {}", uid);
 
             CompletableFuture<String> future = asyncHttpXmlService.getAsync(url, "KUA STORE REF");
-            String body = future.get(otpTimeout, TimeUnit.SECONDS);
+            String body = future.get();
             logger.debug("Response body for Store Reference Number: {}", body);
 
             if (body == null) {
@@ -315,7 +315,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             // Async GET call
             String body = asyncHttpXmlService
                     .getAsync(url, "KUA GET UID")
-                    .get(otpTimeout, TimeUnit.SECONDS);
+                    .get();
 
             //Wait with timeout (configurable)
 
