@@ -62,3 +62,24 @@ encryptionURl: http://103.228.150.223:5000/user/encrypt-cypher
 aes:
   secret-key: Gv8cW5oD2bN7lYcp3mLwxYwFi7qeQx+UmPbKv7oHFaU=
   init-vector: encryptionIntVec
+
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,info,prometheus,metrics,threaddump,env"
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: AadhaarAuth
+    enable:
+      jvm: true
+      process: true
+      system: true
+  prometheus:
+    metrics:
+      export:
+        enabled: true
