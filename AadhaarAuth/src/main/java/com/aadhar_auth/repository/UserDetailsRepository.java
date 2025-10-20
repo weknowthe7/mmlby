@@ -85,4 +85,7 @@ public interface UserDetailsRepository extends JpaRepository<UserDetails, Long> 
     @Modifying
     @Query(value = "UPDATE ladlibehan.applications SET uuid = :txn WHERE aadhaarNumber = :aadhaarNumber", nativeQuery = true)
     int setTxnAsUuidForAadhaarNumber(@Param("txn") String txn, @Param("aadhaarNumber") String aadhaarNumber);
+
+    @Query(value = "SELECT EXISTS(SELECT 1 FROM ladlibehan.captchas WHERE captcha = :captcha)", nativeQuery = true)
+    boolean existsByCaptcha(@Param("captcha") String captcha);
 }

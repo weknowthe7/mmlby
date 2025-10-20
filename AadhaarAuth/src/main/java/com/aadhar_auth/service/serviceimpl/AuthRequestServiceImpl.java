@@ -11,6 +11,8 @@ import com.aadhar_auth.model.VerifyOtpResponseDTO;
 import com.aadhar_auth.model.request.SentOtpRequest;
 import com.aadhar_auth.model.request.VerifyOtpRequest;
 import com.aadhar_auth.repository.UserDetailsRepository;
+
+import com.aadhar_auth.service.AsyncHttpXmlService;
 import com.aadhar_auth.service.AuthRequestService;
 import com.aadhar_auth.service.GenerateTokenForVerifyOTP;
 import com.aadhar_auth.service.GenerateTokenValues;
@@ -31,7 +33,10 @@ import org.springframework.web.client.RestTemplate;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Optional;
 import java.util.Random;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 
 @Service
 @RequiredArgsConstructor
@@ -48,6 +53,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
     private final UserDetailsMapper userDetailsMapper;
     private final UserDetailsRepository userDetailsRepository;
     private final HttpServletRequest httpServletRequest;
+    private final AsyncHttpXmlService asyncHttpXmlService;
 
     private static final Logger logger = LoggerFactory.getLogger(AuthRequestServiceImpl.class);
     private static Random randomNo = new Random();
@@ -61,87 +67,93 @@ public class AuthRequestServiceImpl implements AuthRequestService {
     @Value("${decryptionURl}")
     private String decryptionURl;
 
+    @Value("${otp.timeout:30}")
+    private int otpTimeout;
+
 
     public AadhaarAuthResponseDTO sendOtpUsingAUAbyAadhaar(SentOtpRequest sentOtpRequest) throws Exception {
 
         // Validations
+        logger.info("Received sendOtpUsingAUAbyAadhaar request for Aadhaar (encrypted).");
+
         String decryptedAadhaar = aesUtil.decrypt(sentOtpRequest.getAadhaar());
         String decryptedCaptcha = aesUtil.decrypt(sentOtpRequest.getCaptcha());
-        logger.info("decrypted aadhaar: {}.", decryptedAadhaar);
+        logger.info("Decrypted Aadhaar: {}", decryptedAadhaar);
 
         if (!isValidAadhaar(decryptedAadhaar)) {
-            logger.warn("Invalid Aadhaar number in sent otp: {}. Aadhaar must be a 12-digit number starting with 2-9.", decryptedAadhaar);
+            logger.warn("Invalid Aadhaar number format: {}", decryptedAadhaar);
             throw new ResourceNotFoundException("Invalid Aadhaar Number.");
         }
 
-        logger.info("Send OTP request for dependent: {}", sentOtpRequest.getIsDependent());
         String uuid;
         if (sentOtpRequest.getIsDependent()) {
+            logger.debug("Dependent Aadhaar flow triggered for UUID: {}", sentOtpRequest.getUuid());
 
-            if (sentOtpRequest.getUuid() == null || sentOtpRequest.getUuid().isBlank())
+            if (sentOtpRequest.getUuid() == null || sentOtpRequest.getUuid().isBlank()) {
+                logger.warn("Dependent flow failed: UUID is missing");
                 throw new ResourceNotFoundException("UUID is required.");
+            }
 
             Long uuidCount = userDetailsRepository.countByUuid(sentOtpRequest.getUuid());
-            logger.info("testing UUID is present or not {}.", uuidCount);
             if (uuidCount == 0) {
+                logger.warn("Dependent flow failed: UUID [{}] not found in database", sentOtpRequest.getUuid());
                 throw new ResourceNotFoundException("Aadhaar with UUID " + sentOtpRequest.getUuid() + " not registered.");
             }
-            String applicantAadhaar = userDetailsRepository.findApplicantAadhaarByUuid(sentOtpRequest.getUuid());
 
-            // Check if dependent Aadhaar is same as applicant Aadhaar
+            String applicantAadhaar = userDetailsRepository.findApplicantAadhaarByUuid(sentOtpRequest.getUuid());
             if (applicantAadhaar != null && applicantAadhaar.equals(decryptedAadhaar)) {
+                logger.warn("Dependent Aadhaar [{}] matches applicant Aadhaar [{}] — Not allowed.",
+                        decryptedAadhaar, applicantAadhaar);
                 throw new ResourceAlreadyExists("Relative Aadhaar number cannot be the same as applicant Aadhaar number.");
             }
-
-
-
-        } else {
-
+        }
+        else {
             Long aadhaarCount = userDetailsRepository.countByAadhaarNo(decryptedAadhaar);
-            logger.info("testing aadhaar is present or not {}.", aadhaarCount);
             if (aadhaarCount == 0) {
+                logger.warn("Aadhaar number not found in scheme list: {}", decryptedAadhaar);
                 throw new ResourceNotFoundException("हा आधार क्रमांक मुख्यमंत्री माझी लाडकी बहिण योजनेच्या यादीत नाही.");
             }
 
             Long count = userDetailsRepository.isVerifiedWithinLastYear(decryptedAadhaar);
-            Boolean isVerified = count > 0;
-            logger.info("aadhaar number verification status: {} for aadhaar number: {}", isVerified, decryptedAadhaar);
+            boolean isVerified = count != null && count > 0;
+            logger.info("Aadhaar [{}] verification status: {}", decryptedAadhaar, isVerified);
+
             if (isVerified) {
-//                throw new ResourceAlreadyExists("Aadhaar already verified for the current year.");
                 uuid = userDetailsRepository.findUuidByAadhaarNumber(decryptedAadhaar);
+                logger.info("Aadhaar already verified within last year, uuid={}", uuid);
                 return getAadhaarAuthResponseDTO(uuid, null, true);
             }
         }
 
-        Long countByCaptcha = userDetailsRepository.countByCaptcha(decryptedCaptcha);
-        logger.info("captcha is present or not {}", countByCaptcha);
-        if (countByCaptcha == 0) {
+        boolean captchaExists = userDetailsRepository.existsByCaptcha(decryptedCaptcha);
+        logger.info("Captcha valid? {}", captchaExists);
+        if (!captchaExists) {
             throw new ResourceAlreadyExists("Invalid Captcha " + decryptedCaptcha);
         }
 
         extracted(sentOtpRequest);
+
         try {
             String txnNo;
             if (sentOtpRequest.getIsDependent()) {
                 txnNo = sentOtpRequest.getUuid();
             } else {
                 String randomNumber = String.valueOf(randomNo.nextInt(999999999));
-                // Format the current date and time using the defined formatter.
                 String currentTimeStamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"));
                 txnNo = "OTP-Alpha-" + randomNumber + currentTimeStamp;
             }
-            String requestBody = generateTokenService.GenerateTokenValuesUsignAadhar(decryptedAadhaar, txnNo);
-            logger.info("AuaRequestBody : {}", requestBody);
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_XML);
 
-            HttpEntity<String> requestEntity = new HttpEntity<>(requestBody, headers);
-            String auaResponse = restTemplate.postForObject(auaURlForSendingOtp, requestEntity, String.class);
-            logger.info("auaXMLResponse {}", auaResponse);
+            logger.info("Generated transaction number: {}", txnNo);
+            String requestBody = generateTokenService.GenerateTokenValuesUsignAadhar(decryptedAadhaar, txnNo);
+
+            // ASYNC CALL WITH LOGS
+            logger.info("Sending async OTP request to AUA...");
+            CompletableFuture<String> future = asyncHttpXmlService.postXmlAsync(auaURlForSendingOtp, requestBody, "AUA SEND OTP");
+            String auaResponse = future.get(otpTimeout, TimeUnit.SECONDS);
+            logger.info("AUA response received successfully for txn: {}", txnNo);
 
             if (sentOtpRequest.getIsDependent()) {
                 uuid = sentOtpRequest.getUuid();
-                logger.info("updating relative Aadhaar Number of individual with Aadhaar UUID {} with {}", uuid, decryptedAadhaar);
                 userDetailsRepository.setRelativeAadhaarNumber(uuid, decryptedAadhaar);
             } else {
                 userDetailsRepository.setTxnAsUuidForAadhaarNumber(txnNo, decryptedAadhaar);
@@ -150,14 +162,15 @@ public class AuthRequestServiceImpl implements AuthRequestService {
 
             return getAadhaarAuthResponseDTO(uuid, auaResponse, false);
 
+        } catch (java.util.concurrent.TimeoutException e) {
+            logger.error("AUA server timeout after 30 seconds for Aadhaar: {}", decryptedAadhaar);
+            throw new ResourceNotFoundException("AUA server is taking longer to respond. Please try again later.");
         } catch (ResourceAccessException ex) {
-            logger.error("Timeout or I/O error while calling AUA server: {}", ex.getMessage(), ex);
-
-            if (ex.getCause() instanceof java.net.SocketTimeoutException) {
-                throw new ResourceNotFoundException("Please try again after some time.");
-            } else {
-                throw new ResourceNotFoundException("We’re experiencing high traffic. Please try again later.");
-            }
+            logger.error("Timeout or I/O error while calling AUA server for Aadhaar: {}", decryptedAadhaar, ex);
+            throw new ResourceNotFoundException("We’re experiencing high traffic. Please try again later.");
+        } catch (Exception e) {
+            logger.error("Unexpected error during AUA call for Aadhaar: {}", decryptedAadhaar, e);
+            throw new ResourceNotFoundException("Unable to process OTP at this moment. Please try again later.");
         }
     }
 
@@ -169,19 +182,21 @@ public class AuthRequestServiceImpl implements AuthRequestService {
     }
 
     private @NotNull AadhaarAuthResponseDTO getAadhaarAuthResponseDTO(String uuid, String auaResponse, boolean alreadyAadhaarVerified) {
-        Boolean husbandExists = userDetailsRepository.doesHusbandExist(uuid);
-        String relativeName = userDetailsRepository.findRelativeNameByUuid(uuid);
-        boolean isRelativeAadhaarVerified = false;
-        Timestamp relativeAadhaarVerifiedAt = userDetailsRepository.findRelativeAadhaarVerifiedAt(uuid);
-        if (relativeAadhaarVerifiedAt != null)
-            isRelativeAadhaarVerified = true;
-
+        boolean husbandExists = Boolean.TRUE.equals(userDetailsRepository.doesHusbandExist(uuid));
+        String relativeName = Optional.ofNullable(userDetailsRepository.findRelativeNameByUuid(uuid)).orElse("");
+        boolean isRelativeAadhaarVerified = userDetailsRepository.findRelativeAadhaarVerifiedAt(uuid) != null;
         String castValue = userDetailsRepository.findCastByUuid(uuid);
-        Boolean isCastFormSubmitted = castValue != null && !castValue.trim().isEmpty();
+        boolean isCastFormSubmitted = castValue != null && !castValue.trim().isEmpty();
 
-        AadhaarAuthResponseDTO dto = new AadhaarAuthResponseDTO(auaResponse, uuid, husbandExists, relativeName, isRelativeAadhaarVerified, alreadyAadhaarVerified, isCastFormSubmitted);
-        return dto;
-
+        return new AadhaarAuthResponseDTO(
+                auaResponse,
+                uuid,
+                husbandExists,
+                relativeName,
+                isRelativeAadhaarVerified,
+                alreadyAadhaarVerified,
+                isCastFormSubmitted
+        );
     }
 
 
@@ -218,8 +233,8 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_XML);
 
-            HttpEntity<String> requestEntity = new HttpEntity<>(kuaRequestBody, headers);
-            String kuaXMLResponse = restTemplate.postForObject(kuaURlForOtpVerification, requestEntity, String.class);
+            CompletableFuture<String> future = asyncHttpXmlService.postXmlAsync(kuaURlForOtpVerification, kuaRequestBody, "KUA VERIFY OTP");
+            String kuaXMLResponse = future.get(otpTimeout, TimeUnit.SECONDS);
             logger.info("Received KUA Response: {}", kuaXMLResponse);
 
             System.out.println("kuaXMLResponse : " + kuaXMLResponse);
@@ -250,34 +265,62 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             String url = "https://kua25.maharashtra.gov.in/kua25/KUA/rest/reqDataVault" +
                     "?id=" + uid + "&operation=STRUID";
 
-            ResponseEntity<String> response = restTemplate.getForEntity(url, String.class);
-            String body = response.getBody();
+            logger.info("[ASYNC] Storing reference number for UID: {}", uid);
+
+            CompletableFuture<String> future =
+                    asyncHttpXmlService.getAsync(url, "KUA STORE REF"); // ⭐ NEW METHOD getAsync()
+
+            // wait with timeout
+            String body = future.get(otpTimeout, TimeUnit.SECONDS);
+
             logger.debug("Response body for Store Reference Number: {}", body);
-            // <KuaRes ret="1118446kuaXMLResponse770482958336"/>
-//            return body.replaceAll(".*ret=\"(\\d+)\".*", "$1");
+
+            if (body == null) {
+                logger.warn("Empty response received from KUA for UID: {}", uid);
+                return null;
+            }
+
             return body.replaceAll(".*ret=\"([a-zA-Z0-9#\\-_]+)\".*", "$1");
 
-
+        } catch (java.util.concurrent.TimeoutException e) {
+            logger.error("Timeout occurred while storing reference number for UID: {}", uid, e);
+            throw new ResourceNotFoundException("KUA service timed out. Please try again.");
         } catch (Exception e) {
-            e.printStackTrace();
+            logger.error("Unexpected error while storing reference number for UID: {}", uid, e);
             return null;
         }
     }
+
 
     public String getAadhaarFromReference(String referenceNumber) {
         try {
             String url = "https://kua25.maharashtra.gov.in/kua25/KUA/rest/reqDataVault" +
                     "?id=" + referenceNumber + "&operation=GETUID";
 
-            ResponseEntity<String> response = restTemplate.getForEntity(url, String.class);
-            String body = response.getBody();
+            logger.info("[ASYNC] Fetching Aadhaar for reference: {}", referenceNumber);
+
+            // Async GET call
+            CompletableFuture<String> future =
+                    asyncHttpXmlService.getAsync(url, "KUA GET UID");
+
+            // ⏳ Wait with timeout (configurable)
+            String body = future.get(otpTimeout, TimeUnit.SECONDS);
+
             logger.debug("Response body for get Aadhaar From Reference Number: {}", body);
 
-            // <KuaRes ret="840588404141"/>
+            if (body == null || body.isBlank()) {
+                logger.warn("Empty response received for reference number: {}", referenceNumber);
+                return null;
+            }
+
+            // Extract Aadhaar number from XML response
             return body.replaceAll(".*ret=\"(\\d{12})\".*", "$1");
 
+        } catch (java.util.concurrent.TimeoutException e) {
+            logger.error("Timeout while fetching Aadhaar from reference: {}", referenceNumber, e);
+            throw new ResourceNotFoundException("KUA service timed out. Please try again later.");
         } catch (Exception e) {
-            e.printStackTrace();
+            logger.error("Error while fetching Aadhaar from reference: {}", referenceNumber, e);
             return null;
         }
     }
