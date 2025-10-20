@@ -11,8 +11,9 @@ import org.apache.hc.core5.util.Timeout;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-
+import org.springframework.http.client.BufferingClientHttpRequestFactory;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
+import org.springframework.web.client.RestTemplate;
 
 import org.springframework.web.client.RestTemplate;
 
@@ -43,28 +44,22 @@ public class RestTemplateConfig {
     @Bean
     public RestTemplate restTemplateTwo(RestTemplateBuilder builder) {
 
-        int cores = Runtime.getRuntime().availableProcessors();
-        long maxMemoryMB = Runtime.getRuntime().maxMemory() / (1024 * 1024);
-        int maxTotal = cores * 120;
-        int perRoute = (int) (maxTotal * 0.75);
-
-        System.out.printf(" HTTP Pool | Cores: %d | RAM: %d MB | MaxTotal: %d | PerRoute: %d%n",
-                cores, maxMemoryMB, maxTotal, perRoute);
-
+        // Create connection pool manager
         PoolingHttpClientConnectionManager connectionManager =
                 PoolingHttpClientConnectionManagerBuilder.create()
-                        .setMaxConnTotal(maxTotal)
-                        .setMaxConnPerRoute(perRoute)
+                        .setMaxConnTotal(1000)        // total connections
+                        .setMaxConnPerRoute(200)      // per route
                         .setConnectionTimeToLive(TimeValue.ofSeconds(30))
                         .build();
 
-        // Lower timeout values for faster failover
+        // Configure timeouts
         RequestConfig requestConfig = RequestConfig.custom()
-                .setConnectTimeout(Timeout.ofSeconds(3))
-                .setConnectionRequestTimeout(Timeout.ofSeconds(2))
-                .setResponseTimeout(Timeout.ofSeconds(5))
+                .setConnectTimeout(Timeout.ofSeconds(3))         // connection timeout
+                .setConnectionRequestTimeout(Timeout.ofSeconds(2)) // wait for connection from pool
+                .setResponseTimeout(Timeout.ofSeconds(5))        // read timeout
                 .build();
 
+        // Build HttpClient
         CloseableHttpClient httpClient = HttpClients.custom()
                 .setConnectionManager(connectionManager)
                 .setDefaultRequestConfig(requestConfig)
@@ -72,11 +67,18 @@ public class RestTemplateConfig {
                 .evictIdleConnections(TimeValue.ofSeconds(30))
                 .build();
 
+        // Create request factory with HttpClient
         HttpComponentsClientHttpRequestFactory factory =
                 new HttpComponentsClientHttpRequestFactory(httpClient);
 
-        RestTemplate restTemplate = new RestTemplate(factory);
-        restTemplate.getInterceptors().add(new RestTemplateLoggingInterceptor());
-        return restTemplate;
+        // Buffering to allow multiple reads of the body (logging + service)
+        BufferingClientHttpRequestFactory bufferingFactory =
+                new BufferingClientHttpRequestFactory(factory);
+
+        // Return RestTemplate with interceptor
+        return builder
+                .requestFactory(() -> bufferingFactory)
+                .additionalInterceptors(new RestTemplateLoggingInterceptor())
+                .build();
     }
 }

@@ -83,3 +83,5 @@ management:
     metrics:
       export:
         enabled: true
+otp:
+  timeout: 30
