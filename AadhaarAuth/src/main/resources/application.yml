@@ -1,6 +1,12 @@
 server:
   address: 0.0.0.0
   port: 8080
+  tomcat:
+    threads:
+      max: 500              # Increase significantly for high traffic
+      min-spare: 100        # Keep more threads ready for requests
+    accept-count: 300       # Queue size when threads are busy
+    max-connections: 10000  # Allow more concurrent connections
 
 spring:
   application:
@@ -68,7 +74,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health, info, prometheus
+        include: metrics,threaddump,health
   endpoint:
     prometheus:
       enabled: true
