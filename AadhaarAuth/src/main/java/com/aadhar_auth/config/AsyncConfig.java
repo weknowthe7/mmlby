@@ -10,16 +10,15 @@ import java.util.concurrent.ThreadPoolExecutor;
 
 @Configuration
 public class AsyncConfig {
-
     @Bean(name = "taskExecutor")
     public Executor taskExecutor() {
-        int cores = Runtime.getRuntime().availableProcessors();
+        int cores = Runtime.getRuntime().availableProcessors(); // 16
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
-        executor.setCorePoolSize(cores * 4);      // Increase from cores * 2
-        executor.setMaxPoolSize(cores * 8);       // Increase from cores * 4
-        executor.setQueueCapacity(2000);          // Increase from 500
+        executor.setCorePoolSize(cores);         // 16
+        executor.setMaxPoolSize(cores * 3);      // 48
+        executor.setQueueCapacity(1000);        // still good buffer
         executor.setThreadNamePrefix("AUA-Async-");
-        executor.setKeepAliveSeconds(60);         // Increase from 30
+        executor.setKeepAliveSeconds(60);
         executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
         executor.initialize();
         return executor;
