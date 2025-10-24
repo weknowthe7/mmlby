@@ -15,7 +15,7 @@ spring:
       maximum-pool-size: 200 # start with 150, monitor and adjust
       minimum-idle: 10 # keep 20 always ready
       connection-timeout: 30000 # 30s, same as now
-      idle-timeout: 30000 # 5 min, reclaim unused
+      idle-timeout: 300000 # 5 min, reclaim unused
       max-lifetime: 1800000 # 30 min, slightly less than DB wait_timeout
   jpa:
     hibernate:
@@ -68,7 +68,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health, info, prometheus
+        include: health,info,metrics,threaddump,prometheus
   endpoint:
     prometheus:
       enabled: true
