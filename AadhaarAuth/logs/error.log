@@ -750,3 +750,115 @@ Caused by: java.net.ConnectException: Connection timed out: getsockopt
 	at com.mysql.cj.protocol.StandardSocketFactory.connect(StandardSocketFactory.java:153)
 	at com.mysql.cj.protocol.a.NativeSocketConnection.connect(NativeSocketConnection.java:63)
 	... 134 common frames omitted
+2025-10-24 13:44:36 [restartedMain] ERROR o.s.b.d.LoggingFailureAnalysisReporter - 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Failed to bind properties under 'server.tomcat' to org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat:
+
+    Reason: org.springframework.core.convert.ConverterNotFoundException: No converter found capable of converting from type [java.lang.String] to type [org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat]
+
+Action:
+
+Update your application's configuration
+
+2025-10-24 13:44:41 [restartedMain] ERROR o.s.b.d.LoggingFailureAnalysisReporter - 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Failed to bind properties under 'server.tomcat' to org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat:
+
+    Reason: org.springframework.core.convert.ConverterNotFoundException: No converter found capable of converting from type [java.lang.String] to type [org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat]
+
+Action:
+
+Update your application's configuration
+
+2025-10-24 13:44:49 [main] ERROR o.s.b.d.LoggingFailureAnalysisReporter - 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Failed to bind properties under 'server.tomcat' to org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat:
+
+    Reason: org.springframework.core.convert.ConverterNotFoundException: No converter found capable of converting from type [java.lang.String] to type [org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat]
+
+Action:
+
+Update your application's configuration
+
+2025-10-24 13:47:02 [restartedMain] ERROR o.s.b.d.LoggingFailureAnalysisReporter - 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Failed to bind properties under 'server.tomcat' to org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat:
+
+    Reason: org.springframework.core.convert.ConverterNotFoundException: No converter found capable of converting from type [java.lang.String] to type [org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat]
+
+Action:
+
+Update your application's configuration
+
+2025-10-24 13:47:08 [restartedMain] ERROR o.s.b.d.LoggingFailureAnalysisReporter - 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Failed to bind properties under 'server.tomcat' to org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat:
+
+    Reason: org.springframework.core.convert.ConverterNotFoundException: No converter found capable of converting from type [java.lang.String] to type [org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat]
+
+Action:
+
+Update your application's configuration
+
+2025-10-24 13:47:18 [main] ERROR o.s.b.d.LoggingFailureAnalysisReporter - 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Failed to bind properties under 'server.tomcat' to org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat:
+
+    Reason: org.springframework.core.convert.ConverterNotFoundException: No converter found capable of converting from type [java.lang.String] to type [org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat]
+
+Action:
+
+Update your application's configuration
+
+2025-10-24 13:49:48 [main] ERROR o.s.b.d.LoggingFailureAnalysisReporter - 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Failed to bind properties under 'server.tomcat' to org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat:
+
+    Reason: org.springframework.core.convert.ConverterNotFoundException: No converter found capable of converting from type [java.lang.String] to type [org.springframework.boot.autoconfigure.web.ServerProperties$Tomcat]
+
+Action:
+
+Update your application's configuration
+
