@@ -2,26 +2,14 @@ package com.aadhar_auth.service;
 
 
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.ResourceAccessException;
-import org.springframework.web.client.RestTemplate;
-
 import java.util.concurrent.CompletableFuture;
-
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.MediaType;
-import org.springframework.scheduling.annotation.Async;
-import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import reactor.core.publisher.Mono;
-
-import java.util.concurrent.CompletableFuture;
 
 @Slf4j
 @Service
@@ -53,6 +41,26 @@ public class AsyncHttpXmlService {
                 .toFuture();
     }
 
+
+    @Async("taskExecutor")
+    public CompletableFuture<String> verifyOtpAsyncRequest(String kuaUrl, String requestBody) {
+        log.info("[ASYNC] Sending VERIFY OTP POST request to URL: {}", kuaUrl);
+        log.info("Verify OTP Request Body: {}", requestBody);
+
+        return webClient.post()
+                .uri(kuaUrl)
+                .contentType(MediaType.APPLICATION_XML)
+                .bodyValue(requestBody)
+                .retrieve()
+                .bodyToMono(String.class)
+                .doOnSuccess(resp -> log.info("[ASYNC] VERIFY OTP response received successfully."))
+                .doOnError(err -> log.error("[ASYNC] Error during VERIFY OTP call: {}", err.getMessage(), err))
+                .onErrorResume(WebClientResponseException.class, ex -> {
+                    log.error("[ASYNC] HTTP error during VERIFY OTP: {} - {}", ex.getStatusCode(), ex.getResponseBodyAsString());
+                    return Mono.error(ex);
+                })
+                .toFuture();
+    }
    /* @Async("taskExecutor")
     public String getAsync(String url, String actionLabel) {
         log.info("[ASYNC] Sending {} GET request to URL: {}", actionLabel, url);

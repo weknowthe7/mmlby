@@ -71,7 +71,18 @@ public class AuthRequestServiceImpl implements AuthRequestService {
     private int otpTimeout;
 
 
-    public AadhaarAuthResponseDTO sendOtpUsingAUAbyAadhaar(SentOtpRequest sentOtpRequest) throws Exception {
+
+    @Override
+    public CompletableFuture<AadhaarAuthResponseDTO> sendOtpUsingAUAbyAadhaar(SentOtpRequest sentOtpRequest) {
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                return actualSendOtpUsingAUAbyAadhaar(sentOtpRequest);  // your original logic here
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        });
+    }
+    private AadhaarAuthResponseDTO actualSendOtpUsingAUAbyAadhaar(SentOtpRequest sentOtpRequest) throws Exception {
 
         // Validations
         String decryptedAadhaar = aesUtil.decrypt(sentOtpRequest.getAadhaar());
@@ -217,8 +228,18 @@ public class AuthRequestServiceImpl implements AuthRequestService {
 
        // return new AadhaarAuthResponseDTO(auaResponse, uuid, husbandExists, relativeName, isRelativeAadhaarVerified, alreadyAadhaarVerified);
 
+    @Override
+    public CompletableFuture<String> verifyOTPByKUA(VerifyOtpRequest verifyOtpRequest) throws Exception {
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                return actualVerifyOTPByKUA(verifyOtpRequest);
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        });
+    }
 
-    public String verifyOTPByKUA(VerifyOtpRequest verifyOtpRequest) throws Exception {
+    private String actualVerifyOTPByKUA(VerifyOtpRequest verifyOtpRequest) throws Exception {
 
         String decryptedAadhaar = aesUtil.decrypt(verifyOtpRequest.getAadhaar());
         System.err.println(decryptedAadhaar);
@@ -239,25 +260,25 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             }
         }
 
+        String kuaRequestBody = generateTokenForVerifyOTP.generateTknReqBodyForOtpVerification(decryptedAadhaar, verifyOtpRequest.getOtp(), verifyOtpRequest.getUuid());
+        logger.info("Generated KUA Request Body for OTP Verification: {}", kuaRequestBody);
         try {
+            // Fire and forget — no blocking
+            asyncHttpXmlService.verifyOtpAsyncRequest(kuaURlForOtpVerification, kuaRequestBody)
+                    .whenComplete((response, error) -> {
+                        if (error != null) {
+                            logger.error("[ASYNC VERIFY OTP] Error for Aadhaar {}: {}", decryptedAadhaar, error.getMessage(), error);
+                        } else {
+                            logger.info("[ASYNC VERIFY OTP] Response received for Aadhaar {}: {}", decryptedAadhaar, response);
+                            // you can add DB updates or auditing logic here if needed
+                        }
+                    });
 
-            String kuaRequestBody = generateTokenForVerifyOTP.generateTknReqBodyForOtpVerification(decryptedAadhaar, verifyOtpRequest.getOtp(), verifyOtpRequest.getUuid());
-            logger.info("Generated KUA Request Body for OTP Verification: {}", kuaRequestBody);
-            System.out.println("KuaRequestBody : " + kuaRequestBody);
-
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_XML);
-
-            HttpEntity<String> requestEntity = new HttpEntity<>(kuaRequestBody, headers);
-            String kuaXMLResponse = restTemplate.postForObject(kuaURlForOtpVerification, requestEntity, String.class);
-            logger.info("Received KUA Response: {}", kuaXMLResponse);
-
-            System.out.println("kuaXMLResponse : " + kuaXMLResponse);
-
-            return kuaXMLResponse;
-        } catch (ResourceNotFoundException ex) {
-            logger.error("Error occurred while verifying OTP for Aadhaar: {} with OTP: {}", decryptedAadhaar, verifyOtpRequest.getOtp(), ex);
-            throw new ResourceNotFoundException(ex.getMessage());
+            // Return immediately (non-blocking)
+            return "OTP verification initiated. Processing in background.";
+        } catch (Exception e) {
+            logger.error("Error occurred while verifying OTP for Aadhaar: {} with OTP: {}", decryptedAadhaar, verifyOtpRequest.getOtp(), e);
+            throw new ResourceNotFoundException("OTP Verification failed. Please try again.");
         }
     }
 
