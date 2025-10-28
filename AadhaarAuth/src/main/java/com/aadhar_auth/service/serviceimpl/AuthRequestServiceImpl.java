@@ -71,7 +71,17 @@ public class AuthRequestServiceImpl implements AuthRequestService {
     private int otpTimeout;
 
 
-    public AadhaarAuthResponseDTO sendOtpUsingAUAbyAadhaar(SentOtpRequest sentOtpRequest) throws Exception {
+    @Override
+    public CompletableFuture<AadhaarAuthResponseDTO> sendOtpUsingAUAbyAadhaar(SentOtpRequest sentOtpRequest) {
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                return actualSendOtpUsingAUAbyAadhaar(sentOtpRequest);  // your original logic here
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        });
+    }
+    private AadhaarAuthResponseDTO actualSendOtpUsingAUAbyAadhaar(SentOtpRequest sentOtpRequest) throws Exception {
 
         // Validations
         String decryptedAadhaar = aesUtil.decrypt(sentOtpRequest.getAadhaar());
@@ -188,6 +198,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             throw new ResourceNotFoundException("Unable to process OTP at this moment. Please try again later.");
         }
     }
+
 
     @Transactional
     private void extracted(SentOtpRequest sentOtpRequest) {

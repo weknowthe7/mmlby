@@ -17,11 +17,14 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.context.request.async.DeferredResult;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
@@ -34,8 +37,10 @@ import javax.xml.parsers.ParserConfigurationException;
 import java.io.IOException;
 import java.io.StringReader;
 
+
 @RestController
 @RequiredArgsConstructor
+@Slf4j
 @CrossOrigin(origins = "*")
 public class AadhaarAuthController {
 
@@ -52,25 +57,49 @@ public class AadhaarAuthController {
     }
 
     @PostMapping("/aadhaar-auth")
-    public ResponseEntity<SendOtpResponseDTO> sendOtp(@Valid @RequestBody SentOtpRequest SentOtpRequest) throws Exception {
-        AadhaarAuthResponseDTO aadhaarAuthResponseDTO = authRequestService.sendOtpUsingAUAbyAadhaar(SentOtpRequest);
-        SendOtpResponseDTO sendOtpResponse;
-        if (aadhaarAuthResponseDTO.isAlreadyVerified()) {
-            sendOtpResponse = new SendOtpResponseDTO();
-            sendOtpResponse.setDoesHusbandExist(aadhaarAuthResponseDTO.getHusband());
-            sendOtpResponse.setRelativeName(aadhaarAuthResponseDTO.getRelativeName());
-            sendOtpResponse.setIsRelativeAadhaarVerified(aadhaarAuthResponseDTO.getIsRelativeAadhaarVerified());//isRelativeAadhaarVerified;
-            sendOtpResponse.setUuid(aadhaarAuthResponseDTO.getUuid());
-            sendOtpResponse.setIsCastFormSubmitted(aadhaarAuthResponseDTO.getIsCastFormSubmitted());
-        } else {
-            System.err.println("xml raw send response: " + aadhaarAuthResponseDTO.getXmlResponse());
-            sendOtpResponse = new SendOtpResponseDTO();
-//            sendOtpResponse = xmlMapper.readValue(aadhaarAuthResponseDTO.getXmlResponse(), SendOtpResponseDTO.class);
-            sendOtpResponse.setUuid(aadhaarAuthResponseDTO.getUuid());
-            sendOtpResponse.setOtpRet("y");
-        }
-        return new ResponseEntity<>(sendOtpResponse, HttpStatus.OK);
+    public DeferredResult<ResponseEntity<SendOtpResponseDTO>> sendOtp(@Valid @RequestBody SentOtpRequest sentOtpRequest) throws Exception {
+
+        // Timeout after 15 seconds
+        DeferredResult<ResponseEntity<SendOtpResponseDTO>> output = new DeferredResult<>(15000L);
+
+        authRequestService.sendOtpUsingAUAbyAadhaar(sentOtpRequest) // this should now return CompletableFuture<AadhaarAuthResponseDTO>
+                .thenAccept(aadhaarAuthResponseDTO -> {
+                    SendOtpResponseDTO sendOtpResponse = new SendOtpResponseDTO();
+
+                    if (aadhaarAuthResponseDTO.isAlreadyVerified()) {
+                        sendOtpResponse.setDoesHusbandExist(aadhaarAuthResponseDTO.getHusband());
+                        sendOtpResponse.setRelativeName(aadhaarAuthResponseDTO.getRelativeName());
+                        sendOtpResponse.setIsRelativeAadhaarVerified(aadhaarAuthResponseDTO.getIsRelativeAadhaarVerified());
+                        sendOtpResponse.setUuid(aadhaarAuthResponseDTO.getUuid());
+                        sendOtpResponse.setIsCastFormSubmitted(aadhaarAuthResponseDTO.getIsCastFormSubmitted());
+                    } else {
+                        System.err.println("xml raw send response: " + aadhaarAuthResponseDTO.getXmlResponse());
+                        sendOtpResponse.setUuid(aadhaarAuthResponseDTO.getUuid());
+                        sendOtpResponse.setOtpRet("y");
+                    }
+
+                    output.setResult(ResponseEntity.ok(sendOtpResponse));
+                })
+                .exceptionally(ex -> {
+                    String errorMessage = ex.getMessage(); // fallback
+                    if (ex.getCause() instanceof WebClientResponseException responseEx) {
+                        errorMessage = responseEx.getResponseBodyAsString();
+                    }
+
+                    log.error("[ASYNC VERIFY OTP] Exception during call: {}", errorMessage, ex);
+                    SendOtpResponseDTO dto = new SendOtpResponseDTO();
+                    dto.setResponseMsg("Failed: " + (errorMessage != null ? errorMessage : "Unknown error"));
+
+                    output.setErrorResult(ResponseEntity
+                            .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                            .body(dto));
+
+                    return null;
+                });
+
+        return output;
     }
+
 
 
 
