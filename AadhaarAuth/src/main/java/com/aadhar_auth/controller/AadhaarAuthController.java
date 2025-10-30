@@ -137,96 +137,76 @@ public class AadhaarAuthController {
 
 
     @PostMapping("/aadhaar-verify")
-    public DeferredResult<ResponseEntity<String>> verifyOtp(@Valid @RequestBody VerifyOtpRequest verifyOtpRequest) throws Exception {
+    public ResponseEntity<String> verifyOtp(@Valid @RequestBody VerifyOtpRequest verifyOtpRequest) throws Exception {
+        // 1. OTP Verification
+        String xmlResponse = authRequestService.verifyOTPByKUA(verifyOtpRequest);
+        System.err.println("OTP Verification XML Response: " + xmlResponse);
 
-        DeferredResult<ResponseEntity<String>> output = new DeferredResult<>(15000L);
+        // 2. Check for error
+        String errorCode = extractErrorCode(xmlResponse);
+        String errorRemark = ErrorCodeUtil.getErrorMessage(errorCode);
 
-        authRequestService.verifyOTPByKUA(verifyOtpRequest)
-                .thenAccept(xmlResponse -> {
+        if (!errorCode.isBlank()) {
+            ObjectMapper objectMapper = new ObjectMapper();
+            ObjectNode errorResponse = objectMapper.createObjectNode();
+            errorResponse.put("errorCode", errorCode);
+//        errorResponse.put("errorMessage", errorRemark);
+            errorResponse.put("errorMessage", "OTP verification failed: Invalid OTP or expired.");
+            errorResponse.put("status", "Failure");
+            return new ResponseEntity<>(objectMapper.writeValueAsString(errorResponse), HttpStatus.BAD_REQUEST);
+        }
 
-                    System.err.println("OTP Verification XML Response: " + xmlResponse);
+        // 3. Extract UID (reference number) from <UidData uid="...">
+        String referenceUid = authRequestService.extractUidFromXml(xmlResponse); //  CORRECT
 
-                    String errorCode = extractErrorCode(xmlResponse);
-                    String errorRemark = ErrorCodeUtil.getErrorMessage(errorCode);
 
-                    if (!errorCode.isBlank()) {
-                        ObjectMapper objectMapper = new ObjectMapper();
-                        ObjectNode errorResponse = objectMapper.createObjectNode();
-                        errorResponse.put("errorCode", errorCode);
-                        errorResponse.put("errorMessage", "OTP verification failed: Invalid OTP or expired.");
-                        errorResponse.put("status", "Failure");
+        if (referenceUid == null || referenceUid.isEmpty()) {
+            return ResponseEntity.badRequest().body("Reference UID not found in response.");
+        }
 
-                        output.setResult(ResponseEntity
-                                .badRequest()
-                                .body(errorResponse.toString()));
-                        return;
-                    }
+        String decryptedAadhaarNumber = aesUtil.decrypt(verifyOtpRequest.getAadhaar());
+//    String decryptedAadhaarNumber = referenceUid;
 
-                    String referenceUid = authRequestService.extractUidFromXml(xmlResponse);
-                    if (referenceUid == null || referenceUid.isEmpty()) {
-                        output.setResult(ResponseEntity.badRequest().body("Reference UID not found in response."));
-                        return;
-                    }
+        // 4. Store using STRUID
+        String storedRefNumber = authRequestService.storeReferenceNumber(decryptedAadhaarNumber);
+        if (storedRefNumber == null) {
+            return ResponseEntity.internalServerError().body("Failed to store UID using STRUID");
+        }
 
-                    String decryptedAadhaarNumber = aesUtil.decrypt(verifyOtpRequest.getAadhaar());
-                    String storedRefNumber = authRequestService.storeReferenceNumber(decryptedAadhaarNumber);
-                    if (storedRefNumber == null) {
-                        output.setResult(ResponseEntity.internalServerError().body("Failed to store UID using STRUID"));
-                        return;
-                    }
 
-                    String aadhaarNumber = authRequestService.getAadhaarFromReference(storedRefNumber);
-                    if (aadhaarNumber == null) {
-                        output.setResult(ResponseEntity.internalServerError().body("Failed to get Aadhaar using GETUID"));
-                        return;
-                    }
 
-                    AadhaarUserInfoDTO aadhaarUserInfoDTO = null;
-                    try {
-                        aadhaarUserInfoDTO = extractAadhaarUserInfo(
-                                xmlResponse,
-                                verifyOtpRequest.getIsDependent(),
-                                storedRefNumber
-                        );
-                    } catch (ParserConfigurationException e) {
-                        throw new RuntimeException(e);
-                    } catch (IOException e) {
-                        throw new RuntimeException(e);
-                    } catch (SAXException e) {
-                        throw new RuntimeException(e);
-                    }
+        logger.info("Received KUA Response: {}", storedRefNumber);
 
-                    authRequestService.persistVerificationRelatedProperties(
-                            verifyOtpRequest.getUuid(),
-                            verifyOtpRequest.getIsDependent(),
-                            aadhaarUserInfoDTO
-                    );
+        System.out.println("kuaXMLResponse : " + storedRefNumber);
 
-                    VerifyOtpResponseDTO verifyOtpResponseDTO =
-                            authRequestService.findDetailsForVerifyOtpResponse(verifyOtpRequest.getUuid());
 
-                    ObjectMapper objectMapper = new ObjectMapper();
-                    ObjectNode success = objectMapper.createObjectNode();
-                    success.put("aadhaar", aadhaarNumber);
-                    success.put("status", "Success");
-                    success.put("uuid", verifyOtpRequest.getUuid());
-                    success.put("doesHusbandExist", verifyOtpResponseDTO.getHusband());
-                    success.put("relativeName", verifyOtpResponseDTO.getRelativeName());
-                    success.put("isRelativeAadhaarVerified", verifyOtpResponseDTO.getIsRelativeAadhaarVerified());
-                    success.put("isCastFormSubmitted", verifyOtpResponseDTO.getIsCastFormSubmitted());
+        // 5. Get actual Aadhaar using GETUID
+        String aadhaarNumber = authRequestService.getAadhaarFromReference(storedRefNumber);
+        if (aadhaarNumber == null) {
+            return ResponseEntity.internalServerError().body("Failed to get Aadhaar using GETUID");
+        }
 
-                    output.setResult(ResponseEntity.ok(success.toString()));
-                })
-                .exceptionally(ex -> {
-                    output.setErrorResult(
-                            ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                                    .body("Failed: " + ex.getMessage())
-                    );
-                    return null;
-                });
+        AadhaarUserInfoDTO aadhaarUserInfoDTO = extractAadhaarUserInfo(xmlResponse, verifyOtpRequest.getIsDependent(), storedRefNumber);
 
-        return output;
+        // 6. Persist verification related properties
+        authRequestService.persistVerificationRelatedProperties(verifyOtpRequest.getUuid(), verifyOtpRequest.getIsDependent(), aadhaarUserInfoDTO);
+
+        // 7. Find VerifyOtpResponseDTO
+        VerifyOtpResponseDTO verifyOtpResponseDTO = authRequestService.findDetailsForVerifyOtpResponse(verifyOtpRequest.getUuid());
+
+        ObjectMapper objectMapper = new ObjectMapper();
+        ObjectNode success = objectMapper.createObjectNode();
+        success.put("aadhaar", aadhaarNumber);
+        success.put("status", "Success");
+        success.put("uuid", verifyOtpRequest.getUuid());
+        success.put("doesHusbandExist", verifyOtpResponseDTO.getHusband());
+        success.put("relativeName", verifyOtpResponseDTO.getRelativeName());
+        success.put("isRelativeAadhaarVerified", verifyOtpResponseDTO.getIsRelativeAadhaarVerified());
+        success.put("isCastFormSubmitted", verifyOtpResponseDTO.getIsCastFormSubmitted());
+        return ResponseEntity.ok(objectMapper.writeValueAsString(success));
+
     }
+
 
 
     @GetMapping("/encrypt")
