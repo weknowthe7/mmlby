@@ -80,47 +80,59 @@ public class AuthRequestServiceImpl implements AuthRequestService {
 
 
     @Override
-    public CompletableFuture<AadhaarAuthResponseDTO> sendOtpUsingAUAbyAadhaar(
-            SentOtpRequest sentOtpRequest, String clientIp, String userAgent) {
-
-        // use your custom executor
+    public CompletableFuture<AadhaarAuthResponseDTO> sendOtpUsingAUAbyAadhaar(SentOtpRequest sentOtpRequest,String clientIp,
+                                                                              String userAgent) {
         return CompletableFuture.supplyAsync(() -> {
             try {
-                return actualSendOtpUsingAUAbyAadhaar(sentOtpRequest, clientIp, userAgent);
+                return actualSendOtpUsingAUAbyAadhaar(sentOtpRequest, clientIp, userAgent);  // your original logic here
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
-        }, taskExecutor);
+        });
     }
 
-    private AadhaarAuthResponseDTO actualSendOtpUsingAUAbyAadhaar(
-            SentOtpRequest sentOtpRequest, String clientIp, String userAgent) throws Exception {
 
-        // ===== Decryption & Basic Validation =====
+
+    private AadhaarAuthResponseDTO actualSendOtpUsingAUAbyAadhaar(SentOtpRequest sentOtpRequest,String clientIp, String userAgent) throws Exception {
+
+        // Validations
         String decryptedAadhaar = aesUtil.decrypt(sentOtpRequest.getAadhaar());
         String decryptedCaptcha = aesUtil.decrypt(sentOtpRequest.getCaptcha());
-        logger.info("decrypted aadhaar: {}", decryptedAadhaar);
+        logger.info("decrypted aadhaar: {}.", decryptedAadhaar);
 
         if (!isValidAadhaar(decryptedAadhaar)) {
+            logger.warn("Invalid Aadhaar number in sent otp: {}. Aadhaar must be a 12-digit number starting with 2-9.", decryptedAadhaar);
             throw new ResourceNotFoundException("Invalid Aadhaar Number.");
         }
 
+        logger.info("Send OTP request for dependent: {}", sentOtpRequest.getIsDependent());
         String uuid;
-        if (Boolean.TRUE.equals(sentOtpRequest.getIsDependent())) {
+        if (sentOtpRequest.getIsDependent()) {
+
             if (sentOtpRequest.getUuid() == null || sentOtpRequest.getUuid().isBlank())
                 throw new ResourceNotFoundException("UUID is required.");
 
             Long uuidCount = userDetailsRepository.countByUuid(sentOtpRequest.getUuid());
-            if (uuidCount == 0)
+            logger.info("testing UUID is present or not {}.", uuidCount);
+            if (uuidCount == 0) {
                 throw new ResourceNotFoundException("Aadhaar with UUID " + sentOtpRequest.getUuid() + " not registered.");
-
+            }
             String applicantAadhaar = userDetailsRepository.findApplicantAadhaarByUuid(sentOtpRequest.getUuid());
-            if (applicantAadhaar != null && applicantAadhaar.equals(decryptedAadhaar))
+
+            // Check if dependent Aadhaar is same as applicant Aadhaar
+            if (applicantAadhaar != null && applicantAadhaar.equals(decryptedAadhaar)) {
                 throw new ResourceAlreadyExists("Relative Aadhaar number cannot be the same as applicant Aadhaar number.");
-        } else {
+            }
+
+
+
+        }
+        else {
             Long aadhaarCount = userDetailsRepository.countByAadhaarNo(decryptedAadhaar);
-            if (aadhaarCount == 0)
+            if (aadhaarCount == 0) {
+                logger.warn("Aadhaar number not found in scheme list: {}", decryptedAadhaar);
                 throw new ResourceNotFoundException("हा आधार क्रमांक मुख्यमंत्री माझी लाडकी बहिण योजनेच्या यादीत नाही.");
+            }
 
             Long count = userDetailsRepository.isVerifiedWithinLastYear(decryptedAadhaar);
             boolean isVerified = count != null && count > 0;
@@ -128,94 +140,79 @@ public class AuthRequestServiceImpl implements AuthRequestService {
 
             if (isVerified) {
                 uuid = userDetailsRepository.findUuidByAadhaarNumber(decryptedAadhaar);
+                logger.info("Aadhaar already verified within last year, uuid={}", uuid);
                 return getAadhaarAuthResponseDTO(uuid, null, true);
             }
         }
 
-        // ===== Captcha Check =====
-        Long countByCaptcha = userDetailsRepository.countByCaptcha(decryptedCaptcha);
-        if (countByCaptcha == 0)
-            throw new ResourceAlreadyExists("Invalid Captcha " + decryptedCaptcha);
 
-        // ===== Save Request Info =====
+        Long countByCaptcha = userDetailsRepository.countByCaptcha(decryptedCaptcha);
+        logger.info("captcha is present or not {}", countByCaptcha);
+        if (countByCaptcha == 0) {
+            throw new ResourceAlreadyExists("Invalid Captcha " + decryptedCaptcha);
+        }
+
         UserDetails userDetails = userDetailsMapper.toEntity(sentOtpRequest);
         userDetails.setIpAddress(clientIp);
         userDetails.setUserAgent(userAgent);
         userDetailsRepository.save(userDetails);
-        extracted(sentOtpRequest, clientIp, userAgent);
 
-        // ===== Generate Transaction =====
-        String txnNo;
-        if (Boolean.TRUE.equals(sentOtpRequest.getIsDependent())) {
-            txnNo = sentOtpRequest.getUuid();
-        } else {
-            String randomNumber = String.valueOf(randomNo.nextInt(999999999));
-            String currentTimeStamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"));
-            txnNo = "OTP-Alpha-" + randomNumber + currentTimeStamp;
-        }
+        extracted(sentOtpRequest,clientIp, userAgent);
 
-        logger.info("Generated transaction number: {}", txnNo);
-        String requestBody = generateTokenService.GenerateTokenValuesUsignAadhar(decryptedAadhaar, txnNo);
-
-        // ===== Async AUA Request =====
-        CompletableFuture<String> future = asyncHttpXmlService.postXmlAsync(
-                auaURlForSendingOtp,
-                requestBody,
-                "AUA SEND OTP"
-        );
-
-        AtomicReference<String> auaResponseRef = new AtomicReference<>("");
-
-        future.whenComplete((resp, error) -> {
-            if (error != null) {
-                logger.error("[ASYNC] AUA OTP request failed: {}", error.getMessage(), error);
-                auaResponseRef.set("<error>" + error.getMessage() + "</error>");
-            } else {
-                logger.info("[ASYNC] AUA OTP response received: {}", resp);
-                auaResponseRef.set(resp);
-            }
-        });
-
-        // Wait (max 5 sec) for response — only inside async thread
         try {
-            future.get(5, TimeUnit.SECONDS);
-        } catch (TimeoutException te) {
-            logger.warn("AUA response not received within 5 seconds.");
-        }
-
-        // ===== Update UUID in DB =====
-        if (Boolean.TRUE.equals(sentOtpRequest.getIsDependent())) {
-            uuid = sentOtpRequest.getUuid();
-            userDetailsRepository.setRelativeAadhaarNumber(uuid, decryptedAadhaar);
-        } else {
-            userDetailsRepository.setTxnAsUuidForAadhaarNumber(txnNo, decryptedAadhaar);
-            uuid = txnNo;
-        }
-
-        // ===== Parse XML into readable fields =====
-        String auaResponse = auaResponseRef.get();
-        String responseCode = null;
-        String responseMsg = null;
-
-        if (auaResponse != null && auaResponse.contains("<AuthRes")) {
-            try {
-                XmlMapper xmlMapper = new XmlMapper();
-                JsonNode node = xmlMapper.readTree(auaResponse);
-                responseCode = node.path("ResponseCode").asText(null);
-                responseMsg = node.path("ResponseMsg").asText(null);
-            } catch (Exception e) {
-                logger.error("Failed to parse AUA XML response: {}", e.getMessage());
+            String txnNo;
+            if (sentOtpRequest.getIsDependent()) {
+                txnNo = sentOtpRequest.getUuid();
+            } else {
+                String randomNumber = String.valueOf(randomNo.nextInt(999999999));
+                String currentTimeStamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"));
+                txnNo = "OTP-Alpha-" + randomNumber + currentTimeStamp;
             }
+
+            logger.info("Generated transaction number: {}", txnNo);
+            String requestBody = generateTokenService.GenerateTokenValuesUsignAadhar(decryptedAadhaar, txnNo);
+
+            // ASYNC CALL WITH LOGS
+            logger.info("Sending async OTP request to AUA...");
+            CompletableFuture<String> future = asyncHttpXmlService.postXmlAsync(
+                    auaURlForSendingOtp,
+                    requestBody,
+                    "AUA SEND OTP"
+            );
+
+            future.whenComplete((resp, error) -> {
+                if (error != null) {
+                    logger.error("[ASYNC] AUA OTP request failed: {}", error.getMessage(), error);
+                } else {
+                    logger.info("[ASYNC] AUA OTP response received: {}", resp);
+                    // You can update DB or log the status here
+                }
+            });
+
+            if (sentOtpRequest.getIsDependent()) {
+                uuid = sentOtpRequest.getUuid();
+                userDetailsRepository.setRelativeAadhaarNumber(uuid, decryptedAadhaar);
+            } else {
+                userDetailsRepository.setTxnAsUuidForAadhaarNumber(txnNo, decryptedAadhaar);
+                uuid = txnNo;
+            }
+
+            return getAadhaarAuthResponseDTO(uuid, "", false);
+
         }
-
-        // ===== Return Final DTO =====
-        AadhaarAuthResponseDTO dto = getAadhaarAuthResponseDTO(uuid, auaResponse, false);
-        dto.setXmlResponse(auaResponse);
-        dto.setResponseCode(responseCode);
-        dto.setResponseMsg(responseMsg);
-
-        return dto;
+        catch (java.util.concurrent.TimeoutException e) {
+            logger.error("AUA server timeout after 30 seconds for Aadhaar: {}", decryptedAadhaar);
+            throw new ResourceNotFoundException("AUA server is taking longer to respond. Please try again later.");
+        } catch (ResourceAccessException ex) {
+            logger.error("Timeout or I/O error while calling AUA server for Aadhaar: {}", decryptedAadhaar, ex);
+            throw new ResourceNotFoundException("We’re experiencing high traffic. Please try again later.");
+        } catch (Exception e) {
+            logger.error("Unexpected error during AUA call for Aadhaar: {}", decryptedAadhaar, e);
+            throw new ResourceNotFoundException("Unable to process OTP at this moment. Please try again later.");
+        }
     }
+
+
 
     @Transactional
     private void extracted(SentOtpRequest sentOtpRequest, String clientIp, String userAgent) {

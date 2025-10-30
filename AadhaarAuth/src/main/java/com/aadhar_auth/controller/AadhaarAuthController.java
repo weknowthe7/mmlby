@@ -37,6 +37,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import java.io.IOException;
 import java.io.StringReader;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
 @RestController
@@ -59,23 +60,16 @@ public class AadhaarAuthController {
 
 
     @PostMapping("/aadhaar-auth")
-    public DeferredResult<ResponseEntity<SendOtpResponseDTO>> sendOtp(
+    public CompletableFuture<ResponseEntity<SendOtpResponseDTO>> sendOtp(
             @Valid @RequestBody SentOtpRequest sentOtpRequest,
-            HttpServletRequest servletRequest) throws Exception {
+            HttpServletRequest servletRequest) {
 
-        // Timeout after 15 seconds
-        DeferredResult<ResponseEntity<SendOtpResponseDTO>> output = new DeferredResult<>(30000L);
-
-        // Capture servlet-bound data before async execution
         String clientIp = servletRequest.getRemoteAddr();
         String userAgent = servletRequest.getHeader("User-Agent");
+        log.info("[SEND OTP] Request received from IP: {}, UA: {}", clientIp, userAgent);
 
-        log.info("[SEND OTP] Async request received from IP={}, UA={}", clientIp, userAgent);
-
-        //  Pass IP + UA to service (avoid servlet in async)
-        authRequestService.sendOtpUsingAUAbyAadhaar(sentOtpRequest, clientIp, userAgent)
-                .orTimeout(10, TimeUnit.SECONDS)
-                .thenAccept(aadhaarAuthResponseDTO -> {
+        return authRequestService.sendOtpUsingAUAbyAadhaar(sentOtpRequest, clientIp, userAgent)
+                .thenApply(aadhaarAuthResponseDTO -> {
                     SendOtpResponseDTO sendOtpResponse = new SendOtpResponseDTO();
 
                     if (aadhaarAuthResponseDTO.isAlreadyVerified()) {
@@ -90,19 +84,18 @@ public class AadhaarAuthController {
                         sendOtpResponse.setOtpRet("y");
                     }
 
-                    output.setResult(ResponseEntity.ok(sendOtpResponse));
+                    return ResponseEntity.ok(sendOtpResponse);
                 })
                 .exceptionally(ex -> {
-                    String msg = ex.getMessage();
-                    log.error("[ASYNC SEND OTP] Failed: {}", msg, ex);
-                    SendOtpResponseDTO dto = new SendOtpResponseDTO();
-                    dto.setResponseMsg("Failed: " + msg);
-                    output.setErrorResult(ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(dto));
-                    return null;
-                });
+                    String errorMsg = ex.getMessage();
+                    log.error("[ASYNC VERIFY OTP] Exception: {}", errorMsg, ex);
 
-        return output;
+                    SendOtpResponseDTO dto = new SendOtpResponseDTO();
+                    dto.setResponseMsg("Failed: " + (errorMsg != null ? errorMsg : "Unknown error"));
+                    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(dto);
+                });
     }
+
 
 
  /*   @PostMapping("/aadhaar-auth")
