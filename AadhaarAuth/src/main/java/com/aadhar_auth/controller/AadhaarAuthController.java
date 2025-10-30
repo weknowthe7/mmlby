@@ -15,6 +15,7 @@ import com.aadhar_auth.service.serviceimpl.AuthRequestServiceImpl;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -36,6 +37,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import java.io.IOException;
 import java.io.StringReader;
+import java.util.concurrent.TimeUnit;
 
 @RestController
 @RequiredArgsConstructor
@@ -58,12 +60,21 @@ public class AadhaarAuthController {
 
     @PostMapping("/aadhaar-auth")
     public DeferredResult<ResponseEntity<SendOtpResponseDTO>> sendOtp(
-            @Valid @RequestBody SentOtpRequest sentOtpRequest) throws Exception {
+            @Valid @RequestBody SentOtpRequest sentOtpRequest,
+            HttpServletRequest servletRequest) throws Exception {
 
         // Timeout after 15 seconds
-        DeferredResult<ResponseEntity<SendOtpResponseDTO>> output = new DeferredResult<>(15000L);
+        DeferredResult<ResponseEntity<SendOtpResponseDTO>> output = new DeferredResult<>(30000L);
 
-        authRequestService.sendOtpUsingAUAbyAadhaar(sentOtpRequest) // this should now return CompletableFuture<AadhaarAuthResponseDTO>
+        // Capture servlet-bound data before async execution
+        String clientIp = servletRequest.getRemoteAddr();
+        String userAgent = servletRequest.getHeader("User-Agent");
+
+        log.info("[SEND OTP] Async request received from IP={}, UA={}", clientIp, userAgent);
+
+        //  Pass IP + UA to service (avoid servlet in async)
+        authRequestService.sendOtpUsingAUAbyAadhaar(sentOtpRequest, clientIp, userAgent)
+                .orTimeout(10, TimeUnit.SECONDS)
                 .thenAccept(aadhaarAuthResponseDTO -> {
                     SendOtpResponseDTO sendOtpResponse = new SendOtpResponseDTO();
 
@@ -74,7 +85,7 @@ public class AadhaarAuthController {
                         sendOtpResponse.setUuid(aadhaarAuthResponseDTO.getUuid());
                         sendOtpResponse.setIsCastFormSubmitted(aadhaarAuthResponseDTO.getIsCastFormSubmitted());
                     } else {
-                        System.err.println("xml raw send response: " + aadhaarAuthResponseDTO.getXmlResponse());
+                        log.info("xml raw send response: {}", aadhaarAuthResponseDTO.getXmlResponse());
                         sendOtpResponse.setUuid(aadhaarAuthResponseDTO.getUuid());
                         sendOtpResponse.setOtpRet("y");
                     }
@@ -82,24 +93,17 @@ public class AadhaarAuthController {
                     output.setResult(ResponseEntity.ok(sendOtpResponse));
                 })
                 .exceptionally(ex -> {
-                    String errorMessage = ex.getMessage(); // fallback
-                    if (ex.getCause() instanceof WebClientResponseException responseEx) {
-                        errorMessage = responseEx.getResponseBodyAsString();
-                    }
-
-                    log.error("[ASYNC VERIFY OTP] Exception during call: {}", errorMessage, ex);
+                    String msg = ex.getMessage();
+                    log.error("[ASYNC SEND OTP] Failed: {}", msg, ex);
                     SendOtpResponseDTO dto = new SendOtpResponseDTO();
-                    dto.setResponseMsg("Failed: " + (errorMessage != null ? errorMessage : "Unknown error"));
-
-                    output.setErrorResult(ResponseEntity
-                            .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                            .body(dto));
-
+                    dto.setResponseMsg("Failed: " + msg);
+                    output.setErrorResult(ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(dto));
                     return null;
                 });
 
         return output;
     }
+
 
  /*   @PostMapping("/aadhaar-auth")
     public ResponseEntity<SendOtpResponseDTO> sendOtp(@Valid @RequestBody SentOtpRequest SentOtpRequest) throws Exception {

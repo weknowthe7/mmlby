@@ -9,7 +9,7 @@ import com.aadhar_auth.model.request.VerifyOtpRequest;
 import java.util.concurrent.CompletableFuture;
 
 public interface AuthRequestService {
-    public CompletableFuture<AadhaarAuthResponseDTO> sendOtpUsingAUAbyAadhaar(SentOtpRequest sentOtpRequest);
+    public CompletableFuture<AadhaarAuthResponseDTO> sendOtpUsingAUAbyAadhaar(SentOtpRequest sentOtpRequest, String clientIp, String userAgent);
     public CompletableFuture<String> verifyOTPByKUA(VerifyOtpRequest verifyOtpRequest) throws Exception;
     public String storeReferenceNumber(String uid);
     public String getAadhaarFromReference(String referenceNumber);

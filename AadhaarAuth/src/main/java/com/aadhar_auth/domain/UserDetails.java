@@ -16,6 +16,8 @@ public class UserDetails {
     @Column(length = 500)
     private String consent;
     private String ipAddress;
+    private String userAgent;
     private String aadhaar;
+
     private Boolean isConsentAccepted;
 }

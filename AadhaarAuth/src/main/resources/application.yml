@@ -31,6 +31,9 @@ spring:
         dialect: org.hibernate.dialect.MySQLDialect
   ssl:
     enabled: false
+  mvc:
+    async:
+      request-timeout: 30000   # 30 seconds (set here under spring.mvc.async)
     # key-store: classpath:java-server-keystore.p12
     # key-store-password: WCD@livian
     # key-store-type: PKCS12
