@@ -1,6 +1,7 @@
 package com.aadhar_auth.service;
 
 
+import io.netty.handler.timeout.TimeoutException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -19,8 +20,10 @@ import org.springframework.http.MediaType;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientRequestException;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import reactor.core.publisher.Mono;
+import reactor.util.retry.Retry;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -46,7 +49,13 @@ public class AsyncHttpXmlService {
                 .retrieve()
                 .bodyToMono(String.class)
                 .timeout(Duration.ofSeconds(10))
+                .retryWhen(Retry.backoff(3, Duration.ofMillis(500))
+                        .filter(throwable -> throwable instanceof TimeoutException
+                                || throwable instanceof WebClientRequestException)
+                        .doBeforeRetry(signal ->
+                                log.warn("[ASYNC] Retrying {} (attempt {})", actionLabel, signal.totalRetries() + 1)))
                 .subscribe(
+
                         response -> {
                             // Success handler - runs on Reactor thread
                             log.info("[ASYNC] {} response received successfully.", response);
