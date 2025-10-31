@@ -151,20 +151,20 @@ public class AuthRequestServiceImpl implements AuthRequestService {
 
             // ASYNC CALL WITH LOGS
             logger.info("Sending async OTP request to AUA...");
-            CompletableFuture<String> future = asyncHttpXmlService.postXmlAsync(
+            asyncHttpXmlService.postXmlAsync(
                     auaURlForSendingOtp,
                     requestBody,
                     "AUA SEND OTP"
             );
 
-            future.whenComplete((resp, error) -> {
+            /*future.whenComplete((resp, error) -> {
                 if (error != null) {
                     logger.error("[ASYNC] AUA OTP request failed: {}", error.getMessage(), error);
                 } else {
                     logger.info("[ASYNC] AUA OTP response received: {}", resp);
                     // You can update DB or log the status here
                 }
-            });
+            });*/
 
             if (sentOtpRequest.getIsDependent()) {
                 uuid = sentOtpRequest.getUuid();
