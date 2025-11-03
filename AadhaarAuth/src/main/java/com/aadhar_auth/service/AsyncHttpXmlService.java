@@ -38,8 +38,33 @@ public class AsyncHttpXmlService {
         this.webClient = webClient;
     }
 
+
+
+    @Async("taskExecutor")
+    public CompletableFuture<String> postXmlAsync(String url, String requestBody, String actionLabel) {
+        log.info("[ASYNC] Sending {} POST request to URL: {}", actionLabel, url);
+
+        return webClient.post()
+                .uri(url)
+                .contentType(MediaType.APPLICATION_XML)
+                .bodyValue(requestBody)
+                .retrieve()
+                .bodyToMono(String.class)
+                .timeout(Duration.ofSeconds(30)) // adjust timeout
+                .retryWhen(Retry.backoff(3, Duration.ofMillis(500))
+                        .filter(ex -> ex instanceof TimeoutException || ex instanceof WebClientRequestException)
+                        .doBeforeRetry(sig ->
+                                log.warn("[ASYNC] Retrying {} (attempt {})", actionLabel, sig.totalRetries() + 1)))
+                .onErrorResume(ex -> {
+                    log.error("[ASYNC] {} failed: {}", actionLabel, ex.getMessage());
+                    return Mono.just("<error>Timeout or network error</error>");
+                })
+                .toFuture(); // <-- returns CompletableFuture<String>
+    }
+
+
     //    @Async("taskExecutor")
-    public void postXmlAsync(String url, String requestBody, String actionLabel) {
+/*    public void postXmlAsync(String url, String requestBody, String actionLabel) {
         log.info("[ASYNC] Sending {} POST request to URL: {}", actionLabel, url);
         log.info("request body: {}",requestBody);
         webClient.post()
@@ -74,7 +99,7 @@ public class AsyncHttpXmlService {
 //                    return Mono.error(ex);
 //                })
 //                .toFuture();
-    }
+    }*/
   /*  public CompletableFuture<String> postXmlAsync(String url, String requestBody, String actionLabel) {
         log.info("[ASYNC] Sending {} POST request to URL: {}", actionLabel, url);
          log.info("request body: {}",requestBody);

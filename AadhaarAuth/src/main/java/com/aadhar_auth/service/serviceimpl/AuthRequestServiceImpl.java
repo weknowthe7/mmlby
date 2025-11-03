@@ -18,6 +18,7 @@ import com.aadhar_auth.service.GenerateTokenForVerifyOTP;
 import com.aadhar_auth.service.GenerateTokenValues;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,10 +37,12 @@ import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 import java.util.Random;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.TimeUnit;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class AuthRequestServiceImpl implements AuthRequestService {
 
     private final GenerateTokenValues generateTokenService;
@@ -69,9 +72,74 @@ public class AuthRequestServiceImpl implements AuthRequestService {
 
 //    @Value("${otp.timeout:30}")
     private int otpTimeout;
+    @Override
+    public CompletableFuture<AadhaarAuthResponseDTO> sendOtpUsingAUAbyAadhaar(SentOtpRequest sentOtpRequest) {
 
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                // --- decrypt + validate ---
+                String decryptedAadhaar = aesUtil.decrypt(sentOtpRequest.getAadhaar());
+                String decryptedCaptcha = aesUtil.decrypt(sentOtpRequest.getCaptcha());
+                log.info("decrypted aadhaar: {}", decryptedAadhaar);
 
-    public AadhaarAuthResponseDTO sendOtpUsingAUAbyAadhaar(SentOtpRequest sentOtpRequest) throws Exception {
+                validateAadhaarAndCaptcha(sentOtpRequest, decryptedAadhaar, decryptedCaptcha);
+
+                // --- persist user info ---
+                UserDetails userDetails = userDetailsMapper.toEntity(sentOtpRequest);
+                userDetails.setIpAddress(getClientIp(httpServletRequest));
+                userDetailsRepository.save(userDetails);
+
+                // --- generate txn ---
+                String txnNo = generateTxn(sentOtpRequest);
+                log.info("Generated transaction number: {}", txnNo);
+
+                String requestBody = generateTokenService.GenerateTokenValuesUsignAadhar(decryptedAadhaar, txnNo);
+
+                // --- async HTTP call ---
+                log.info("Sending async OTP request to AUA...");
+                String response = asyncHttpXmlService.postXmlAsync(
+                        auaURlForSendingOtp, requestBody, "AUA SEND OTP"
+                ).join();  // wait in worker thread (non-blocking for Tomcat)
+
+                // --- update DB ---
+                updateUserDetails(sentOtpRequest, decryptedAadhaar, txnNo);
+
+                return getAadhaarAuthResponseDTO(txnNo, response, false);
+
+            } catch (Exception e) {
+                throw new CompletionException(e);
+            }
+        });
+    }
+
+    // helper methods (simplified)
+    private void validateAadhaarAndCaptcha(SentOtpRequest req, String aadhaar, String captcha) {
+        if (!isValidAadhaar(aadhaar)) throw new ResourceNotFoundException("Invalid Aadhaar Number.");
+
+        Long countByCaptcha = userDetailsRepository.countByCaptcha(captcha);
+        if (countByCaptcha == 0) throw new ResourceAlreadyExists("Invalid Captcha " + captcha);
+    }
+
+    private String generateTxn(SentOtpRequest req) {
+        if (req.getIsDependent()) return req.getUuid();
+        String randomNumber = String.valueOf(randomNo.nextInt(999999999));
+        String timeStamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"));
+        return "OTP-Alpha-" + randomNumber + timeStamp;
+    }
+
+    private void updateUserDetails(SentOtpRequest req, String aadhaar, String txnNo) {
+        if (req.getIsDependent())
+            userDetailsRepository.setRelativeAadhaarNumber(req.getUuid(), aadhaar);
+        else
+            userDetailsRepository.setTxnAsUuidForAadhaarNumber(txnNo, aadhaar);
+    }
+
+    /*private String getClientIp(HttpServletRequest request) {
+        return Optional.ofNullable(request.getHeader("X-FORWARDED-FOR"))
+                .orElse(request.getRemoteAddr());
+    }*/
+
+   /* public AadhaarAuthResponseDTO sendOtpUsingAUAbyAadhaar(SentOtpRequest sentOtpRequest) throws Exception {
 
         // Validations
         String decryptedAadhaar = aesUtil.decrypt(sentOtpRequest.getAadhaar());
@@ -157,14 +225,14 @@ public class AuthRequestServiceImpl implements AuthRequestService {
                     "AUA SEND OTP"
             );
 
-            /*future.whenComplete((resp, error) -> {
+            *//*future.whenComplete((resp, error) -> {
                 if (error != null) {
                     logger.error("[ASYNC] AUA OTP request failed: {}", error.getMessage(), error);
                 } else {
                     logger.info("[ASYNC] AUA OTP response received: {}", resp);
                     // You can update DB or log the status here
                 }
-            });*/
+            });*//*
 
             if (sentOtpRequest.getIsDependent()) {
                 uuid = sentOtpRequest.getUuid();
@@ -194,7 +262,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
         UserDetails userDetails = userDetailsMapper.toEntity(sentOtpRequest);
         userDetails.setIpAddress(getClientIp(httpServletRequest));
         userDetailsRepository.save(userDetails);
-    }
+    }*/
 
     private @NotNull AadhaarAuthResponseDTO getAadhaarAuthResponseDTO(String uuid, String auaResponse, boolean alreadyAadhaarVerified) {
         boolean husbandExists = Boolean.TRUE.equals(userDetailsRepository.doesHusbandExist(uuid));

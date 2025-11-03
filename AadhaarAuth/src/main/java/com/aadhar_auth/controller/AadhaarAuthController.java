@@ -33,6 +33,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import java.io.IOException;
 import java.io.StringReader;
+import java.util.concurrent.CompletableFuture;
 
 @RestController
 @RequiredArgsConstructor
@@ -50,8 +51,30 @@ public class AadhaarAuthController {
     public ResponseEntity<String> applicationStatus(){
         return  new ResponseEntity<>("application is running...", HttpStatus.OK);
     }
-
     @PostMapping("/aadhaar-auth")
+    public CompletableFuture<ResponseEntity<SendOtpResponseDTO>> sendOtp(
+            @Valid @RequestBody SentOtpRequest sentOtpRequest) throws Exception {
+
+        return authRequestService.sendOtpUsingAUAbyAadhaar(sentOtpRequest)
+                .thenApply(dto -> {
+                    SendOtpResponseDTO sendOtpResponse = new SendOtpResponseDTO();
+
+                    if (dto.isAlreadyVerified()) {
+                        sendOtpResponse.setDoesHusbandExist(dto.getHusband());
+                        sendOtpResponse.setRelativeName(dto.getRelativeName());
+                        sendOtpResponse.setIsRelativeAadhaarVerified(dto.getIsRelativeAadhaarVerified());
+                        sendOtpResponse.setUuid(dto.getUuid());
+                        sendOtpResponse.setIsCastFormSubmitted(dto.getIsCastFormSubmitted());
+                    } else {
+                        sendOtpResponse.setUuid(dto.getUuid());
+                        sendOtpResponse.setOtpRet("y");
+                    }
+
+                    return ResponseEntity.ok(sendOtpResponse);
+                });
+    }
+
+    /*@PostMapping("/aadhaar-auth")
     public ResponseEntity<SendOtpResponseDTO> sendOtp(@Valid @RequestBody SentOtpRequest SentOtpRequest) throws Exception {
         AadhaarAuthResponseDTO aadhaarAuthResponseDTO = authRequestService.sendOtpUsingAUAbyAadhaar(SentOtpRequest);
         SendOtpResponseDTO sendOtpResponse;
@@ -71,7 +94,7 @@ public class AadhaarAuthController {
         }
         return new ResponseEntity<>(sendOtpResponse, HttpStatus.OK);
     }
-
+*/
 
 
 //    @PostMapping("/aadhaar-verify")
