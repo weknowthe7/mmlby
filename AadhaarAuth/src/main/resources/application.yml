@@ -1,9 +1,6 @@
 server:
   address: 0.0.0.0
-  port: 8085
-  tomcat:
-    mbeanregistry:
-      enabled: true
+  port: 8080
 
 spring:
   application:
@@ -72,9 +69,6 @@ aes:
 
 
 management:
-  server:
-    port: 8081                # actuator/prometheus runs on separate port
-    address: 0.0.0.0
   endpoints:
     web:
       exposure:
@@ -83,12 +77,6 @@ management:
     prometheus:
       enabled: true
   metrics:
-    enable:
-      http.server.requests: true
     export:
       prometheus:
         enabled: true
-        step: 30s
-    tags:
-      application: AadhaarAuth
-      environment: prod
