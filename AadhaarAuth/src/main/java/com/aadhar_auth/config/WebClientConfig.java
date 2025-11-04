@@ -34,11 +34,7 @@ public class WebClientConfig {
         HttpClient httpClient = HttpClient.create(provider)
                 .compress(true)
                 .keepAlive(true)
-                .responseTimeout(Duration.ofSeconds(10))
-                .doOnConnected(conn ->                            // Add this
-                        conn.addHandlerLast(new ReadTimeoutHandler(10))
-                                .addHandlerLast(new WriteTimeoutHandler(10))
-                );
+                .responseTimeout(Duration.ofSeconds(30));
 
         return WebClient.builder()
                 .clientConnector(new ReactorClientHttpConnector(httpClient))
