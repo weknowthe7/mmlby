@@ -112,7 +112,7 @@ public class AsyncHttpXmlService {
                                                 .map(body -> new HttpPayload(res.statusCode().value(), body))
                                 )
                                 // ensure downstream never sees null
-                                .switchIfEmpty(Mono.just(new HttpPayload(204, "")))
+                                .switchIfEmpty(Mono.just(new HttpPayload(204, "got Empty Response")))
                                 .timeout(Duration.ofSeconds(timeoutSeconds), Mono.just(new HttpPayload(504, "Request Timeout!")))
                                 .retryWhen(Retry.backoff(maxRetries, Duration.ofMillis(500))
                                         .filter(this::isRetryable)
