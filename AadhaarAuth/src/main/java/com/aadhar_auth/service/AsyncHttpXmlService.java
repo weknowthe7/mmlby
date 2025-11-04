@@ -90,9 +90,19 @@ public class AsyncHttpXmlService {
      */
     public Mono<String> postXml(String url, String requestBody, String actionLabel) {
         return Mono.usingWhen(
-                acquirePermit(actionLabel), // ensures we release even on error/cancel
-                permit ->
-                        webClient.post()
+            acquirePermit(actionLabel), // ensures release even on error/cancel
+            permit -> {
+                // ✅ Log outgoing request safely
+                if (log.isDebugEnabled()) {
+                    // Mask 12-digit Aadhaar numbers for safety
+                    String safeRequest = requestBody.replaceAll("\\b\\d{12}\\b", "XXXXXXXXXXXX");
+                    String snippet = safeRequest.length() > 2000 ? safeRequest.substring(0, 2000) + "..." : safeRequest;
+                    log.debug("[HTTP/XML] {} REQUEST → {}\n{}", actionLabel, url, snippet);
+                } else {
+                    log.info("[HTTP/XML] {} REQUEST → {} ({} bytes)", actionLabel, url, requestBody.length());
+                }
+
+                return webClient.post()
                                 .uri(url)
                                 .contentType(MediaType.APPLICATION_XML)
                                 .bodyValue(requestBody)
@@ -109,10 +119,11 @@ public class AsyncHttpXmlService {
                                         .onRetryExhaustedThrow((spec, signal) -> signal.failure())
                                 )
                                 .doOnSubscribe(s -> log.info("[HTTP/XML] {} → {}", actionLabel, url))
+                        // ✅ Log incoming response safely
                                 .doOnNext(resp -> {
                                     if (resp != null && resp.body != null) {
-                                        String snippet = resp.body.length() > 1000 ? resp.body.substring(0, 1000) + "..." : resp.body;
-                                        log.info("[HTTP/XML] {} RESPONSE ({} bytes): {}", actionLabel, resp.body.length(), snippet);
+                                String bodyPreview = resp.body.length() > 1500 ? resp.body.substring(0, 1500) + "..." : resp.body;
+                                log.debug("[HTTP/XML] {} RESPONSE ({} bytes):\n{}", actionLabel, resp.body.length(), bodyPreview);
                                     }
                                 })
                                 .doOnSuccess(resp -> {
@@ -134,7 +145,8 @@ public class AsyncHttpXmlService {
                                     incFailure(actionLabel, rootName(err), null);
                                     log.warn("[HTTP/XML] {} ✗ {} (no HTTP status)", actionLabel, err.toString());
                                 })
-                                .map(resp -> resp.body),
+                        .map(resp -> resp.body);
+            },
                 permit -> Mono.fromRunnable(permit::release) // release on completion
         );
     }
