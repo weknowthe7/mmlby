@@ -4,6 +4,10 @@ server:
   tomcat:
     mbeanregistry:
       enabled: true
+    threads:
+      max: 400
+    compression:
+      enabled: true
 
 spring:
   application:
@@ -59,6 +63,11 @@ aua:
   type: A
   ch: 01
 
+  http:
+    timeout-seconds: 12
+    max-retries: 3
+    bulkhead-permits: 400
+
 kua:
   verifyOTP: https://kua25.maharashtra.gov.in/kua25/KUA/rest/kycreq
   xmlnsURI: http://kua.maharashtra.gov.in/kyc/gom-kyc-request
@@ -92,3 +101,8 @@ management:
     tags:
       application: AadhaarAuth
       environment: prod
+    distribution:
+      percentiles-histogram:
+        aua_http_latency: true
+      percentiles:
+        aua_http_latency: 0.5, 0.9, 0.95, 0.99

@@ -32,10 +32,12 @@ public class WebClientConfig {
                 .build();
 
         HttpClient httpClient = HttpClient.create(provider)
-                .responseTimeout(Duration.ofSeconds(30))
+                .compress(true)
+                .keepAlive(true)
+                .responseTimeout(Duration.ofSeconds(10))
                 .doOnConnected(conn ->                            // Add this
-                        conn.addHandlerLast(new ReadTimeoutHandler(30))
-                                .addHandlerLast(new WriteTimeoutHandler(30))
+                        conn.addHandlerLast(new ReadTimeoutHandler(10))
+                                .addHandlerLast(new WriteTimeoutHandler(10))
                 );
 
         return WebClient.builder()
