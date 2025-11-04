@@ -109,6 +109,12 @@ public class AsyncHttpXmlService {
                                         .onRetryExhaustedThrow((spec, signal) -> signal.failure())
                                 )
                                 .doOnSubscribe(s -> log.info("[HTTP/XML] {} → {}", actionLabel, url))
+                                .doOnNext(resp -> {
+                                    if (resp != null && resp.body != null) {
+                                        String snippet = resp.body.length() > 1000 ? resp.body.substring(0, 1000) + "..." : resp.body;
+                                        log.info("[HTTP/XML] {} RESPONSE ({} bytes): {}", actionLabel, resp.body.length(), snippet);
+                                    }
+                                })
                                 .doOnSuccess(resp -> {
                                     // success path including non-2xx
                                     if (resp != null && resp.status >= 200 && resp.status < 300) {
