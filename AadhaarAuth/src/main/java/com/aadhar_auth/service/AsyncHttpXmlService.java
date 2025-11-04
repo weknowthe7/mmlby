@@ -38,7 +38,7 @@ public class AsyncHttpXmlService {
         this.webClient = webClient;
     }
 
-    //    @Async("taskExecutor")
+    @Async("taskExecutor")
     public void postXmlAsync(String url, String requestBody, String actionLabel) {
         log.info("[ASYNC] Sending {} POST request to URL: {}", actionLabel, url);
         log.info("request body: {}",requestBody);
