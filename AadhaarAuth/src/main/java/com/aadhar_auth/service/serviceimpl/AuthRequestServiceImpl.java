@@ -134,8 +134,6 @@ public class AuthRequestServiceImpl implements AuthRequestService {
         userDetails.setIpAddress(getClientIp(httpServletRequest));
         userDetailsRepository.save(userDetails);
 
-        extracted(sentOtpRequest);
-
         try {
             String txnNo;
             if (sentOtpRequest.getIsDependent()) {
@@ -189,12 +187,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
         }
     }
 
-    @Transactional
-    private void extracted(SentOtpRequest sentOtpRequest) {
-        UserDetails userDetails = userDetailsMapper.toEntity(sentOtpRequest);
-        userDetails.setIpAddress(getClientIp(httpServletRequest));
-        userDetailsRepository.save(userDetails);
-    }
+
 
     private @NotNull AadhaarAuthResponseDTO getAadhaarAuthResponseDTO(String uuid, String auaResponse, boolean alreadyAadhaarVerified) {
         boolean husbandExists = Boolean.TRUE.equals(userDetailsRepository.doesHusbandExist(uuid));
