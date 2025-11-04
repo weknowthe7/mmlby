@@ -64,7 +64,7 @@ aua:
   ch: 01
 
   http:
-    timeout-seconds: 12
+    timeout-seconds: 30
     max-retries: 3
     bulkhead-permits: 400
 
