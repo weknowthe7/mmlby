@@ -105,7 +105,7 @@ public class AsyncHttpXmlService {
                                                 .map(payload -> new HttpPayload(res.statusCode().value(), payload))
                                 )
                 )
-                .timeout(Duration.ofSeconds(10))
+                .timeout(Duration.ofSeconds(30))
                 .retryWhen(Retry.backoff(3, Duration.ofMillis(500))
                         .filter(ex -> ex instanceof TimeoutException || ex instanceof WebClientRequestException)
                         .onRetryExhaustedThrow((spec, signal) -> signal.failure())
