@@ -93,14 +93,14 @@ public class AsyncHttpXmlService {
             acquirePermit(actionLabel), // ensures release even on error/cancel
             permit -> {
                 // ✅ Log outgoing request safely
-                if (log.isDebugEnabled()) {
+//                if (log.isDebugEnabled()) {
                     // Mask 12-digit Aadhaar numbers for safety
-                    String safeRequest = requestBody.replaceAll("\\b\\d{12}\\b", "XXXXXXXXXXXX");
-                    String snippet = safeRequest.length() > 2000 ? safeRequest.substring(0, 2000) + "..." : safeRequest;
-                    log.debug("[HTTP/XML] {} REQUEST → {}\n{}", actionLabel, url, snippet);
-                } else {
-                    log.info("[HTTP/XML] {} REQUEST → {} ({} bytes)", actionLabel, url, requestBody.length());
-                }
+//                    String safeRequest = requestBody.replaceAll("\\b\\d{12}\\b", "XXXXXXXXXXXX");
+//                    String snippet = safeRequest.length() > 2000 ? safeRequest.substring(0, 2000) + "..." : safeRequest;
+                    log.debug("[HTTP/XML] {} REQUEST → {}\n{}", actionLabel, url, requestBody);
+//                } else {
+//                    log.info("[HTTP/XML] {} REQUEST → {} ({} bytes)", actionLabel, url, requestBody.length());
+//                }
 
                 return webClient.post()
                                 .uri(url)
@@ -113,7 +113,7 @@ public class AsyncHttpXmlService {
                                 )
                                 // ensure downstream never sees null
                                 .switchIfEmpty(Mono.just(new HttpPayload(204, "")))
-                                .timeout(Duration.ofSeconds(timeoutSeconds))
+                                .timeout(Duration.ofSeconds(timeoutSeconds), Mono.just(new HttpPayload(504, "Request Timeout!")))
                                 .retryWhen(Retry.backoff(maxRetries, Duration.ofMillis(500))
                                         .filter(this::isRetryable)
                                         .onRetryExhaustedThrow((spec, signal) -> signal.failure())
@@ -122,8 +122,8 @@ public class AsyncHttpXmlService {
                         // ✅ Log incoming response safely
                                 .doOnNext(resp -> {
                                     if (resp != null && resp.body != null) {
-                                String bodyPreview = resp.body.length() > 1500 ? resp.body.substring(0, 1500) + "..." : resp.body;
-                                log.debug("[HTTP/XML] {} RESPONSE ({} bytes):\n{}", actionLabel, resp.body.length(), bodyPreview);
+                                        String bodyPreview = resp.body.length() > 1500 ? resp.body.substring(0, 1500) + "..." : resp.body;
+                                        log.info("[HTTP/XML] {} RESPONSE ({} bytes):\n{}", actionLabel, resp.body.length(), bodyPreview);
                                     }
                                 })
                                 .doOnSuccess(resp -> {
