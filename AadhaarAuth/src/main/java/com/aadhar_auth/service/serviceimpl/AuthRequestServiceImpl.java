@@ -255,9 +255,19 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             System.out.println("kuaXMLResponse : " + kuaXMLResponse);
 
             return kuaXMLResponse;
-        } catch (ResourceNotFoundException ex) {
-            logger.error("Error occurred while verifying OTP for Aadhaar: {} with OTP: {}", decryptedAadhaar, verifyOtpRequest.getOtp(), ex);
+        } catch (org.springframework.web.client.ResourceAccessException ex) {
+            logger.error("[KUA][Timeout/I-O] Error verifying OTP for Aadhaar: {} | Reason: {}", decryptedAadhaar, ex.getMessage());
+            throw new ResourceNotFoundException("KUA verification server is busy. We’re experiencing high traffic. Please try again later.");
+        }
+//  Handle your existing business logic errors
+        catch (ResourceNotFoundException ex) {
+            logger.warn("[KUA][Business Error] {}", ex.getMessage());
             throw new ResourceNotFoundException(ex.getMessage());
+        }
+// Generic fallback (any unexpected issue)
+        catch (Exception e) {
+            logger.error("[KUA][Unexpected] Unexpected error during OTP verification for Aadhaar: {}", decryptedAadhaar, e);
+            throw new ResourceNotFoundException("Unable to verify OTP at this moment. We’re experiencing high traffic. Please try again later..");
         }
     }
 
