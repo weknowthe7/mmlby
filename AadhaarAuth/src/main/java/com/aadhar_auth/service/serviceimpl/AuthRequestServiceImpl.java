@@ -174,7 +174,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
                             .filter(ex -> ex instanceof TimeoutException || ex instanceof WebClientRequestException)
                             .doBeforeRetry(signal ->
                                     log.warn("[KUA][GETUID] Retrying for ref={} attempt={}", referenceNumber, signal.totalRetries() + 1)))
-                    .map(body -> {
+                    .mapNotNull(body -> {
                         log.debug("[KUA][GETUID] Response body: {}", body);
                         return body != null
                                 ? body.replaceAll(".*ret=\"(\\d{12})\".*", "$1")

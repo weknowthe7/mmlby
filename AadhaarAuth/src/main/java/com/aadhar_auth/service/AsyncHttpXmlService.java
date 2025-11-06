@@ -5,7 +5,6 @@ import io.micrometer.core.instrument.DistributionSummary;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
-import io.netty.handler.timeout.TimeoutException;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,7 +22,6 @@ import reactor.core.publisher.Mono;
 import reactor.util.retry.Retry;
 
 import java.time.Duration;
-import java.util.Arrays;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
@@ -177,16 +175,12 @@ public class AsyncHttpXmlService {
                                                 return new HttpPayload(st, body == null ? "" : body);
                                     })
                             )
-                            .switchIfEmpty(Mono.fromSupplier(() -> {
-                                statusRef.set(204);
-                                return new HttpPayload(204, "");
-                            }))
                             // total request timeout (each retry will have its own timeout window)
                             .timeout(Duration.ofSeconds(timeoutSeconds))
-                            .retryWhen(Retry.backoff(maxRetries, Duration.ofMillis(500))
-                                    .filter(this::isRetryable)
-                                    .doBeforeRetry(sig -> retriesRef.incrementAndGet())
-                                    .onRetryExhaustedThrow((spec, signal) -> signal.failure())
+                            .retryWhen(
+                                    Retry.fixedDelay(3, Duration.ofMillis(300))  // at most 1 retry for allowed errors
+                                            .filter(this::isRetryable)
+                                            .onRetryExhaustedThrow((spec, sig) -> sig.failure())
                             )
                             .doOnSubscribe(s -> log.info("[HTTP/XML] {} → {}", actionLabel, url))
                             .doOnNext(resp -> logResponse(actionLabel, resp))
@@ -258,11 +252,20 @@ public class AsyncHttpXmlService {
 
     private boolean isRetryable(Throwable ex) {
         Throwable root = Exceptions.unwrap(ex);
-        return (root instanceof java.util.concurrent.TimeoutException)
-                || (root instanceof TimeoutException) // Netty
-                || (root instanceof WebClientRequestException);
-    }
+        // network/connect errors — allow 1 retry
+        if (root instanceof WebClientRequestException) return true;
 
+        // Netty TimeoutException or java.util.concurrent.TimeoutException: do NOT retry
+        if (root instanceof io.netty.handler.timeout.TimeoutException) return false;
+        if (root instanceof java.util.concurrent.TimeoutException) return false;
+
+        // Optional: retry on 5xx/429 only
+        if (root instanceof org.springframework.web.reactive.function.client.WebClientResponseException wcre) {
+            int code = wcre.getStatusCode().value();
+            return code == 429 || (code >= 500 && code < 600);
+        }
+        return false;
+    }
     // ========= Metrics helpers =========
 
     private void incSuccess(String actionLabel, int status) {
