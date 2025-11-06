@@ -16,7 +16,7 @@ public class WebClientConfig {
     @Bean
     public WebClient webClient() {
         ConnectionProvider provider = ConnectionProvider.builder("aua-pool")
-                .maxConnections(2000)
+                .maxConnections(20000)
                 .pendingAcquireTimeout(Duration.ofSeconds(45))
                 .maxIdleTime(Duration.ofSeconds(20))
                 .maxLifeTime(Duration.ofMinutes(2))

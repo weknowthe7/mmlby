@@ -64,9 +64,9 @@ aua:
   ch: 01
 
   http:
-    timeout-seconds: 10
+    timeout-seconds: 12
     max-retries: 3
-    permits: 400
+    permits: 4000
 
 kua:
   verifyOTP: https://kua25.maharashtra.gov.in/kua25/KUA/rest/kycreq

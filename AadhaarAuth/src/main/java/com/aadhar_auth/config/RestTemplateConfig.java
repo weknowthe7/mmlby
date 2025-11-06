@@ -24,8 +24,7 @@ public class RestTemplateConfig {
         // Create connection pool manager
         PoolingHttpClientConnectionManager connectionManager =
                 PoolingHttpClientConnectionManagerBuilder.create()
-                        // TODO: Revert to 1000 if performance is not increasing in terms of resource utilisation
-                        .setMaxConnTotal(400)        // total connections
+                        .setMaxConnTotal(4000)        // total connections
                         .setMaxConnPerRoute(200)      // per route
                         .setConnectionTimeToLive(TimeValue.ofMinutes(2))
                         .build();
