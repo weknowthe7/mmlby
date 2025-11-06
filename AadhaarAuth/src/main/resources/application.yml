@@ -12,6 +12,9 @@ server:
 spring:
   application:
     name: AadhaarAuth
+  threads:
+    virtual:
+      enabled: true
 
   datasource:
     url: jdbc:mysql://10.10.92.11:3306/ladlibehan
