@@ -64,7 +64,7 @@ aua:
   ch: 01
 
   http:
-    timeout-seconds: 30
+    timeout-seconds: 10
     max-retries: 3
     permits: 400
 
