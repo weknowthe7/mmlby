@@ -1,6 +1,7 @@
 package com.aadhar_auth.config;
 
 import com.aadhar_auth.interceptor.RestTemplateLoggingInterceptor;
+
 import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
@@ -13,6 +14,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.BufferingClientHttpRequestFactory;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
+import org.springframework.retry.annotation.EnableRetry;
+import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.web.client.RestTemplate;
 
 import org.springframework.web.client.RestTemplate;
@@ -39,6 +42,8 @@ public class RestTemplateConfig {
 
 
 @Configuration
+@EnableAsync
+@EnableRetry
 public class RestTemplateConfig {
 
     @Bean
@@ -47,9 +52,10 @@ public class RestTemplateConfig {
         // Create connection pool manager
         PoolingHttpClientConnectionManager connectionManager =
                 PoolingHttpClientConnectionManagerBuilder.create()
-                        .setMaxConnTotal(1000)        // total connections
-                        .setMaxConnPerRoute(200)      // per route
-                        .setConnectionTimeToLive(TimeValue.ofSeconds(30))
+                        .setMaxConnTotal(2000)        // total connections
+                        .setMaxConnPerRoute(1500)      // per route
+                        .setConnectionTimeToLive(TimeValue.ofSeconds(120))
+                        .setValidateAfterInactivity(TimeValue.ofSeconds(5))
                         .build();
 
         // Configure timeouts

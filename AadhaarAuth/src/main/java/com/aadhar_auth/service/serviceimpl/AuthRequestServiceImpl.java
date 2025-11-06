@@ -11,8 +11,8 @@ import com.aadhar_auth.model.VerifyOtpResponseDTO;
 import com.aadhar_auth.model.request.SentOtpRequest;
 import com.aadhar_auth.model.request.VerifyOtpRequest;
 import com.aadhar_auth.repository.UserDetailsRepository;
-
 import com.aadhar_auth.service.AsyncHttpXmlService;
+import com.aadhar_auth.service.AsyncHttpXmlServiceNew;
 import com.aadhar_auth.service.AuthRequestService;
 import com.aadhar_auth.service.GenerateTokenForVerifyOTP;
 import com.aadhar_auth.service.GenerateTokenValues;
@@ -24,7 +24,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.*;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.ResourceAccessException;
@@ -35,8 +38,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 import java.util.Random;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
 
 @Service
 @RequiredArgsConstructor
@@ -53,7 +54,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
     private final UserDetailsMapper userDetailsMapper;
     private final UserDetailsRepository userDetailsRepository;
     private final HttpServletRequest httpServletRequest;
-    private final AsyncHttpXmlService asyncHttpXmlService;
+    private final AsyncHttpXmlServiceNew asyncHttpXmlService;
 
     private static final Logger logger = LoggerFactory.getLogger(AuthRequestServiceImpl.class);
     private static Random randomNo = new Random();
@@ -71,6 +72,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
     private int otpTimeout;
 
 
+//    @Async
     public AadhaarAuthResponseDTO sendOtpUsingAUAbyAadhaar(SentOtpRequest sentOtpRequest) throws Exception {
 
         // Validations
@@ -134,7 +136,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
         userDetails.setIpAddress(getClientIp(httpServletRequest));
         userDetailsRepository.save(userDetails);
 
-        extracted(sentOtpRequest);
+//        extracted(sentOtpRequest);
 
         try {
             String txnNo;
@@ -190,7 +192,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
     }
 
     @Transactional
-    private void extracted(SentOtpRequest sentOtpRequest) {
+    protected void extracted(SentOtpRequest sentOtpRequest) {
         UserDetails userDetails = userDetailsMapper.toEntity(sentOtpRequest);
         userDetails.setIpAddress(getClientIp(httpServletRequest));
         userDetailsRepository.save(userDetails);
