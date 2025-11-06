@@ -13,22 +13,19 @@ import java.time.Duration;
 @Configuration
 public class WebClientConfig {
 
-//    @Bean
-//    public WebClient webClient(WebClient.Builder builder) {
-//            return builder.build();
-//        }
-
     @Bean
     public WebClient webClient() {
         ConnectionProvider provider = ConnectionProvider.builder("aua-pool")
-                .maxConnections(2000)  // CRITICAL - increase from default 500
+                .maxConnections(2000)
                 .pendingAcquireTimeout(Duration.ofSeconds(45))
                 .maxIdleTime(Duration.ofSeconds(20))
-                .maxLifeTime(Duration.ofSeconds(60))              // Add this
-                .evictInBackground(Duration.ofSeconds(120))
+                .maxLifeTime(Duration.ofMinutes(2))
+                .evictInBackground(Duration.ofMinutes(2))
+                .lifo()
                 .build();
 
         HttpClient httpClient = HttpClient.create(provider)
+                .followRedirect(true)
                 .compress(true)
                 .keepAlive(true)
                 .responseTimeout(Duration.ofSeconds(30));

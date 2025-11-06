@@ -15,25 +15,6 @@ import org.springframework.http.client.BufferingClientHttpRequestFactory;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.web.client.RestTemplate;
 
-/*@Configuration
-public class RestTemplateConfig {
-
-    @Bean
-    public RestTemplate restTemplateTwo(RestTemplateBuilder builder) {
-        return builder
-                // Set a request factory that buffers the response body.
-                // This allows the response body to be read multiple times (once by the interceptor, once by the application).
-                .requestFactory(() -> new BufferingClientHttpRequestFactory(new SimpleClientHttpRequestFactory()))
-                // Add your custom logging interceptor
-                .additionalInterceptors(new RestTemplateLoggingInterceptor())
-                // Optional: Set connection and read timeouts
-//                .setConnectTimeout(Duration.ofSeconds(30))
-//                .setReadTimeout(Duration.ofSeconds(30))
-                .build();
-    }
-}*/
-
-
 @Configuration
 public class RestTemplateConfig {
 
@@ -43,9 +24,10 @@ public class RestTemplateConfig {
         // Create connection pool manager
         PoolingHttpClientConnectionManager connectionManager =
                 PoolingHttpClientConnectionManagerBuilder.create()
-                        .setMaxConnTotal(1000)        // total connections
+                        // TODO: Revert to 1000 if performance is not increasing in terms of resource utilisation
+                        .setMaxConnTotal(400)        // total connections
                         .setMaxConnPerRoute(200)      // per route
-                        .setConnectionTimeToLive(TimeValue.ofSeconds(30))
+                        .setConnectionTimeToLive(TimeValue.ofMinutes(2))
                         .build();
 
         // Configure timeouts
@@ -57,10 +39,13 @@ public class RestTemplateConfig {
 
         // Build HttpClient
         CloseableHttpClient httpClient = HttpClients.custom()
+                .disableAutomaticRetries()                      // avoid duplicate posts
                 .setConnectionManager(connectionManager)
                 .setDefaultRequestConfig(requestConfig)
                 .evictExpiredConnections()
                 .evictIdleConnections(TimeValue.ofSeconds(30))
+                .setKeepAliveStrategy((resp, ctx) -> TimeValue.ofSeconds(30))
+                .disableAuthCaching()
                 .build();
 
         // Create request factory with HttpClient

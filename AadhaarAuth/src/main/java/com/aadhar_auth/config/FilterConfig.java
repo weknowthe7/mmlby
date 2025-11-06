@@ -13,7 +13,7 @@ public class FilterConfig {
         FilterRegistrationBean<LoggingFilter> registrationBean = new FilterRegistrationBean<>();
         registrationBean.setFilter(new LoggingFilter());
         registrationBean.addUrlPatterns("/*");
-        registrationBean.setOrder(2); // lower priority than Actuator's internal filters
+        registrationBean.setOrder(2);
         return registrationBean;
     }
 }
