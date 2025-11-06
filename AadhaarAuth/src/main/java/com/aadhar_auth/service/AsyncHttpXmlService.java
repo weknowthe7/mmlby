@@ -2,6 +2,7 @@ package com.aadhar_auth.service;
 
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.DistributionSummary;
+import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import io.netty.handler.timeout.TimeoutException;
@@ -10,6 +11,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
+import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.ClientResponse;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -32,6 +35,7 @@ import java.util.concurrent.atomic.LongAdder;
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@EnableScheduling
 public class AsyncHttpXmlService {
 
     private final WebClient webClient;
@@ -68,11 +72,39 @@ public class AsyncHttpXmlService {
 
     @PostConstruct
     void init() {
-        int permits = Math.max(1, bulkheadPermits);
+        int cores = Runtime.getRuntime().availableProcessors();
+        int permits = (bulkheadPermits > 0)
+                ? bulkheadPermits
+                : Math.max(1, Math.min(cores * 100, 2000));
+
         bulkheadRef.set(new Semaphore(permits, true));
-        log.info("[BULKHEAD] initialized with {} permits", permits);
+
+        if (meterRegistry != null) {
+            Gauge.builder("aua_bulkhead_permits", permits, Number::intValue)
+                    .description("Current number of bulkhead permits")
+                    .register(meterRegistry);
+        }
+
+        log.info("[BULKHEAD] initialized with {} permits ({} cores, configured={})",
+                permits, cores, bulkheadPermits);
     }
 
+    @Scheduled(fixedRate = 60000)
+    void adjustBulkheadDynamically() {
+        Semaphore current = bulkheadRef.get();
+        if (current == null) return;
+
+        int cpuCores = Runtime.getRuntime().availableProcessors();
+        int targetPermits = Math.min(cpuCores * 100, 2000);
+        int currentPermits = current.availablePermits() + current.getQueueLength();
+
+        if (targetPermits > currentPermits * 1.2) { // grow threshold
+            int delta = targetPermits - currentPermits;
+            for (int i = 0; i < delta; i++) current.release();
+            log.info("[BULKHEAD] scaled up from {} → {} permits ({} cores)",
+                    currentPermits, targetPermits, cpuCores);
+        }
+    }
     private Semaphore bulkhead() {
         return Objects.requireNonNull(bulkheadRef.get());
     }
