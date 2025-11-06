@@ -17,8 +17,8 @@ public class LoggingFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
-                                HttpServletResponse response,
-                                FilterChain filterChain) throws ServletException, IOException {
+                                    HttpServletResponse response,
+                                    FilterChain filterChain) throws ServletException, IOException {
         String uri = request.getRequestURI();
 
         // Bypass actuator endpoints (especially Prometheus)
@@ -49,14 +49,14 @@ public class LoggingFilter extends OncePerRequestFilter {
         wrappedResponse.copyBodyToResponse();
 
         String logMessage = String.format(
-            "Incoming Request info:\n➡ Method: %s\n➡ URI: %s\n➡ Client IP: %s\n➡ Request Payload: %s\nResponse info:\n➡ Status: %d\n➡ Response: %s\n➡ Processing time: %.3f seconds",
-            request.getMethod(),
-            request.getRequestURI(),
-            request.getRemoteAddr(),
-            requestPayload,
-            wrappedResponse.getStatus(),
-            responsePayload,
-            durationSeconds
+                "Incoming Request info:\n➡ Method: %s\n➡ URI: %s\n➡ Client IP: %s\n➡ Request Payload: %s\nResponse info:\n➡ Status: %d\n➡ Response: %s\n➡ Processing time: %.3f seconds",
+                request.getMethod(),
+                request.getRequestURI(),
+                request.getRemoteAddr(),
+                requestPayload,
+                wrappedResponse.getStatus(),
+                responsePayload,
+                durationSeconds
         );
 
         logger.info(logMessage);

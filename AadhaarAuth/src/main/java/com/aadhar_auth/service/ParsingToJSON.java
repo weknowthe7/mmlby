@@ -8,11 +8,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import lombok.RequiredArgsConstructor;
-import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.*;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.client.RestTemplate;
 
 //@Service
@@ -38,28 +35,29 @@ import org.springframework.web.client.RestTemplate;
 //            String jsonResponse = "";
 //
 //            if (sendOtpResponse != null) {
-////                HttpHeaders jsonHeaders = new HttpHeaders();
-////                jsonHeaders.setContentType(MediaType.APPLICATION_JSON);
-////                // JSON request body
-////                String decryptRequestBody =
-////                        "{\"aadhaar\": \"" + sendOtpResponse.getUidData().getUid() + "\"}";
-////                System.out.println("decryptRequestBody : " + decryptRequestBody);
-////
-////                HttpEntity<String> decryptRequestEntity = new HttpEntity<>(decryptRequestBody, jsonHeaders);
-////                System.out.println("decryptRequestEntity :" + decryptRequestEntity);
-////
-////                ResponseEntity<String> encryptedAadhaar = restTemplate.exchange(encryptionURl,
-////                        HttpMethod.POST, decryptRequestEntity, String.class);
-////
-////                if (encryptedAadhaar.getStatusCode() != HttpStatus.OK) {
-////                    throw new ResourceNotFoundException("Failed to decrypt Aadhaar number. Status code: " + encryptedAadhaar.getStatusCode());
-////                }
-////
-////                JSONObject jsonObject = new JSONObject(encryptedAadhaar.getBody());
-////                System.out.println("jsonObject : " + encryptedAadhaar.getBody());
-////                JSONObject data = jsonObject.getJSONObject("data");
-////                String aadhaarValue = data.getString("aadhaar");
-////                System.out.println("Aadhaar value: " + aadhaarValue);
+
+/// /                HttpHeaders jsonHeaders = new HttpHeaders();
+/// /                jsonHeaders.setContentType(MediaType.APPLICATION_JSON);
+/// /                // JSON request body
+/// /                String decryptRequestBody =
+/// /                        "{\"aadhaar\": \"" + sendOtpResponse.getUidData().getUid() + "\"}";
+/// /                System.out.println("decryptRequestBody : " + decryptRequestBody);
+/// /
+/// /                HttpEntity<String> decryptRequestEntity = new HttpEntity<>(decryptRequestBody, jsonHeaders);
+/// /                System.out.println("decryptRequestEntity :" + decryptRequestEntity);
+/// /
+/// /                ResponseEntity<String> encryptedAadhaar = restTemplate.exchange(encryptionURl,
+/// /                        HttpMethod.POST, decryptRequestEntity, String.class);
+/// /
+/// /                if (encryptedAadhaar.getStatusCode() != HttpStatus.OK) {
+/// /                    throw new ResourceNotFoundException("Failed to decrypt Aadhaar number. Status code: " + encryptedAadhaar.getStatusCode());
+/// /                }
+/// /
+/// /                JSONObject jsonObject = new JSONObject(encryptedAadhaar.getBody());
+/// /                System.out.println("jsonObject : " + encryptedAadhaar.getBody());
+/// /                JSONObject data = jsonObject.getJSONObject("data");
+/// /                String aadhaarValue = data.getString("aadhaar");
+/// /                System.out.println("Aadhaar value: " + aadhaarValue);
 //                String aadhaarValue;
 //                if(sendOtpResponse.getUidData().getUid()!=null){
 //                    System.err.println(" actual aadhaarValue: "+sendOtpResponse.getUidData().getUid());
@@ -122,16 +120,14 @@ import org.springframework.web.client.RestTemplate;
 //}
 
 
-
 @Service
 @RequiredArgsConstructor
 public class ParsingToJSON {
 
-    @Value("${encryptionURl}")
-    private String encryptionURl;
-
     private final AESUtil aesUtil;
     private final RestTemplate restTemplate = new RestTemplate();
+    @Value("${encryptionURl}")
+    private String encryptionURl;
 
     public String parseToJSON(String requestBody) throws JsonProcessingException {
         try {

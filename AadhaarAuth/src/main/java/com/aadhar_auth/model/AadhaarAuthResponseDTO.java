@@ -28,8 +28,8 @@ public class AadhaarAuthResponseDTO {
     private Boolean isCastFormSubmitted;
 
     // Manually add this getter
-   // public Boolean getIsRelativeAadhaarVerified() {
-       // return isRelativeAadhaarVerified;
-    }
+    // public Boolean getIsRelativeAadhaarVerified() {
+    // return isRelativeAadhaarVerified;
+}
 
 

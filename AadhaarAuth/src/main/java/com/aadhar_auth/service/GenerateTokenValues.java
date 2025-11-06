@@ -14,8 +14,15 @@ import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.IvParameterSpec;
-import java.io.*;
-import java.security.*;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UnsupportedEncodingException;
+import java.security.Key;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.NoSuchProviderException;
+import java.security.PublicKey;
+import java.security.Security;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
 import java.util.Base64;
@@ -23,28 +30,21 @@ import java.util.Base64;
 @Service
 public class GenerateTokenValues {
 
+    private static String encUID;
     @Value("${aua.xmlnsURI}")
     private String xmlnsURI;
-
     @Value("${aua.version}")
     private String version;
-
     @Value("${aua.subAUACode}")
     private String subAUACode;
-
     @Value("${aua.reqType}")
     private String reqType;
-
     @Value("${aua.deviceId}")
     private String deviceId;
-
     @Value("${aua.type}")
     private String type;
-
     @Value("${aua.ch}")
     private String chapter;
-
-    private static String encUID;
 
     public String GenerateTokenValuesUsignAadhar(String aadhar, String txnNo) throws Exception {
 
@@ -117,9 +117,22 @@ public class GenerateTokenValues {
 
     }
 
+    public static Key generateSessionKey(int n) throws NoSuchAlgorithmException, NoSuchProviderException {
+        SecretKey key = null;
+        try {
+            KeyGenerator kgen = KeyGenerator.getInstance("AES", "BC");
+            //KeyGenerator kgen = KeyGenerator.getInstance("AES");
+            kgen.init(n);
+            key = kgen.generateKey();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return key;
+    }
+
     private static String generateToken(Key key, String aadhar, String txnNo) throws Exception {
 
-         encUID =
+        encUID =
                 new String(org.bouncycastle.util.encoders.Base64.encode(Encrypt(aadhar.getBytes(),
                         key)));
 
@@ -143,85 +156,6 @@ public class GenerateTokenValues {
 
         return generatedToken;
 
-    }
-
-    private static String byteArray2Hex(byte[] generateSha256Hash) {
-        return new String(Hex.encode(generateSha256Hash));
-    }
-
-    public static PublicKey getPublicKey(String publicFile) {
-        final String CERTIFICATE_TYPE = "X.509";
-        PublicKey publicKey;
-        final String JCE_PROVIDER = "BC";
-        InputStream fileInputStream = null;
-        try {
-            CertificateFactory certFactory = CertificateFactory.getInstance(CERTIFICATE_TYPE, JCE_PROVIDER);
-            ClassPathResource classPathResource = new ClassPathResource(publicFile);
-            fileInputStream = classPathResource.getInputStream();
-//            fileInputStream = new FileInputStream(new File(publicFile));
-            X509Certificate cert = (X509Certificate) certFactory.generateCertificate(fileInputStream);
-            publicKey = cert.getPublicKey();
-            return publicKey;
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw new RuntimeException("Could not intialize encryption module", e);
-        } finally {
-            if (fileInputStream != null) {
-                try {
-                    fileInputStream.close();
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
-        }
-
-    }
-
-    public static byte[] Encrypt(byte[] input, Key skey) throws Exception {
-        byte[] encrypted = null;
-        byte[] ivc = "uidaimaharashtra".getBytes();
-        IvParameterSpec ivspec = null;
-        try {
-            Security.addProvider(new BouncyCastleProvider());
-            Cipher cipher = Cipher.getInstance("AES/CBC/PKCS7Padding", "BC");
-            ivspec = new IvParameterSpec(ivc);
-            cipher.init(Cipher.ENCRYPT_MODE, skey, ivspec);
-            encrypted = cipher.doFinal(input);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return encrypted;
-    }
-
-    public static Key generateSessionKey(int n) throws NoSuchAlgorithmException, NoSuchProviderException {
-        SecretKey key = null;
-        try {
-            KeyGenerator kgen = KeyGenerator.getInstance("AES", "BC");
-            //KeyGenerator kgen = KeyGenerator.getInstance("AES");
-            kgen.init(n);
-            key = kgen.generateKey();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return key;
-    }
-
-    public static byte[] generateSha256Hash(byte[] message) {
-        String algorithm = "SHA-256";
-        String SECURITY_PROVIDER = "BC";
-
-        byte[] hash = null;
-
-        MessageDigest digest;
-        try {
-            digest = MessageDigest.getInstance(algorithm, SECURITY_PROVIDER);
-            digest.reset();
-            hash = digest.digest(message);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        return hash;
     }
 
     public static byte[] encryptUsingPublicKEy(Key sesKey, String pubKey) throws Exception {
@@ -261,8 +195,6 @@ public class GenerateTokenValues {
         return AESCipher.getLastBits(ts, AESCipher.IV_SIZE_BITS / 8);
     }
 
-    ;
-
     public static byte[] generateaad(String ts) throws UnsupportedEncodingException {
         return AESCipher.getLastBits(ts, AESCipher.AAD_SIZE_BITS / 8);
     }
@@ -285,5 +217,73 @@ public class GenerateTokenValues {
         }
 
         return result;
+    }
+
+    private static String byteArray2Hex(byte[] generateSha256Hash) {
+        return new String(Hex.encode(generateSha256Hash));
+    }
+
+    public static byte[] generateSha256Hash(byte[] message) {
+        String algorithm = "SHA-256";
+        String SECURITY_PROVIDER = "BC";
+
+        byte[] hash = null;
+
+        MessageDigest digest;
+        try {
+            digest = MessageDigest.getInstance(algorithm, SECURITY_PROVIDER);
+            digest.reset();
+            hash = digest.digest(message);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return hash;
+    }
+
+    ;
+
+    public static byte[] Encrypt(byte[] input, Key skey) throws Exception {
+        byte[] encrypted = null;
+        byte[] ivc = "uidaimaharashtra".getBytes();
+        IvParameterSpec ivspec = null;
+        try {
+            Security.addProvider(new BouncyCastleProvider());
+            Cipher cipher = Cipher.getInstance("AES/CBC/PKCS7Padding", "BC");
+            ivspec = new IvParameterSpec(ivc);
+            cipher.init(Cipher.ENCRYPT_MODE, skey, ivspec);
+            encrypted = cipher.doFinal(input);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return encrypted;
+    }
+
+    public static PublicKey getPublicKey(String publicFile) {
+        final String CERTIFICATE_TYPE = "X.509";
+        PublicKey publicKey;
+        final String JCE_PROVIDER = "BC";
+        InputStream fileInputStream = null;
+        try {
+            CertificateFactory certFactory = CertificateFactory.getInstance(CERTIFICATE_TYPE, JCE_PROVIDER);
+            ClassPathResource classPathResource = new ClassPathResource(publicFile);
+            fileInputStream = classPathResource.getInputStream();
+//            fileInputStream = new FileInputStream(new File(publicFile));
+            X509Certificate cert = (X509Certificate) certFactory.generateCertificate(fileInputStream);
+            publicKey = cert.getPublicKey();
+            return publicKey;
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("Could not intialize encryption module", e);
+        } finally {
+            if (fileInputStream != null) {
+                try {
+                    fileInputStream.close();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+
     }
 }

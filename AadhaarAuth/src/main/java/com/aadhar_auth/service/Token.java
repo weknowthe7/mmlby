@@ -76,16 +76,16 @@
 //        String SKey =
 //                new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(sesKey,"D:\\Aadhar\\uidai_authprod.cer")));
 //        // System.out.println("Encrypted key: "+auaSKey+ " & length: "+auaSKey.length());
-////	  	StringBuilder build2 = new StringBuilder();
-////	      build2.append("<Auth xmlns=\"http://aua.maharashtra.gov.in/auth/gom-auth-request\">");
-////	      build2.append("<uid='' rc='' tid='' ac='' sa='' ver='' txn='"+txnId+"' lk='' ");
-////	      build2.append("<Uses pi='' pa='' pfa='' bio='' bt='' pin='' otp=''/>");
-////	      build2.append("<Device rdsId='' rdsVer='' dpId='' dc='' mi='' mc='' />");
-////	      build2.append("<Skey ci=''>encrypted and encoded session key</Skey>");
-////	      build2.append("<Hmac>SHA-256 Hash of Pid block, encrypted and then encoded</Hmac>");
-////	      build2.append("<Data type='X|P'>encrypted PID block</Data>");
-////	      build2.append("<Signature>Digital signature of AUA</Signature>");
-////	      build2.append("</Auth>");
+/// /	  	StringBuilder build2 = new StringBuilder();
+/// /	      build2.append("<Auth xmlns=\"http://aua.maharashtra.gov.in/auth/gom-auth-request\">");
+/// /	      build2.append("<uid='' rc='' tid='' ac='' sa='' ver='' txn='"+txnId+"' lk='' ");
+/// /	      build2.append("<Uses pi='' pa='' pfa='' bio='' bt='' pin='' otp=''/>");
+/// /	      build2.append("<Device rdsId='' rdsVer='' dpId='' dc='' mi='' mc='' />");
+/// /	      build2.append("<Skey ci=''>encrypted and encoded session key</Skey>");
+/// /	      build2.append("<Hmac>SHA-256 Hash of Pid block, encrypted and then encoded</Hmac>");
+/// /	      build2.append("<Data type='X|P'>encrypted PID block</Data>");
+/// /	      build2.append("<Signature>Digital signature of AUA</Signature>");
+/// /	      build2.append("</Auth>");
 //        System.out.println("EnUid"+ encUidai);
 //        System.out.println("aussKey" + auaSKey);
 //        System.out.println("AuA Token " + AuAToken);

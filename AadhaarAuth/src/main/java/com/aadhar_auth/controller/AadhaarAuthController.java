@@ -14,14 +14,18 @@ import com.aadhar_auth.service.response.SendOtpResponseDTO;
 import com.aadhar_auth.service.serviceimpl.AuthRequestServiceImpl;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
@@ -39,16 +43,15 @@ import java.io.StringReader;
 @CrossOrigin(origins = "*")
 public class AadhaarAuthController {
 
+    private static final Logger logger = LoggerFactory.getLogger(AuthRequestServiceImpl.class);
     private final AuthRequestService authRequestService;
     private final ParsingToJSON parsingToJSON;
     private final AESUtil aesUtil;
     private final UserDetailsRepository userDetailsRepository;
 
-    private static final Logger logger = LoggerFactory.getLogger(AuthRequestServiceImpl.class);
-
     @GetMapping
-    public ResponseEntity<String> applicationStatus(){
-        return  new ResponseEntity<>("application is running...", HttpStatus.OK);
+    public ResponseEntity<String> applicationStatus() {
+        return new ResponseEntity<>("application is running...", HttpStatus.OK);
     }
 
     @PostMapping("/aadhaar-auth")
@@ -73,7 +76,6 @@ public class AadhaarAuthController {
     }
 
 
-
 //    @PostMapping("/aadhaar-verify")
 //    public ResponseEntity<String> verifyOtp(@Valid @RequestBody VerifyOtpRequest verifyOtpRequest) throws Exception {
 //        String xmlResponse = authRequestService.verifyOTPByKUA(verifyOtpRequest);
@@ -82,87 +84,74 @@ public class AadhaarAuthController {
 //    }
 
 
-   @PostMapping("/aadhaar-verify")
+    @PostMapping("/aadhaar-verify")
     public ResponseEntity<String> verifyOtp(@Valid @RequestBody VerifyOtpRequest verifyOtpRequest) throws Exception {
-    // 1. OTP Verification
-    String xmlResponse = authRequestService.verifyOTPByKUA(verifyOtpRequest);
-    System.err.println("OTP Verification XML Response: " + xmlResponse);
+        // 1. OTP Verification
+        String xmlResponse = authRequestService.verifyOTPByKUA(verifyOtpRequest);
+        System.err.println("OTP Verification XML Response: " + xmlResponse);
 
-    // 2. Check for error
-    String errorCode = extractErrorCode(xmlResponse);
-    String errorRemark = ErrorCodeUtil.getErrorMessage(errorCode);
+        // 2. Check for error
+        String errorCode = extractErrorCode(xmlResponse);
+        String errorRemark = ErrorCodeUtil.getErrorMessage(errorCode);
 
-    if (!errorCode.isBlank()) {
-        ObjectMapper objectMapper = new ObjectMapper();
-        ObjectNode errorResponse = objectMapper.createObjectNode();
-        errorResponse.put("errorCode", errorCode);
+        if (!errorCode.isBlank()) {
+            ObjectMapper objectMapper = new ObjectMapper();
+            ObjectNode errorResponse = objectMapper.createObjectNode();
+            errorResponse.put("errorCode", errorCode);
 //        errorResponse.put("errorMessage", errorRemark);
-        errorResponse.put("errorMessage", "OTP verification failed: Invalid OTP or expired.");
-        errorResponse.put("status", "Failure");
-        return new ResponseEntity<>(objectMapper.writeValueAsString(errorResponse), HttpStatus.BAD_REQUEST);
-    }
+            errorResponse.put("errorMessage", "OTP verification failed: Invalid OTP or expired.");
+            errorResponse.put("status", "Failure");
+            return new ResponseEntity<>(objectMapper.writeValueAsString(errorResponse), HttpStatus.BAD_REQUEST);
+        }
 
-    // 3. Extract UID (reference number) from <UidData uid="...">
-       String referenceUid = authRequestService.extractUidFromXml(xmlResponse); //  CORRECT
+        // 3. Extract UID (reference number) from <UidData uid="...">
+        String referenceUid = authRequestService.extractUidFromXml(xmlResponse); //  CORRECT
 
 
-    if (referenceUid == null || referenceUid.isEmpty()) {
-        return ResponseEntity.badRequest().body("Reference UID not found in response.");
-    }
+        if (referenceUid == null || referenceUid.isEmpty()) {
+            return ResponseEntity.badRequest().body("Reference UID not found in response.");
+        }
 
-    String decryptedAadhaarNumber = aesUtil.decrypt(verifyOtpRequest.getAadhaar());
+        String decryptedAadhaarNumber = aesUtil.decrypt(verifyOtpRequest.getAadhaar());
 //    String decryptedAadhaarNumber = referenceUid;
 
-    // 4. Store using STRUID
-    String storedRefNumber = authRequestService.storeReferenceNumber(decryptedAadhaarNumber);
-    if (storedRefNumber == null) {
-        return ResponseEntity.internalServerError().body("Failed to store UID using STRUID");
-    }
+        // 4. Store using STRUID
+        String storedRefNumber = authRequestService.storeReferenceNumber(decryptedAadhaarNumber);
+        if (storedRefNumber == null) {
+            return ResponseEntity.internalServerError().body("Failed to store UID using STRUID");
+        }
 
 
+        logger.info("Received KUA Response: {}", storedRefNumber);
 
-       logger.info("Received KUA Response: {}", storedRefNumber);
-
-       System.out.println("kuaXMLResponse : " + storedRefNumber);
-
-
-    // 5. Get actual Aadhaar using GETUID
-    String aadhaarNumber = authRequestService.getAadhaarFromReference(storedRefNumber);
-    if (aadhaarNumber == null) {
-        return ResponseEntity.internalServerError().body("Failed to get Aadhaar using GETUID");
-    }
-
-    AadhaarUserInfoDTO aadhaarUserInfoDTO = extractAadhaarUserInfo(xmlResponse, verifyOtpRequest.getIsDependent(), storedRefNumber);
-
-    // 6. Persist verification related properties
-    authRequestService.persistVerificationRelatedProperties(verifyOtpRequest.getUuid(), verifyOtpRequest.getIsDependent(), aadhaarUserInfoDTO);
-
-    // 7. Find VerifyOtpResponseDTO
-    VerifyOtpResponseDTO verifyOtpResponseDTO = authRequestService.findDetailsForVerifyOtpResponse(verifyOtpRequest.getUuid());
-
-    ObjectMapper objectMapper = new ObjectMapper();
-    ObjectNode success = objectMapper.createObjectNode();
-    success.put("aadhaar", aadhaarNumber);
-    success.put("status", "Success");
-    success.put("uuid", verifyOtpRequest.getUuid());
-    success.put("doesHusbandExist", verifyOtpResponseDTO.getHusband());
-    success.put("relativeName", verifyOtpResponseDTO.getRelativeName());
-    success.put("isRelativeAadhaarVerified", verifyOtpResponseDTO.getIsRelativeAadhaarVerified());
-    success.put("isCastFormSubmitted", verifyOtpResponseDTO.getIsCastFormSubmitted());
-    return ResponseEntity.ok(objectMapper.writeValueAsString(success));
-
-}
-
-    @GetMapping("/encrypt")
-    public ResponseEntity<String> encrypt(@RequestParam String data){
-        return new ResponseEntity<>(aesUtil.encrypt(data),HttpStatus.OK);
-    }
+        System.out.println("kuaXMLResponse : " + storedRefNumber);
 
 
+        // 5. Get actual Aadhaar using GETUID
+        String aadhaarNumber = authRequestService.getAadhaarFromReference(storedRefNumber);
+        if (aadhaarNumber == null) {
+            return ResponseEntity.internalServerError().body("Failed to get Aadhaar using GETUID");
+        }
 
-    @GetMapping("/decrypt")
-    public ResponseEntity<String> decrypt(@RequestParam String data){
-        return new ResponseEntity<>(aesUtil.decrypt(data),HttpStatus.OK);
+        AadhaarUserInfoDTO aadhaarUserInfoDTO = extractAadhaarUserInfo(xmlResponse, verifyOtpRequest.getIsDependent(), storedRefNumber);
+
+        // 6. Persist verification related properties
+        authRequestService.persistVerificationRelatedProperties(verifyOtpRequest.getUuid(), verifyOtpRequest.getIsDependent(), aadhaarUserInfoDTO);
+
+        // 7. Find VerifyOtpResponseDTO
+        VerifyOtpResponseDTO verifyOtpResponseDTO = authRequestService.findDetailsForVerifyOtpResponse(verifyOtpRequest.getUuid());
+
+        ObjectMapper objectMapper = new ObjectMapper();
+        ObjectNode success = objectMapper.createObjectNode();
+        success.put("aadhaar", aadhaarNumber);
+        success.put("status", "Success");
+        success.put("uuid", verifyOtpRequest.getUuid());
+        success.put("doesHusbandExist", verifyOtpResponseDTO.getHusband());
+        success.put("relativeName", verifyOtpResponseDTO.getRelativeName());
+        success.put("isRelativeAadhaarVerified", verifyOtpResponseDTO.getIsRelativeAadhaarVerified());
+        success.put("isCastFormSubmitted", verifyOtpResponseDTO.getIsCastFormSubmitted());
+        return ResponseEntity.ok(objectMapper.writeValueAsString(success));
+
     }
 
     private String extractErrorCode(String xmlResponse) {
@@ -232,7 +221,7 @@ public class AadhaarAuthController {
                 logger.info("dist: {}", dist);
                 logger.info("state: {}", state);
                 logger.info("address: {}", address);
-                aadhaarUserInfoDTO.setDistrict(dist);                
+                aadhaarUserInfoDTO.setDistrict(dist);
                 aadhaarUserInfoDTO.setPincode(pc);
                 aadhaarUserInfoDTO.setAddress(address);
                 if (!isDependent) {
@@ -243,5 +232,15 @@ public class AadhaarAuthController {
             }
         }
         return aadhaarUserInfoDTO;
+    }
+
+    @GetMapping("/encrypt")
+    public ResponseEntity<String> encrypt(@RequestParam String data) {
+        return new ResponseEntity<>(aesUtil.encrypt(data), HttpStatus.OK);
+    }
+
+    @GetMapping("/decrypt")
+    public ResponseEntity<String> decrypt(@RequestParam String data) {
+        return new ResponseEntity<>(aesUtil.decrypt(data), HttpStatus.OK);
     }
 }

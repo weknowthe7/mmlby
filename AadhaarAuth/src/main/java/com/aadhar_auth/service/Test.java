@@ -187,8 +187,8 @@
 //
 //            packedCipherData = new byte[cipherText.length + tsInBytes.length];
 //
-////			Arrays.copy(tsInBytes, 0, packedCipherData, 0, tsInBytes.length);
-////			Arrays.copy(cipherText,0, packedCipherData, tsInBytes.length,cipherText.length);
+/// /			Arrays.copy(tsInBytes, 0, packedCipherData, 0, tsInBytes.length);
+/// /			Arrays.copy(cipherText,0, packedCipherData, tsInBytes.length,cipherText.length);
 //
 //            System.arraycopy(tsInBytes, 0, packedCipherData, 0, tsInBytes.length);
 //            System.arraycopy(cipherText, 0, packedCipherData, tsInBytes.length, cipherText.length);

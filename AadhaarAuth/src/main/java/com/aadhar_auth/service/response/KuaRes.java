@@ -1,7 +1,5 @@
 package com.aadhar_auth.service.response;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
 import lombok.Data;
@@ -28,10 +26,10 @@ public class KuaRes {
     @JacksonXmlProperty(isAttribute = true)
     private String err;
 
-    @JacksonXmlProperty(localName = "Rar" , isAttribute = true)
+    @JacksonXmlProperty(localName = "Rar", isAttribute = true)
     private String rar;
 
-    @JacksonXmlProperty(localName = "UidData" , isAttribute = true)
+    @JacksonXmlProperty(localName = "UidData", isAttribute = true)
     private UidData uidData;
 
 }

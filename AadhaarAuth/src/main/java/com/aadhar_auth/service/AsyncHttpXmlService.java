@@ -32,32 +32,43 @@ public class AsyncHttpXmlService {
 
     private final WebClient webClient;
     private final MeterRegistry meterRegistry; // safe to be null if Micrometer not on classpath
-
-    // ---- Tunables (externalized) ----
-    @Value("${aua.http.timeout-seconds:12}")
-    private int timeoutSeconds;
-
-    @Value("${aua.http.max-retries:3}")
-    private int maxRetries;
-
-    /** If true, rejected bulkhead attempts do a tiny backoff+retry to smooth spikes. */
-    @Value("${aua.bulkhead.soft-retry:false}")
-    private boolean bulkheadSoftRetry;
-
-    /** Initial permits (align with reactor.netty.pool.maxConnections). */
-    @Value("${aua.bulkhead.permits:200}")
-    private int bulkheadPermits;
-
-    /** Max chars of response to log for debugging (avoid PII spam). */
-    @Value("${aua.http.log-sample-chars:512}")
-    private int logSampleChars;
-
     // ---- in-memory counters (thread-safe) ----
     private final Map<String, LongAdder> successByAction = new ConcurrentHashMap<>();
     private final Map<String, LongAdder> failureByAction = new ConcurrentHashMap<>();
-
     // ---- bulkhead (created after @Value set) ----
     private final AtomicReference<Semaphore> bulkheadRef = new AtomicReference<>();
+    // ---- Tunables (externalized) ----
+    @Value("${aua.http.timeout-seconds:12}")
+    private int timeoutSeconds;
+    @Value("${aua.http.max-retries:3}")
+    private int maxRetries;
+    /**
+     * If true, rejected bulkhead attempts do a tiny backoff+retry to smooth spikes.
+     */
+    @Value("${aua.bulkhead.soft-retry:false}")
+    private boolean bulkheadSoftRetry;
+    /**
+     * Initial permits (align with reactor.netty.pool.maxConnections).
+     */
+    @Value("${aua.bulkhead.permits:200}")
+    private int bulkheadPermits;
+    /**
+     * Max chars of response to log for debugging (avoid PII spam).
+     */
+    @Value("${aua.http.log-sample-chars:512}")
+    private int logSampleChars;
+
+    private static String rootName(Throwable ex) {
+        return Exceptions.unwrap(ex).getClass().getSimpleName();
+    }
+
+    private static String sanitize(String s) {
+        if (s == null) return "unknown";
+        String t = s.replaceAll("[\\r\\n\\t]", " ");
+        return t.length() > 60 ? t.substring(0, 60) : t;
+    }
+
+    // ========= Public counters used by controller =========
 
     @PostConstruct
     void init() {
@@ -70,7 +81,7 @@ public class AsyncHttpXmlService {
         return Objects.requireNonNull(bulkheadRef.get());
     }
 
-    // ========= Public counters used by controller =========
+    // ========= Main non-blocking API =========
 
     public long getSuccessCount(String actionLabel) {
         LongAdder a = successByAction.get(actionLabel);
@@ -82,7 +93,7 @@ public class AsyncHttpXmlService {
         return a == null ? 0L : a.sum();
     }
 
-    // ========= Main non-blocking API =========
+    // ========= Bulkhead helpers (usingWhen-compatible) =========
 
     /**
      * Non-blocking XML POST with bulkhead, timeout, retries, metrics and safe logging.
@@ -90,9 +101,9 @@ public class AsyncHttpXmlService {
      */
     public Mono<String> postXml(String url, String requestBody, String actionLabel) {
         return Mono.usingWhen(
-            acquirePermit(actionLabel), // ensures release even on error/cancel
-            permit -> {
-                // ✅ Log outgoing request safely
+                acquirePermit(actionLabel), // ensures release even on error/cancel
+                permit -> {
+                    // ✅ Log outgoing request safely
 //                if (log.isDebugEnabled()) {
                     // Mask 12-digit Aadhaar numbers for safety
 //                    String safeRequest = requestBody.replaceAll("\\b\\d{12}\\b", "XXXXXXXXXXXX");
@@ -102,61 +113,63 @@ public class AsyncHttpXmlService {
 //                    log.info("[HTTP/XML] {} REQUEST → {} ({} bytes)", actionLabel, url, requestBody.length());
 //                }
 
-                return webClient.post()
-                                .uri(url)
-                                .contentType(MediaType.APPLICATION_XML)
-                                .bodyValue(requestBody)
-                                .exchangeToMono((ClientResponse res) ->
-                                        res.bodyToMono(String.class)
-                                                .defaultIfEmpty("")
-                                                .map(body -> new HttpPayload(res.statusCode().value(), body))
-                                )
-                                // ensure downstream never sees null
-                                .switchIfEmpty(Mono.just(new HttpPayload(204, "got Empty Response")))
-                                .timeout(Duration.ofSeconds(timeoutSeconds), Mono.just(new HttpPayload(504, "Request Timeout!")))
-                                .retryWhen(Retry.backoff(maxRetries, Duration.ofMillis(500))
-                                        .filter(this::isRetryable)
-                                        .onRetryExhaustedThrow((spec, signal) -> signal.failure())
-                                )
-                                .doOnSubscribe(s -> log.info("[HTTP/XML] {} → {}", actionLabel, url))
-                        // ✅ Log incoming response safely
-                                .doOnNext(resp -> {
-                                    if (resp != null && resp.body != null) {
-                                        String bodyPreview = resp.body.length() > 1500 ? resp.body.substring(0, 1500) + "..." : resp.body;
-                                        log.info("[HTTP/XML] {} RESPONSE ({} bytes):\n{}", actionLabel, resp.body.length(), bodyPreview);
-                                    }
-                                })
-                                .doOnSuccess(resp -> {
-                                    // success path including non-2xx
-                                    if (resp != null && resp.status >= 200 && resp.status < 300) {
-                                        incSuccess(actionLabel, resp.status);
-                                        log.info("[HTTP/XML] {} ✓ status={} bytes={} sample={}",
-                                                actionLabel, resp.status, resp.body.length(), responseSample(resp.body));
-                                    } else {
-                                        Integer st = (resp == null) ? null : resp.status;
-                                        String body = (resp == null) ? "" : resp.body;
-                                        incFailure(actionLabel, (st == null ? "empty" : "http_" + st), st);
-                                        log.warn("[HTTP/XML] {} http_failure status={} bytes={} sample={}",
-                                                actionLabel, (st == null ? "empty" : st), body.length(), responseSample(body));
-                                    }
-                                })
-                                .doOnError(err -> {
-                                    // transport/timeouts etc (no HTTP status)
-                                    incFailure(actionLabel, rootName(err), null);
-                                    log.warn("[HTTP/XML] {} ✗ {} (no HTTP status)", actionLabel, err.toString());
-                                })
-                        .map(resp -> resp.body);
-            },
+                    return webClient.post()
+                            .uri(url)
+                            .contentType(MediaType.APPLICATION_XML)
+                            .bodyValue(requestBody)
+                            .exchangeToMono((ClientResponse res) ->
+                                    res.bodyToMono(String.class)
+                                            .defaultIfEmpty("")
+                                            .map(body -> new HttpPayload(res.statusCode().value(), body))
+                            )
+                            // ensure downstream never sees null
+                            .switchIfEmpty(Mono.just(new HttpPayload(204, "got Empty Response")))
+                            .timeout(Duration.ofSeconds(timeoutSeconds), Mono.just(new HttpPayload(504, "Request Timeout!")))
+                            .retryWhen(Retry.backoff(maxRetries, Duration.ofMillis(500))
+                                    .filter(this::isRetryable)
+                                    .onRetryExhaustedThrow((spec, signal) -> signal.failure())
+                            )
+                            .doOnSubscribe(s -> log.info("[HTTP/XML] {} → {}", actionLabel, url))
+                            // ✅ Log incoming response safely
+                            .doOnNext(resp -> {
+                                if (resp != null && resp.body != null) {
+                                    String bodyPreview = resp.body.length() > 1500 ? resp.body.substring(0, 1500) + "..." : resp.body;
+                                    log.info("[HTTP/XML] {} RESPONSE ({} bytes):\n{}", actionLabel, resp.body.length(), bodyPreview);
+                                }
+                            })
+                            .doOnSuccess(resp -> {
+                                // success path including non-2xx
+                                if (resp != null && resp.status >= 200 && resp.status < 300) {
+                                    incSuccess(actionLabel, resp.status);
+                                    log.info("[HTTP/XML] {} ✓ status={} bytes={} sample={}",
+                                            actionLabel, resp.status, resp.body.length(), responseSample(resp.body));
+                                } else {
+                                    Integer st = (resp == null) ? null : resp.status;
+                                    String body = (resp == null) ? "" : resp.body;
+                                    incFailure(actionLabel, (st == null ? "empty" : "http_" + st), st);
+                                    log.warn("[HTTP/XML] {} http_failure status={} bytes={} sample={}",
+                                            actionLabel, (st == null ? "empty" : st), body.length(), responseSample(body));
+                                }
+                            })
+                            .doOnError(err -> {
+                                // transport/timeouts etc (no HTTP status)
+                                incFailure(actionLabel, rootName(err), null);
+                                log.warn("[HTTP/XML] {} ✗ {} (no HTTP status)", actionLabel, err.toString());
+                            })
+                            .map(resp -> resp.body);
+                },
                 permit -> Mono.fromRunnable(permit::release) // release on completion
         );
     }
 
-    /** MVC adapter if you ever need a future. */
+    /**
+     * MVC adapter if you ever need a future.
+     */
     public CompletableFuture<String> postXmlAsync(String url, String requestBody, String actionLabel) {
         return postXml(url, requestBody, actionLabel).toFuture();
     }
 
-    // ========= Bulkhead helpers (usingWhen-compatible) =========
+    // ========= Retry classifier =========
 
     private Mono<Permit> acquirePermit(String actionLabel) {
         Semaphore s = bulkhead();
@@ -183,23 +196,11 @@ public class AsyncHttpXmlService {
                 });
     }
 
-    private static final class Permit {
-        private final Semaphore s;
-        private Permit(Semaphore s) { this.s = s; }
-        private void release() { this.s.release(); }
-    }
-
-    // ========= Retry classifier =========
-
     private boolean isRetryable(Throwable ex) {
         Throwable root = Exceptions.unwrap(ex);
         return (root instanceof java.util.concurrent.TimeoutException)
                 || (root instanceof TimeoutException) // Netty
                 || (root instanceof WebClientRequestException);
-    }
-
-    private static String rootName(Throwable ex) {
-        return Exceptions.unwrap(ex).getClass().getSimpleName();
     }
 
     // ========= Metrics helpers =========
@@ -226,14 +227,6 @@ public class AsyncHttpXmlService {
         return Counter.builder("aua_requests_total").tags(tags).register(meterRegistry);
     }
 
-    private static String sanitize(String s) {
-        if (s == null) return "unknown";
-        String t = s.replaceAll("[\\r\\n\\t]", " ");
-        return t.length() > 60 ? t.substring(0, 60) : t;
-    }
-
-    // ========= Logging helpers =========
-
     /**
      * Returns a truncated, mildly sanitized sample for logs to avoid flooding and reduce PII risk.
      * - Collapses whitespace
@@ -251,9 +244,24 @@ public class AsyncHttpXmlService {
         return compact;
     }
 
+    // ========= Logging helpers =========
+
+    private static final class Permit {
+        private final Semaphore s;
+
+        private Permit(Semaphore s) {
+            this.s = s;
+        }
+
+        private void release() {
+            this.s.release();
+        }
+    }
+
     // ========= Internal payload =========
 
-    private record HttpPayload(int status, String body) {}
+    private record HttpPayload(int status, String body) {
+    }
 
     public static class BulkheadFullException extends RuntimeException {
         public BulkheadFullException(String actionLabel) {

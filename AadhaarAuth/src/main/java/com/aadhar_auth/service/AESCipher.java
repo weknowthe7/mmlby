@@ -31,7 +31,11 @@ import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import java.io.UnsupportedEncodingException;
-import java.security.*;
+import java.security.GeneralSecurityException;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.NoSuchProviderException;
+import java.security.Security;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Date;
@@ -61,25 +65,23 @@ public class AESCipher {
     public static final int AUTH_TAG_SIZE_BITS = 128;
 
     private static final String JCE_PROVIDER = "BC";
-
-    /**
-     * Hashing Algorithm Used for encryption and decryption
-     */
-    private String algorithm = "SHA-256";
-
     /**
      * SHA-256 Implementation provider
      */
     private final static String SECURITY_PROVIDER = "BC";
 
+    static {
+        Security.addProvider(new BouncyCastleProvider());
+    }
+
+    /**
+     * Hashing Algorithm Used for encryption and decryption
+     */
+    private String algorithm = "SHA-256";
     /**
      * Default Size of the HMAC/Hash Value in bytes
      */
     private int HMAC_SIZE = 32;
-
-    static {
-        Security.addProvider(new BouncyCastleProvider());
-    }
 
     /**
      * Encrypts given data using session key, iv, aad
@@ -92,21 +94,6 @@ public class AESCipher {
      * @throws IllegalStateException
      * @throws InvalidCipherTextException
      */
-
-    /**
-     * Creates a AES key that can be used as session key (skey)
-     *
-     * @return session key byte array
-     * @throws NoSuchAlgorithmException
-     * @throws NoSuchProviderException
-     */
-    private byte[] generateSessionKey() throws NoSuchAlgorithmException, NoSuchProviderException {
-        KeyGenerator kgen = KeyGenerator.getInstance("AES", JCE_PROVIDER);
-        kgen.init(AES_KEY_SIZE_BITS);
-        SecretKey key = kgen.generateKey();
-        byte[] symmKey = key.getEncoded();
-        return symmKey;
-    }
 
     /**
      * Get current ISO time
@@ -133,17 +120,6 @@ public class AESCipher {
     }
 
     /**
-     * Generate AAD using timestamp
-     *
-     * @param ts - timestamp string
-     * @return 16 bytes array
-     * @throws UnsupportedEncodingException
-     */
-    public static byte[] generateAad(String ts) throws UnsupportedEncodingException {
-        return getLastBits(ts, AAD_SIZE_BITS / 8);
-    }
-
-    /**
      * Fetch specified last bits from String
      *
      * @param ts   - timestamp string
@@ -157,18 +133,14 @@ public class AESCipher {
     }
 
     /**
-     * Convert byte array to hex string
+     * Generate AAD using timestamp
      *
-     * @param bytes - input bytes
-     * @return - hex string
+     * @param ts - timestamp string
+     * @return 16 bytes array
+     * @throws UnsupportedEncodingException
      */
-    private static String byteArrayToHexString(byte[] bytes) {
-        StringBuffer result = new StringBuffer();
-        for (int i = 0; i < bytes.length; i++) {
-            result.append(Integer.toString((bytes[i] & 0xff) + 0x100, 16)
-                    .substring(1));
-        }
-        return result.toString();
+    public static byte[] generateAad(String ts) throws UnsupportedEncodingException {
+        return getLastBits(ts, AAD_SIZE_BITS / 8);
     }
 
     /**
@@ -186,6 +158,40 @@ public class AESCipher {
             k++;
         }
         return results;
+    }
+
+    /**
+     * Creates a AES key that can be used as session key (skey)
+     *
+     * @return session key byte array
+     * @throws NoSuchAlgorithmException
+     * @throws NoSuchProviderException
+     */
+    private byte[] generateSessionKey() throws NoSuchAlgorithmException, NoSuchProviderException {
+        KeyGenerator kgen = KeyGenerator.getInstance("AES", JCE_PROVIDER);
+        kgen.init(AES_KEY_SIZE_BITS);
+        SecretKey key = kgen.generateKey();
+        byte[] symmKey = key.getEncoded();
+        return symmKey;
+    }
+
+    /**
+     * Returns true / false value based on Hash comparison between source and generated
+     *
+     * @param srcHash
+     * @param plainTextWithTS
+     * @return hash value
+     * @throws Exception
+     */
+    private boolean validateHash(byte[] srcHash, byte[] plainTextWithTS) throws Exception {
+        byte[] actualHash = this.generateHash(plainTextWithTS);
+        System.out.println("Hash of actual plain text in cipher hex:--->" + byteArrayToHexString(actualHash));
+//		boolean tr =  Arrays.equals(srcHash, actualHash);
+        if (new String(srcHash, "UTF-8").equals(new String(actualHash, "UTF-8"))) {
+            return true;
+        } else {
+            return false;
+        }
     }
 
     /**
@@ -211,25 +217,6 @@ public class AESCipher {
 
 //	------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-    /**
-     * Returns true / false value based on Hash comparison between source and generated
-     *
-     * @param srcHash
-     * @param plainTextWithTS
-     * @return hash value
-     * @throws Exception
-     */
-    private boolean validateHash(byte[] srcHash, byte[] plainTextWithTS) throws Exception {
-        byte[] actualHash = this.generateHash(plainTextWithTS);
-        System.out.println("Hash of actual plain text in cipher hex:--->" + byteArrayToHexString(actualHash));
-//		boolean tr =  Arrays.equals(srcHash, actualHash);
-        if (new String(srcHash, "UTF-8").equals(new String(actualHash, "UTF-8"))) {
-            return true;
-        } else {
-            return false;
-        }
-    }
-
     /*
      * Returns the 256 bit hash value of the message
      *
@@ -250,6 +237,21 @@ public class AESCipher {
                     "SHA-256 Hashing algorithm not available");
         }
         return hash;
+    }
+
+    /**
+     * Convert byte array to hex string
+     *
+     * @param bytes - input bytes
+     * @return - hex string
+     */
+    private static String byteArrayToHexString(byte[] bytes) {
+        StringBuffer result = new StringBuffer();
+        for (int i = 0; i < bytes.length; i++) {
+            result.append(Integer.toString((bytes[i] & 0xff) + 0x100, 16)
+                    .substring(1));
+        }
+        return result.toString();
     }
 
 }
