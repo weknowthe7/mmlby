@@ -4,10 +4,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="edd7b29f-2a11-47cf-8217-f46ad4840e5d" name="Changes" comment="logging updated">
+    <list default="true" id="edd7b29f-2a11-47cf-8217-f46ad4840e5d" name="Changes" comment="tuning thread and webclient pool size">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/AadhaarAuth/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/.gitignore" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/AsyncHttpXmlService.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/AsyncHttpXmlService.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/resources/application.yml" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/resources/application.yml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -18,13 +16,29 @@
   <component name="ComposerSettings">
     <execution />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "git-widget-placeholder": "testing__ekyc",
-    "node.js.selected.package.tslint": "(autodetect)"
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;git-widget-placeholder&quot;: &quot;testing__ekyc&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;
   }
-}]]></component>
+}</component>
   <component name="TaskManager">
+    <task id="LOCAL-00001" summary="tuning thread and webclient pool size">
+      <option name="closed" value="true" />
+      <created>1762416881354</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1762416881354</updated>
+    </task>
+    <option name="localTasksCounter" value="2" />
     <servers />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="tuning thread and webclient pool size" />
+    <option name="LAST_COMMIT_MESSAGE" value="tuning thread and webclient pool size" />
   </component>
 </project>
