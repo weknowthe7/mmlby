@@ -17,11 +17,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.ClientResponse;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 import reactor.core.Exceptions;
 import reactor.core.publisher.Mono;
 import reactor.util.retry.Retry;
 
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
@@ -45,6 +47,11 @@ public class AsyncHttpXmlService {
     // ---- in-memory counters (thread-safe) ----
     private final Map<String, LongAdder> successByAction = new ConcurrentHashMap<>();
     private final Map<String, LongAdder> failureByAction = new ConcurrentHashMap<>();
+
+    // ---- metric caches (avoid re-registering) ----
+    private final Map<String, Counter> counterCache = new ConcurrentHashMap<>();
+    private final Map<String, Timer> timerCache = new ConcurrentHashMap<>();
+    private final Map<String, DistributionSummary> summaryCache = new ConcurrentHashMap<>();
 
     // ---- bulkhead (created after @Value set) ----
     private final AtomicReference<Semaphore> bulkheadRef = new AtomicReference<>();
@@ -77,11 +84,22 @@ public class AsyncHttpXmlService {
                 ? bulkheadPermits
                 : Math.max(1, Math.min(cores * 100, 2000));
 
-        bulkheadRef.set(new Semaphore(permits, true));
+        Semaphore s = new Semaphore(permits);
+        bulkheadRef.set(s);
 
         if (meterRegistry != null) {
-            Gauge.builder("aua_bulkhead_permits", permits, Number::intValue)
-                    .description("Current number of bulkhead permits")
+            // Fixed gauge for configured permits (static)
+            Gauge.builder("aua_bulkhead_permits_configured", () -> permits)
+                    .description("Configured/initial bulkhead permits")
+                    .register(meterRegistry);
+
+            // Live gauges from the semaphore instance
+            Gauge.builder("aua_bulkhead_available", s, Semaphore::availablePermits)
+                    .description("Permits currently available")
+                    .register(meterRegistry);
+
+            Gauge.builder("aua_bulkhead_queue_length", s, Semaphore::getQueueLength)
+                    .description("Number of threads waiting for a permit")
                     .register(meterRegistry);
         }
 
@@ -96,15 +114,19 @@ public class AsyncHttpXmlService {
 
         int cpuCores = Runtime.getRuntime().availableProcessors();
         int targetPermits = Math.min(cpuCores * 100, 2000);
-        int currentPermits = current.availablePermits() + current.getQueueLength();
 
-        if (targetPermits > currentPermits * 1.2) { // grow threshold
-            int delta = targetPermits - currentPermits;
+        // Approximate current capacity incl. queued demand snapshot
+        int currentCapacity = current.availablePermits() + current.getQueueLength();
+
+        if (targetPermits > (int) (currentCapacity * 1.2)) { // grow threshold 20%
+            int delta = targetPermits - currentCapacity;
+            // Release delta additional permits
             for (int i = 0; i < delta; i++) current.release();
             log.info("[BULKHEAD] scaled up from {} → {} permits ({} cores)",
-                    currentPermits, targetPermits, cpuCores);
+                    currentCapacity, targetPermits, cpuCores);
         }
     }
+
     private Semaphore bulkhead() {
         return Objects.requireNonNull(bulkheadRef.get());
     }
@@ -150,98 +172,41 @@ public class AsyncHttpXmlService {
                                             .map(body -> {
                                                 int st = res.statusCode().value();
                                                 statusRef.set(st);
-                                                bytesRef.set(body == null ? 0 : body.length());
-                                                return new HttpPayload(st, body);
-                                            })
+                                                int len = (body == null) ? 0 : body.length();
+                                                bytesRef.set(len);
+                                                return new HttpPayload(st, body == null ? "" : body);
+                                    })
                             )
-                            // ensure downstream never sees null
                             .switchIfEmpty(Mono.fromSupplier(() -> {
                                 statusRef.set(204);
                                 return new HttpPayload(204, "");
                             }))
-                            // on timeout, substitute a 504 payload
-                            .timeout(
-                                    Duration.ofSeconds(timeoutSeconds),
-                                    Mono.fromSupplier(() -> {
-                                statusRef.set(504);
-                                errorRef.set("TimeoutException");
-                                return new HttpPayload(504, "Request Timeout!");
-                                    })
-                            )
+                            // total request timeout (each retry will have its own timeout window)
+                            .timeout(Duration.ofSeconds(timeoutSeconds))
                             .retryWhen(Retry.backoff(maxRetries, Duration.ofMillis(500))
                                     .filter(this::isRetryable)
                                     .doBeforeRetry(sig -> retriesRef.incrementAndGet())
                                     .onRetryExhaustedThrow((spec, signal) -> signal.failure())
                             )
                             .doOnSubscribe(s -> log.info("[HTTP/XML] {} → {}", actionLabel, url))
-                            // Log incoming response safely
-                            .doOnNext(resp -> {
-                                if (resp != null && resp.body != null) {
-                                    String bodyPreview = resp.body.length() > 1500
-                                            ? resp.body.substring(0, 1500) + "..."
-                                            : resp.body;
-                                    log.info("[HTTP/XML] {} RESPONSE ({} bytes):\n{}",
-                                            actionLabel, resp.body.length(), bodyPreview);
-                                }
+                            .doOnNext(resp -> logResponse(actionLabel, resp))
+                            .onErrorResume(WebClientResponseException.class, e -> {
+                                // Map HTTP error responses to payload while keeping error metrics
+                                statusRef.set(e.getRawStatusCode());
+                                errorRef.set(rootName(e));
+                                String body = e.getResponseBodyAsString();
+                                bytesRef.set(body == null ? 0 : body.length());
+                                log.warn("[HTTP/XML] {} http_error status={} sample={}",
+                                        actionLabel, e.getRawStatusCode(), responseSample(body));
+                                incFailure(actionLabel, "http_" + e.getRawStatusCode(), e.getRawStatusCode());
+                                return Mono.just(new HttpPayload(e.getRawStatusCode(), body == null ? "" : body));
                             })
-                            .doOnError(err -> {
-                                errorRef.set(rootName(err));
-                                // legacy counters for compatibility
-                                incFailure(actionLabel, rootName(err), null);
-                                log.warn("[HTTP/XML] {} ✗ {} (no HTTP status)", actionLabel, err.toString());
-                            })
-                            .doOnSuccess(resp -> {
-                                // success path including non-2xx
-                                if (resp != null && resp.status >= 200 && resp.status < 300) {
-                                    incSuccess(actionLabel, resp.status);
-                                    log.info("[HTTP/XML] {} ✓ status={} bytes={} sample={}",
-                                            actionLabel, resp.status, resp.body.length(), responseSample(resp.body));
-                                } else {
-                                    Integer st = (resp == null) ? null : resp.status;
-                                    String body = (resp == null) ? "" : resp.body;
-                                    incFailure(actionLabel, (st == null ? "empty" : "http_" + st), st);
-                                    log.warn("[HTTP/XML] {} http_failure status={} bytes={} sample={}",
-                                            actionLabel, (st == null ? "empty" : st), body.length(), responseSample(body));
-                                }
-                            })
+                            .doOnError(err -> handleError(actionLabel, errorRef, err))
+                            .doOnSuccess(resp -> handleSuccess(actionLabel, resp))
                             .map(resp -> resp.body)
-                            .doFinally(sig -> {
-                                // ---- single place to publish metrics ----
-                                final long durMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startNanos);
-                                final String statusTag = statusRef.get() < 0 ? "NA" : Integer.toString(statusRef.get());
-                                final boolean ok = statusRef.get() >= 200 && statusRef.get() < 300 && "none".equals(errorRef.get());
-                                final String outcome = ok ? "success" : "failure";
-
-                                if (meterRegistry != null) {
-                                // 1) requests counter
-                                    Counter.builder("aua_http_requests_total")
-                                            .tag("action", actionLabel)
-                                            .tag("outcome", outcome)
-                                            .tag("status", statusTag)
-                                            .tag("error", errorRef.get())
-                                            .tag("retries", Integer.toString(retriesRef.get()))
-                                            .register(meterRegistry)
-                                            .increment();
-
-                                    // 2) latency timer
-                                    Timer.builder("aua_http_latency")
-                                            .tag("action", actionLabel)
-                                            .tag("outcome", outcome)
-                                            .tag("status", statusTag)
-                                            .tag("error", errorRef.get())
-                                            .publishPercentileHistogram()
-                                            .register(meterRegistry)
-                                            .record(durMs, TimeUnit.MILLISECONDS);
-
-                                    // 3) response bytes (optional)
-                                    DistributionSummary.builder("aua_http_bytes")
-                                            .tag("action", actionLabel)
-                                            .tag("outcome", outcome)
-                                            .tag("status", statusTag)
-                                            .register(meterRegistry)
-                                            .record(bytesRef.get());
-                                }
-                            });
+                            .doFinally(sig ->
+                                    recordMetrics(actionLabel, startNanos, statusRef.get(),
+                                            errorRef.get(), bytesRef.get(), retriesRef.get()));
                 },
                 // cleanup (always release)
                     permit -> Mono.fromRunnable(permit::release)
@@ -258,26 +223,37 @@ public class AsyncHttpXmlService {
     private Mono<Permit> acquirePermit(String actionLabel) {
         Semaphore s = bulkhead();
         if (s.tryAcquire()) {
+            recordBulkheadSnapshot(); // optional live observation point
             return Mono.just(new Permit(s));
         }
 
         // Hard drop (default)
         if (!bulkheadSoftRetry) {
             incFailure(actionLabel, "bulkhead_reject", null);
+            recordBulkheadSnapshot();
             return Mono.error(new BulkheadFullException(actionLabel));
         }
 
         // Soft retry: tiny backoff 2x to smooth short spikes
         return Mono.defer(() -> {
-                    if (s.tryAcquire()) return Mono.just(new Permit(s));
+                    if (s.tryAcquire()) {
+                        recordBulkheadSnapshot();
+                        return Mono.just(new Permit(s));
+                    }
                     return Mono.<Permit>error(new BulkheadFullException(actionLabel));
                 })
                 .retryWhen(Retry.backoff(2, Duration.ofMillis(100))
                         .filter(ex -> Exceptions.unwrap(ex) instanceof BulkheadFullException))
                 .onErrorResume(ex -> {
                     incFailure(actionLabel, "bulkhead_reject", null);
+                    recordBulkheadSnapshot();
                     return Mono.error(ex);
                 });
+    }
+
+    private void recordBulkheadSnapshot() {
+        // Gauges reflect underlying object; no work needed here.
+        // Left intentionally to keep a single place if you later add event meters.
     }
 
     private boolean isRetryable(Throwable ex) {
@@ -292,7 +268,8 @@ public class AsyncHttpXmlService {
     private void incSuccess(String actionLabel, int status) {
         successByAction.computeIfAbsent(actionLabel, k -> new LongAdder()).increment();
         if (meterRegistry != null) {
-            counter("action", actionLabel, "outcome", "success", "status", String.valueOf(status))
+            cachedCounter("aua_requests_total",
+                    "action", actionLabel, "outcome", "success", "status", String.valueOf(status))
                     .increment();
         }
     }
@@ -300,7 +277,8 @@ public class AsyncHttpXmlService {
     private void incFailure(String actionLabel, String reason, Integer statusOrNull) {
         failureByAction.computeIfAbsent(actionLabel, k -> new LongAdder()).increment();
         if (meterRegistry != null) {
-            counter("action", actionLabel,
+            cachedCounter("aua_requests_total",
+                    "action", actionLabel,
                     "outcome", "failure",
                     "reason", sanitize(reason),
                     "status", statusOrNull == null ? "NA" : String.valueOf(statusOrNull))
@@ -308,8 +286,102 @@ public class AsyncHttpXmlService {
         }
     }
 
+    private void recordMetrics(String actionLabel,
+                               long startNanos,
+                               int status,
+                               String error,
+                               int bytes,
+                               int retries) {
+        if (meterRegistry == null) return;
+
+        final long durMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startNanos);
+        final boolean ok = status >= 200 && status < 300 && "none".equals(error);
+        final String outcome = ok ? "success" : "failure";
+        final String statusTag = status < 0 ? "NA" : Integer.toString(status);
+
+        // 1) requests total
+        cachedCounter("aua_http_requests_total",
+                "action", actionLabel,
+                "outcome", outcome,
+                "status", statusTag,
+                "error", error,
+                "retries", Integer.toString(retries))
+                .increment();
+
+        // 2) latency timer
+        cachedTimer("aua_http_latency",
+                "action", actionLabel,
+                "outcome", outcome,
+                "status", statusTag,
+                "error", error)
+                .record(durMs, TimeUnit.MILLISECONDS);
+
+        // 3) response bytes
+        cachedSummary("aua_http_bytes",
+                "action", actionLabel,
+                "outcome", outcome,
+                "status", statusTag)
+                .record(bytes);
+    }
+
+
+    private Counter cachedCounter(String name, String... tags) {
+        // Only called when meterRegistry != null
+        final String key = name + "|" + String.join("|", tags);
+        return counterCache.computeIfAbsent(key,
+                k -> Counter.builder(name).tags(tags).register(meterRegistry));
+    }
+
+    private Timer cachedTimer(String name, String... tags) {
+        // Only called when meterRegistry != null
+        final String key = name + "|" + String.join("|", tags);
+        return timerCache.computeIfAbsent(key,
+                k -> Timer.builder(name)
+                        .tags(tags)
+                        .publishPercentileHistogram()
+                        .register(meterRegistry));
+    }
+
+    private DistributionSummary cachedSummary(String name, String... tags) {
+        // Only called when meterRegistry != null
+        final String key = name + "|" + String.join("|", tags);
+        return summaryCache.computeIfAbsent(key,
+                k -> DistributionSummary.builder(name)
+                        .tags(tags)
+                        .register(meterRegistry));
+    }
+
+    private void logResponse(String actionLabel, HttpPayload resp) {
+        if (resp == null || resp.body == null) return;
+        String preview = responseSample(resp.body);
+        log.info("[HTTP/XML] {} RESPONSE status={} bytes={} sample={}",
+                actionLabel, resp.status, resp.body.length(), preview);
+    }
+
+    private void handleError(String actionLabel, AtomicReference<String> errorRef, Throwable err) {
+        String rn = rootName(err);
+        errorRef.set(rn);
+        incFailure(actionLabel, rn, null);
+        log.warn("[HTTP/XML] {} ✗ {} (no HTTP status)", actionLabel, err.toString());
+    }
+
+    private void handleSuccess(String actionLabel, HttpPayload resp) {
+        if (resp != null && resp.status >= 200 && resp.status < 300) {
+            incSuccess(actionLabel, resp.status);
+            log.info("[HTTP/XML] {} ✓ status={} bytes={} sample={}",
+                    actionLabel, resp.status, resp.body.length(), responseSample(resp.body));
+        } else {
+            Integer st = (resp == null) ? null : resp.status;
+            String body = (resp == null) ? "" : resp.body;
+            incFailure(actionLabel, (st == null ? "empty" : "http_" + st), st);
+            log.warn("[HTTP/XML] {} http_failure status={} bytes={} sample={}",
+                    actionLabel, (st == null ? "empty" : st), body.length(), responseSample(body));
+        }
+    }
+
     private Counter counter(String... tags) {
-        return Counter.builder("aua_requests_total").tags(tags).register(meterRegistry);
+        // Kept for backward compatibility (unused now). Prefer cachedCounter().
+        return cachedCounter("aua_requests_total", tags);
     }
 
     /**
