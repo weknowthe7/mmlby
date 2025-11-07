@@ -301,7 +301,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
 
 
         } catch (Exception e) {
-            e.printStackTrace();
+            logger.error("Error storing Reference Number: {}", uid, e);
             return null;
         }
     }
@@ -319,7 +319,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             return body.replaceAll(".*ret=\"(\\d{12})\".*", "$1");
 
         } catch (Exception e) {
-            e.printStackTrace();
+            logger.error("Error getting Aadhaar from Reference Number: {}", referenceNumber, e);
             return null;
         }
     }
