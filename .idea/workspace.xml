@@ -6,7 +6,7 @@
   <component name="ChangeListManager">
     <list default="true" id="9bcc495b-20b7-4660-8a80-4c496c925c9a" name="Changes" comment="updated for castValue">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/config/RestTemplateConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/config/RestTemplateConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/config/AsyncConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/config/AsyncConfig.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
