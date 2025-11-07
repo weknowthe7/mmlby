@@ -5,13 +5,11 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="9bcc495b-20b7-4660-8a80-4c496c925c9a" name="Changes" comment="updated for castValue">
-      <change afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/AsyncHttpXmlServiceNew.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/AadhaarAuth/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/pom.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/config/AsyncConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/config/AsyncConfig.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/config/RestTemplateConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/config/RestTemplateConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/config/WebClientConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/config/WebClientConfig.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/AsyncHttpXmlService.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/AsyncHttpXmlService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/serviceimpl/AuthRequestServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/serviceimpl/AuthRequestServiceImpl.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -29,7 +27,13 @@
     </option>
   </component>
   <component name="Git.Settings">
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$" value="transaction_issuedbupdate" />
+      </map>
+    </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+    <option name="UPDATE_TYPE" value="REBASE" />
   </component>
   <component name="IlluminatedCloudWorkspaceSettings">
     <option name="moduleWorkspaceSettings">
@@ -52,19 +56,19 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Application.AadhaarAuthApplication.executor": "Run",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "dev.nx.console.last_ai_configure_notification_timestamp": "1762431535193",
-    "git-widget-placeholder": "test-normal",
-    "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "C:/Users/LENOVO/Desktop/lbrhan/aadharkyc",
-    "node.js.selected.package.tslint": "(autodetect)"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Application.AadhaarAuthApplication.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;dev.nx.console.last_ai_configure_notification_timestamp&quot;: &quot;1762431535193&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;test-normal&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/LENOVO/Desktop/lbrhan/aadharkyc&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;
   }
-}]]></component>
+}</component>
   <component name="RunManager" selected="Application.AadhaarAuthApplication">
     <configuration name="AadhaarAuthApplication" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="com.aadhar_auth.AadhaarAuthApplication" />

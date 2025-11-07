@@ -52,17 +52,17 @@ public class RestTemplateConfig {
         // Create connection pool manager
         PoolingHttpClientConnectionManager connectionManager =
                 PoolingHttpClientConnectionManagerBuilder.create()
-                        .setMaxConnTotal(2000)        // total connections
-                        .setMaxConnPerRoute(1500)      // per route
+                        .setMaxConnTotal(20000)        // total connections
+                        .setMaxConnPerRoute(15000)      // per route
                         .setConnectionTimeToLive(TimeValue.ofSeconds(120))
                         .setValidateAfterInactivity(TimeValue.ofSeconds(5))
                         .build();
 
         // Configure timeouts
         RequestConfig requestConfig = RequestConfig.custom()
-                .setConnectTimeout(Timeout.ofSeconds(10))         // connection timeout
-                .setConnectionRequestTimeout(Timeout.ofSeconds(10)) // wait for connection from pool
-                .setResponseTimeout(Timeout.ofSeconds(10))        // read timeout
+                .setConnectTimeout(Timeout.ofSeconds(30))         // connection timeout
+                .setConnectionRequestTimeout(Timeout.ofSeconds(30)) // wait for connection from pool
+                .setResponseTimeout(Timeout.ofSeconds(30))        // read timeout
                 .build();
 
         // Build HttpClient
