@@ -329,7 +329,8 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             // Example: <UidData uid="1113403268824944640">
             return xml.replaceAll(".*<UidData uid=\"(\\d+)\".*", "$1");
         } catch (Exception e) {
-            e.printStackTrace();
+//            e.printStackTrace();
+            logger.error("Error extracting UID from XML: {}", xml, e);
             return null;
         }
     }

@@ -60,9 +60,9 @@ public class RestTemplateConfig {
 
         // Configure timeouts
         RequestConfig requestConfig = RequestConfig.custom()
-                .setConnectTimeout(Timeout.ofSeconds(30))         // connection timeout
-                .setConnectionRequestTimeout(Timeout.ofSeconds(30)) // wait for connection from pool
-                .setResponseTimeout(Timeout.ofSeconds(30))        // read timeout
+                .setConnectTimeout(Timeout.ofSeconds(60))         // connection timeout
+                .setConnectionRequestTimeout(Timeout.ofSeconds(60)) // wait for connection from pool
+                .setResponseTimeout(Timeout.ofSeconds(60))        // read timeout
                 .build();
 
         // Build HttpClient
@@ -70,7 +70,7 @@ public class RestTemplateConfig {
                 .setConnectionManager(connectionManager)
                 .setDefaultRequestConfig(requestConfig)
                 .evictExpiredConnections()
-                .evictIdleConnections(TimeValue.ofSeconds(30))
+                .evictIdleConnections(TimeValue.ofSeconds(60))
                 .build();
 
         // Create request factory with HttpClient
