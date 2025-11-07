@@ -52,10 +52,10 @@ public class RestTemplateConfig {
         // Create connection pool manager
         PoolingHttpClientConnectionManager connectionManager =
                 PoolingHttpClientConnectionManagerBuilder.create()
-                        .setMaxConnTotal(20000)        // total connections
-                        .setMaxConnPerRoute(15000)      // per route
+                        .setMaxConnTotal(40000)        // total connections
+                        .setMaxConnPerRoute(20000)      // per route
                         .setConnectionTimeToLive(TimeValue.ofSeconds(120))
-                        .setValidateAfterInactivity(TimeValue.ofSeconds(5))
+                        .setValidateAfterInactivity(TimeValue.ofSeconds(10))
                         .build();
 
         // Configure timeouts
