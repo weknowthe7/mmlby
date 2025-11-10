@@ -49,8 +49,7 @@ public class LoggingFilter extends OncePerRequestFilter {
         wrappedResponse.copyBodyToResponse();
 
         String logMessage = String.format(
-                "Incoming Request info:\n➡ Method: %s\n➡ URI: %s\n➡ Client IP: %s\n➡ Request Payload: %s\nResponse info:\n➡ Status: %d\n➡ Response: %s\n➡ Processing time: %.3f seconds",
-                request.getMethod(),
+                "IncomingRequest [Method=%s, URI=%s, ClientIP=%s, Payload=%s] | Response [Status=%d, Body=%s] | Duration=%.3f sec",                request.getMethod(),
                 request.getRequestURI(),
                 request.getRemoteAddr(),
                 requestPayload,
