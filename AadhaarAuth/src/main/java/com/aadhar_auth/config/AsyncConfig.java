@@ -15,7 +15,7 @@ import java.util.concurrent.ThreadPoolExecutor;
 public class AsyncConfig {
 
     // tune these sensible defaults for your environment
-    private static final int QUEUE_CAPACITY = 500;
+    private static final int QUEUE_CAPACITY = 1000;
     private static final int KEEP_ALIVE_SECONDS = 60;
 
     @Bean(name = "taskExecutor")
