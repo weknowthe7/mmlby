@@ -94,7 +94,7 @@ public class RestTemplateLoggingInterceptor implements ClientHttpRequestIntercep
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     @Override
-    public ClientHttpResponse intercept(HttpRequest request, byte[] body, ClientHttpRequestExecution execution) throws IOException {
+    public @NotNull ClientHttpResponse intercept(HttpRequest request, byte @NotNull [] body, @NotNull ClientHttpRequestExecution execution) throws IOException {
         long startTime = System.currentTimeMillis();
 
         // Request details
