@@ -1,3 +1,4 @@
+/*
 package com.aadhar_auth.service.serviceimpl;
 
 import com.aadhar_auth.Util.AESUtil;
@@ -343,5 +344,323 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             remoteAddr = request.getRemoteAddr();
         }
         return remoteAddr;
+    }
+}
+*/
+package com.aadhar_auth.service.serviceimpl;
+
+import com.aadhar_auth.Util.AESUtil;
+import com.aadhar_auth.domain.UserDetails;
+import com.aadhar_auth.exception.ResourceAlreadyExists;
+import com.aadhar_auth.exception.ResourceNotFoundException;
+import com.aadhar_auth.mapper.UserDetailsMapper;
+import com.aadhar_auth.model.AadhaarAuthResponseDTO;
+import com.aadhar_auth.model.AadhaarUserInfoDTO;
+import com.aadhar_auth.model.VerifyOtpResponseDTO;
+import com.aadhar_auth.model.request.SentOtpRequest;
+import com.aadhar_auth.model.request.VerifyOtpRequest;
+import com.aadhar_auth.repository.UserDetailsRepository;
+import com.aadhar_auth.service.AsyncHttpXmlServiceNew;
+import com.aadhar_auth.service.AuthRequestService;
+import com.aadhar_auth.service.GenerateTokenForVerifyOTP;
+import com.aadhar_auth.service.GenerateTokenValues;
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.*;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestTemplate;
+
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Optional;
+import java.util.Random;
+
+@Service
+@Slf4j
+public class AuthRequestServiceImpl implements AuthRequestService {
+
+    private static final Random RANDOM = new Random();
+
+    private final RestTemplate restTemplate;
+    private final AsyncHttpXmlServiceNew asyncHttpXmlService;
+    private final HttpServletRequest httpServletRequest;
+    private final UserDetailsRepository userDetailsRepository;
+    private final UserDetailsMapper userDetailsMapper;
+    private final AESUtil aesUtil;
+    private final GenerateTokenForVerifyOTP generateTokenForVerifyOTP;
+    private final GenerateTokenValues generateTokenService;
+
+    @Value("${aua.sendOtpUrl}")
+    private String auaURlForSendingOtp;
+
+    @Value("${kua.verifyOTP}")
+    private String kuaURlForOtpVerification;
+
+    public AuthRequestServiceImpl(
+            @Qualifier("restTemplateTwo") RestTemplate restTemplate,
+            AsyncHttpXmlServiceNew asyncHttpXmlService,
+            HttpServletRequest httpServletRequest,
+            UserDetailsRepository userDetailsRepository,
+            UserDetailsMapper userDetailsMapper,
+            AESUtil aesUtil,
+            GenerateTokenForVerifyOTP generateTokenForVerifyOTP,
+            GenerateTokenValues generateTokenService
+    ) {
+        this.restTemplate = restTemplate;
+        this.asyncHttpXmlService = asyncHttpXmlService;
+        this.httpServletRequest = httpServletRequest;
+        this.userDetailsRepository = userDetailsRepository;
+        this.userDetailsMapper = userDetailsMapper;
+        this.aesUtil = aesUtil;
+        this.generateTokenForVerifyOTP = generateTokenForVerifyOTP;
+        this.generateTokenService = generateTokenService;
+    }
+
+    // --------------------------------------------------------------------
+    // SEND OTP (AUA)
+    // --------------------------------------------------------------------
+    @Override
+    public AadhaarAuthResponseDTO sendOtpUsingAUAbyAadhaar(SentOtpRequest sentOtpRequest) {
+
+        String decryptedAadhaar = aesUtil.decrypt(sentOtpRequest.getAadhaar());
+        String decryptedCaptcha = aesUtil.decrypt(sentOtpRequest.getCaptcha());
+
+        log.info("Decrypted Aadhaar = {}", decryptedAadhaar);
+
+        validateAadhaar(decryptedAadhaar);
+        validateCaptcha(decryptedCaptcha);
+
+        if (sentOtpRequest.getIsDependent()) {
+            handleDependentFlow(sentOtpRequest, decryptedAadhaar);
+        } else {
+            AadhaarAuthResponseDTO response = handleNonDependentFlow(decryptedAadhaar);
+            if (response != null) return response;
+        }
+
+        UserDetails userDetails = userDetailsMapper.toEntity(sentOtpRequest);
+        userDetails.setIpAddress(getClientIp());
+        userDetailsRepository.save(userDetails);
+
+        try {
+            String txn = generateTxnOrUuid(sentOtpRequest, decryptedAadhaar);
+            log.info("Generated transaction number = {}", txn);
+
+            String requestBody = generateTokenService.generateTokenValuesUsingAadhar(decryptedAadhaar, txn);
+
+            asyncHttpXmlService.postXmlAsync(
+                    auaURlForSendingOtp,
+                    requestBody,
+                    "AUA SEND OTP"
+            );
+
+            return buildAadhaarResponse(txn, "", sentOtpRequest.getIsDependent());
+
+        } catch (ResourceAccessException ex) {
+            log.error("Timeout/I-O error while calling AUA server for Aadhaar {}", decryptedAadhaar, ex);
+            throw new ResourceNotFoundException("We’re experiencing high traffic. Please try again later.");
+        } catch (Exception e) {
+            log.error("Unexpected error during AUA call for Aadhaar {}", decryptedAadhaar, e);
+            throw new ResourceNotFoundException("Unable to process OTP at this moment. Please try again later.");
+        }
+    }
+
+
+    // --------------------------------------------------------------------
+    // VERIFY OTP (KUA)
+    // --------------------------------------------------------------------
+    @Override
+    public String verifyOTPByKUA(VerifyOtpRequest req) {
+
+        String decryptedAadhaar = aesUtil.decrypt(req.getAadhaar());
+        validateAadhaar(decryptedAadhaar);
+
+        validateDependentVerification(req);
+
+        try {
+            String requestBody = generateTokenForVerifyOTP.generateTknReqBodyForOtpVerification(
+                    decryptedAadhaar, req.getOtp(), req.getUuid());
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_XML);
+            HttpEntity<String> entity = new HttpEntity<>(requestBody, headers);
+
+            return restTemplate.postForObject(kuaURlForOtpVerification, entity, String.class);
+
+        } catch (ResourceAccessException ex) {
+            log.error("[KUA][Timeout/I-O] OTP verification error. Aadhaar {} | Reason {}", decryptedAadhaar, ex.getMessage());
+            throw new ResourceNotFoundException("KUA verification server is busy. Try again later.");
+        } catch (ResourceNotFoundException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            log.error("[KUA][Unexpected] OTP verify error Aadhaar {}", decryptedAadhaar, ex);
+            throw new ResourceNotFoundException("Unable to verify OTP at this moment. Try again later.");
+        }
+    }
+
+    // --------------------------------------------------------------------
+    // UID & Reference Mapping
+    // --------------------------------------------------------------------
+    @Override
+    public String storeReferenceNumber(String uid) {
+        try {
+            String url = "https://kua25.maharashtra.gov.in/kua25/KUA/rest/reqDataVault?id=" +
+                    uid + "&operation=STRUID";
+
+            String response = restTemplate.getForObject(url, String.class);
+            return extractXmlValue(response, "([a-zA-Z0-9#\\-_]+)");
+
+        } catch (Exception ex) {
+            log.error("Error storing Reference Number: {}", uid, ex);
+            return null;
+        }
+    }
+
+    @Override
+    public String getAadhaarFromReference(String referenceNumber) {
+        try {
+            String url = "https://kua25.maharashtra.gov.in/kua25/KUA/rest/reqDataVault?id=" +
+                    referenceNumber + "&operation=GETUID";
+
+            String response = restTemplate.getForObject(url, String.class);
+            return extractXmlValue(response, "(\\d{12})");
+
+        } catch (Exception ex) {
+            log.error("Error getting Aadhaar from Reference {}", referenceNumber, ex);
+            return null;
+        }
+    }
+
+    @Override
+    public String extractUidFromXml(String xml) {
+        return extractXmlValue(xml, "(\\d+)");
+    }
+
+    // --------------------------------------------------------------------
+    // DB UPDATE AFTER VERIFICATION
+    // --------------------------------------------------------------------
+    @Override
+    @Transactional
+    public void persistVerificationRelatedProperties(String uuid, boolean isDependent, AadhaarUserInfoDTO dto) {
+        Timestamp verifiedAt = new Timestamp(System.currentTimeMillis());
+
+        if (isDependent) {
+            userDetailsRepository.setRelativeAadhaarUserInfo(uuid, dto.getName(), dto.getDob(), dto.getGender(),
+                    dto.getDistrict(), dto.getPincode(), dto.getAddress(), dto.getReferenceNumber(), verifiedAt);
+        } else {
+            userDetailsRepository.setAadhaarUserInfo(uuid, dto.getName(), dto.getDob(), dto.getGender(),
+                    dto.getDistrict(), dto.getPincode(), dto.getAddress(), dto.getCo(), dto.getReferenceNumber(), verifiedAt);
+        }
+    }
+
+    @Override
+    public VerifyOtpResponseDTO findDetailsForVerifyOtpResponse(String uuid) {
+        return new VerifyOtpResponseDTO(
+                userDetailsRepository.doesHusbandExist(uuid),
+                userDetailsRepository.findRelativeNameByUuid(uuid),
+                userDetailsRepository.findRelativeAadhaarVerifiedAt(uuid) != null,
+                Optional.ofNullable(userDetailsRepository.findCastByUuid(uuid))
+                        .map(v -> !v.trim().isEmpty())
+                        .orElse(false)
+        );
+    }
+
+
+    // --------------------------------------------------------------------
+    // PRIVATE HELPERS
+    // --------------------------------------------------------------------
+    private void validateAadhaar(String aadhaar) {
+        if (aadhaar == null || !aadhaar.matches("^[2-9]{1}[0-9]{11}$")) {
+            throw new ResourceNotFoundException("Invalid Aadhaar Number.");
+        }
+    }
+
+    private void validateCaptcha(String captcha) {
+        if (userDetailsRepository.countByCaptcha(captcha) == 0) {
+            throw new ResourceAlreadyExists("Invalid Captcha " + captcha);
+        }
+    }
+
+    private void handleDependentFlow(SentOtpRequest req, String aadhaar) {
+        if (req.getUuid() == null || req.getUuid().isBlank())
+            throw new ResourceNotFoundException("UUID is required.");
+
+        Long uuidCount = userDetailsRepository.countByUuid(req.getUuid());
+        if (uuidCount == 0)
+            throw new ResourceNotFoundException("Aadhaar with UUID " + req.getUuid() + " not registered.");
+
+        String applicantAadhaar = userDetailsRepository.findApplicantAadhaarByUuid(req.getUuid());
+        if (aadhaar.equals(applicantAadhaar))
+            throw new ResourceAlreadyExists("Relative Aadhaar number cannot be the same as applicant Aadhaar number.");
+    }
+
+    private AadhaarAuthResponseDTO handleNonDependentFlow(String aadhaar) {
+        Long aadhaarCount = userDetailsRepository.countByAadhaarNo(aadhaar);
+        if (aadhaarCount == 0)
+            throw new ResourceNotFoundException("हा आधार क्रमांक मुख्यमंत्री माझी लाडकी बहिण योजनेच्या यादीत नाही.");
+
+        Long verifiedCount = userDetailsRepository.isVerifiedWithinLastYear(aadhaar);
+        boolean alreadyVerified = verifiedCount != null && verifiedCount > 0;
+
+        if (alreadyVerified) {
+            String uuid = userDetailsRepository.findUuidByAadhaarNumber(aadhaar);
+            log.info("Aadhaar already verified within last year, uuid={}", uuid);
+            return buildAadhaarResponse(uuid, null, true);
+        }
+        return null;
+    }
+
+    private void validateDependentVerification(VerifyOtpRequest req) {
+        if (!req.getIsDependent()) return;
+
+        if (req.getUuid() == null || req.getUuid().isBlank())
+            throw new ResourceNotFoundException("UUID is required.");
+
+        Long uuidCount = userDetailsRepository.countByUuid(req.getUuid());
+        if (uuidCount == 0)
+            throw new ResourceNotFoundException("Aadhaar with UUID " + req.getUuid() + " not registered.");
+    }
+
+    private String generateTxnOrUuid(SentOtpRequest req, String aadhaar) {
+        if (req.getIsDependent()) {
+            userDetailsRepository.setRelativeAadhaarNumber(req.getUuid(), aadhaar);
+            return req.getUuid();
+        }
+
+        String randomNumber = String.valueOf(RANDOM.nextInt(999_999_999));
+        String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"));
+        String txn = "OTP-Alpha-" + randomNumber + timestamp;
+
+        userDetailsRepository.setTxnAsUuidForAadhaarNumber(txn, aadhaar);
+        return txn;
+    }
+
+    private String extractXmlValue(String xml, String regexGroup) {
+        if (xml == null) return null;
+        return xml.replaceAll(".*ret=\"" + regexGroup + "\".*", "$1")
+                .replaceAll(".*uid=\"" + regexGroup + "\".*", "$1");
+    }
+
+    private String getClientIp() {
+        String ip = httpServletRequest.getHeader("X-Forwarded-For");
+        return (ip != null && !ip.isEmpty()) ? ip : httpServletRequest.getRemoteAddr();
+    }
+
+    private AadhaarAuthResponseDTO buildAadhaarResponse(String uuid, String auaResponse, boolean alreadyVerified) {
+        return new AadhaarAuthResponseDTO(
+                auaResponse,
+                uuid,
+                userDetailsRepository.doesHusbandExist(uuid),
+                Optional.ofNullable(userDetailsRepository.findRelativeNameByUuid(uuid)).orElse(""),
+                userDetailsRepository.findRelativeAadhaarVerifiedAt(uuid) != null,
+                alreadyVerified,
+                Optional.ofNullable(userDetailsRepository.findCastByUuid(uuid))
+                        .map(v -> !v.trim().isEmpty())
+                        .orElse(false)
+        );
     }
 }

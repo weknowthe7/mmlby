@@ -60,7 +60,7 @@ public class AadhaarAuthController {
             sendOtpResponse.setUuid(aadhaarAuthResponseDTO.getUuid());
             sendOtpResponse.setIsCastFormSubmitted(aadhaarAuthResponseDTO.getIsCastFormSubmitted());
         } else {
-            System.err.println("xml raw send response: " + aadhaarAuthResponseDTO.getXmlResponse());
+            log.info("Sending OTP Response: {}", aadhaarAuthResponseDTO.getXmlResponse());
             sendOtpResponse = new SendOtpResponseDTO();
 //            sendOtpResponse = xmlMapper.readValue(aadhaarAuthResponseDTO.getXmlResponse(), SendOtpResponseDTO.class);
             sendOtpResponse.setUuid(aadhaarAuthResponseDTO.getUuid());
@@ -75,8 +75,8 @@ public class AadhaarAuthController {
     public ResponseEntity<String> verifyOtp(@Valid @RequestBody VerifyOtpRequest verifyOtpRequest) throws Exception {
         // 1. OTP Verification
         String xmlResponse = authRequestService.verifyOTPByKUA(verifyOtpRequest);
-        System.err.println("OTP Verification XML Response: " + xmlResponse);
-
+//        System.err.println("OTP Verification XML Response: " + xmlResponse);
+        log.info("OTP Verification XML Response: {}", xmlResponse);
         // 2. Check for error
         String errorCode = extractErrorCode(xmlResponse);
         String errorRemark = ErrorCodeUtil.getErrorMessage(errorCode);
@@ -150,7 +150,7 @@ public class AadhaarAuthController {
             Element rootElement = document.getDocumentElement();
             return rootElement.getAttribute("err");
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Error extracting error code from XML: {}", xmlResponse, e);
         }
         return "999";
     }
