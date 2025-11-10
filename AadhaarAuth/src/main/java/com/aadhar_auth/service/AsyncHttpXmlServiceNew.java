@@ -1,6 +1,5 @@
 package com.aadhar_auth.service;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpEntity;
@@ -19,12 +18,15 @@ import java.net.SocketTimeoutException;
 import java.util.concurrent.CompletableFuture;
 
 @Service
-@RequiredArgsConstructor
 @Slf4j
 public class AsyncHttpXmlServiceNew {
 
     @Qualifier("restTemplateTwo")
     private final RestTemplate restTemplate;
+
+    public AsyncHttpXmlServiceNew(RestTemplate restTemplate) {
+        this.restTemplate = restTemplate;
+    }
 
     @Async("taskExecutor")
     @Retryable(
@@ -32,7 +34,7 @@ public class AsyncHttpXmlServiceNew {
             maxAttempts = 4,
             backoff = @Backoff(delay = 500, multiplier = 2.0, maxDelay = 5000)
     )
-    public CompletableFuture<String> postXmlAsync(String url, String requestBody, String actionLabel) {
+    public void postXmlAsync(String url, String requestBody, String actionLabel) {
         log.info("[ASYNC] Sending {} POST to {}", actionLabel, url);
 
         HttpHeaders headers = new HttpHeaders();
@@ -42,7 +44,7 @@ public class AsyncHttpXmlServiceNew {
         ResponseEntity<String> response = restTemplate.postForEntity(url, entity, String.class);
         log.info("[ASYNC] {} response OK, status={}", actionLabel, response.getStatusCode());
 
-        return CompletableFuture.completedFuture(response.getBody());
+        CompletableFuture.completedFuture(response.getBody());
     }
 
     @Recover

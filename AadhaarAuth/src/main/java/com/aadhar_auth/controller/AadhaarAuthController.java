@@ -49,7 +49,7 @@ public class AadhaarAuthController {
     }
 
     @PostMapping("/aadhaar-auth")
-    public ResponseEntity<SendOtpResponseDTO> sendOtp(@Valid @RequestBody SentOtpRequest SentOtpRequest) throws Exception {
+    public ResponseEntity<SendOtpResponseDTO> sendOtp(@Valid @RequestBody SentOtpRequest SentOtpRequest) {
         AadhaarAuthResponseDTO aadhaarAuthResponseDTO = authRequestService.sendOtpUsingAUAbyAadhaar(SentOtpRequest);
         SendOtpResponseDTO sendOtpResponse;
         if (aadhaarAuthResponseDTO.isAlreadyVerified()) {
@@ -85,8 +85,8 @@ public class AadhaarAuthController {
             ObjectMapper objectMapper = new ObjectMapper();
             ObjectNode errorResponse = objectMapper.createObjectNode();
             errorResponse.put("errorCode", errorCode);
-//        errorResponse.put("errorMessage", errorRemark);
-            errorResponse.put("errorMessage", "OTP verification failed: Invalid OTP or expired.");
+            errorResponse.put("errorMessage", errorRemark);
+//            errorResponse.put("errorMessage", "OTP verification failed: Invalid OTP or expired.");
             errorResponse.put("status", "Failure");
             return new ResponseEntity<>(objectMapper.writeValueAsString(errorResponse), HttpStatus.BAD_REQUEST);
         }
