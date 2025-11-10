@@ -29,14 +29,14 @@ public class AsyncHttpXmlServiceNew {
 
     // async wrapper - runs in executor defined by @Async
     @Async("taskExecutor")
-    public CompletableFuture<String> postXmlAsync(String url, String requestBody, String actionLabel) {
+    public void postXmlAsync(String url, String requestBody, String actionLabel) {
         try {
             // call the retryable synchronous method
             String body = postXmlSync(url, requestBody, actionLabel);
-            return CompletableFuture.completedFuture(body);
+            CompletableFuture.completedFuture(body);
         } catch (Exception ex) {
             // ensure CompletableFuture reflects failure
-            return CompletableFuture.failedFuture(ex);
+            CompletableFuture.failedFuture(ex);
         }
     }
 

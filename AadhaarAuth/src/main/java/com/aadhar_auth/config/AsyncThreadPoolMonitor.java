@@ -22,7 +22,7 @@ public class AsyncThreadPoolMonitor {
     private final AsyncConfig asyncConfig;
 
     // Log every 5 seconds — tune as needed
-    @Scheduled(fixedRate = 5000)
+    @Scheduled(fixedRate = 2500)
     public void monitor() {
         ThreadPoolExecutor executor = asyncConfig.taskExecutor().getThreadPoolExecutor();
 
@@ -35,7 +35,7 @@ public class AsyncThreadPoolMonitor {
         // CPU metrics from JVM
         OperatingSystemMXBean os = (OperatingSystemMXBean) ManagementFactory.getOperatingSystemMXBean();
         double processCpu = os.getProcessCpuLoad() * 100;
-        double systemCpu = os.getSystemCpuLoad() * 100;
+        double systemCpu = os.getCpuLoad() * 100;
 
         log.info("THREAD_POOL_METRICS => PoolSize={}, Active={}, QueueSize={}, RemainingQueue={}, Completed={}, ProcessCPU={}% SystemCPU={}%",
                 poolSize, active, queueSize, remaining, completed,

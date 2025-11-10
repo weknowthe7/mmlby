@@ -1,3 +1,4 @@
+/*
 package com.aadhar_auth.service;
 
 
@@ -53,3 +54,4 @@ public class AsyncHttpXmlService {
                 );
     }
 }
+*/
