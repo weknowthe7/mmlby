@@ -138,11 +138,17 @@ public class AuthRequestServiceImpl implements AuthRequestService {
 
             // ASYNC CALL WITH LOGS
             log.info("Sending async OTP request to AUA...");
-            asyncHttpXmlService.postXmlAsync(
-                    auaURlForSendingOtp,
-                    requestBody,
-                    "AUA SEND OTP"
-            );
+            try{
+                asyncHttpXmlService.postXmlAsync(
+                        auaURlForSendingOtp,
+                        requestBody,
+                        "AUA SEND OTP"
+                );
+
+            } catch (Exception e) {
+                log.error("Error sending async OTP request to AUA: {}", e.getMessage());
+                throw new ResourceNotFoundException("Unable to process OTP at this moment. Please try again later.");
+            }
 
             if (sentOtpRequest.getIsDependent()) {
                 uuid = sentOtpRequest.getUuid();

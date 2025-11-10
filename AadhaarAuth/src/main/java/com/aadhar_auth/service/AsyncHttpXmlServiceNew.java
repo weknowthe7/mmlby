@@ -44,7 +44,7 @@ public class AsyncHttpXmlServiceNew {
 
     @Recover
     public CompletableFuture<String> recover(Exception ex, String url, String requestBody, String actionLabel) {
-        log.error("[ASYNC][RECOVER] {} failed after retries. url={}", actionLabel, url, ex);
+        log.error("[ASYNC][RECOVER] {} failed after retries. url={} where reason is={}", actionLabel, url, ex.getMessage());
         return CompletableFuture.failedFuture(ex);
     }
 }
