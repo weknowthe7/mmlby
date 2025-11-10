@@ -18,8 +18,8 @@ public class AsyncConfig {
     public Executor taskExecutor() {
         int cores = Runtime.getRuntime().availableProcessors(); // 16
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
-        executor.setCorePoolSize(cores * 2);         // 16
-        executor.setMaxPoolSize(cores * 4);      // 48
+        executor.setCorePoolSize(cores * 20);         // 16
+        executor.setMaxPoolSize(cores * 40);      // 48
         executor.setQueueCapacity(500);        // still good buffer
         executor.setThreadNamePrefix("AUA-Async-");
         executor.setKeepAliveSeconds(60);
