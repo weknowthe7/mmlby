@@ -24,7 +24,7 @@ public class AsyncConfig {
 
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
         executor.setCorePoolSize(Math.max(1000, cores * 8));      // e.g. 32
-        executor.setMaxPoolSize(Math.max(2000, cores * 16));      // e.g. 64
+        executor.setMaxPoolSize(Math.max(2000, cores * 32));      // e.g. 64
         executor.setQueueCapacity(QUEUE_CAPACITY);             // pending tasks allowed
         executor.setKeepAliveSeconds(KEEP_ALIVE_SECONDS);
         executor.setThreadNamePrefix("AUA-Async-");
