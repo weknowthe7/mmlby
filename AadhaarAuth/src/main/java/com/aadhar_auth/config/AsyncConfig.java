@@ -22,7 +22,7 @@ public class AsyncConfig {
         executor.setThreadNamePrefix("AUA-Async-");
         executor.setKeepAliveSeconds(60);
 //        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
-        executor.setRejectedExecutionHandler((r,e) -> {
+        executor.setRejectedExecutionHandler((r, e) -> {
             log.error("AUA Async queue full! Rejected task: {}", r);
             throw new RejectedExecutionException("Async task queue full");
         });

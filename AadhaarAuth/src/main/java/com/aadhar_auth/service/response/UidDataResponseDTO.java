@@ -40,5 +40,4 @@ public class UidDataResponseDTO {
     private String phone;
 
 
-
 }

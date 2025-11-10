@@ -5,10 +5,47 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="9bcc495b-20b7-4660-8a80-4c496c925c9a" name="Changes" comment="updated for castValue">
+      <change afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/Util/AesAadIvUtil.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/Util/CertificateUtils.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/Util/CryptoUtils.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/exception/EncryptionException.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/AadhaarAuth/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/.gitignore" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/logs/error.log" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/logs/error.log" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/logs/info.log" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/logs/info.log" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/AadhaarAuthApplication.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/AadhaarAuthApplication.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/Util/AESUtil.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/Util/AESUtil.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/Util/ErrorCodeUtil.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/Util/ErrorCodeUtil.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/config/AsyncConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/config/AsyncConfig.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/config/RestTemplateConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/config/RestTemplateConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/config/WebClientConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/config/WebClientConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/constant/AadharAuthConstant.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/controller/AadhaarAuthController.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/controller/AadhaarAuthController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/domain/UserDetails.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/domain/UserDetails.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/exception/APIErrorResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/exception/APIErrorResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/exception/CaptchaNotFoundException.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/exception/CaptchaNotFoundException.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/exception/GlobalExceptionHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/exception/GlobalExceptionHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/exception/ResourceAccessException.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/exception/ResourceAccessException.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/exception/ResourceAlreadyExists.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/exception/ResourceAlreadyExists.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/filter/LoggingFilter.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/filter/LoggingFilter.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/mapper/UserDetailsMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/mapper/UserDetailsMapper.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/model/AadhaarAuthResponseDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/model/AadhaarAuthResponseDTO.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/model/request/SentOtpRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/model/request/SentOtpRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/model/request/VerifyOtpRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/model/request/VerifyOtpRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/repository/UserDetailsRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/repository/UserDetailsRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/response/UidDataResponse.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/AESCipher.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/AsyncHttpXmlService.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/AsyncHttpXmlService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/AsyncHttpXmlServiceNew.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/AsyncHttpXmlServiceNew.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/AuthRequestService.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/AuthRequestService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/DecryptTest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/GenerateTokenForVerifyOTP.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/GenerateTokenForVerifyOTP.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/GenerateTokenValues.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/GenerateTokenValues.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/ParsingToJSON.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/Test.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/Token.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/response/KuaRes.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/response/KuaRes.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/response/UidData.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/response/UidData.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/response/UidDataResponseDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/response/UidDataResponseDTO.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/serviceimpl/AuthRequestServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/serviceimpl/AuthRequestServiceImpl.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -48,6 +85,14 @@
       </map>
     </option>
   </component>
+  <component name="KubernetesApiPersistence">{}</component>
+  <component name="KubernetesApiProvider">{
+  &quot;isMigrated&quot;: true
+}</component>
+  <component name="PhpWorkspaceProjectConfiguration" interpreter_name="/opt/homebrew/Cellar/php/8.4.12/bin/php" />
+  <component name="ProblemsViewState">
+    <option name="selectedTabId" value="ProjectErrors" />
+  </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 2
 }</component>
@@ -56,19 +101,33 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Application.AadhaarAuthApplication.executor&quot;: &quot;Run&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;dev.nx.console.last_ai_configure_notification_timestamp&quot;: &quot;1762431535193&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;test-normal&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/LENOVO/Desktop/lbrhan/aadharkyc&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Application.AadhaarAuthApplication.executor": "Run",
+    "RequestMappingsPanelOrder0": "0",
+    "RequestMappingsPanelOrder1": "1",
+    "RequestMappingsPanelWidth0": "75",
+    "RequestMappingsPanelWidth1": "75",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultAutoModeForALLUsers.v1": "true",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
+    "dev.nx.console.last_ai_configure_notification_timestamp": "1762431535193",
+    "git-widget-placeholder": "test-normal",
+    "junie.onboarding.icon.badge.shown": "true",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "C:/Users/LENOVO/Desktop/lbrhan/aadharkyc",
+    "node.js.detected.package.eslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "run.code.analysis.last.selected.profile": "pProject Default",
+    "to.speed.mode.migration.done": "true",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
   <component name="RunManager" selected="Application.AadhaarAuthApplication">
     <configuration name="AadhaarAuthApplication" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
       <option name="MAIN_CLASS_NAME" value="com.aadhar_auth.AadhaarAuthApplication" />
@@ -104,7 +163,17 @@
       </list>
     </recent_temporary>
   </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-9823dce3aa75-bf35d07a577b-intellij.indexing.shared.core-IU-252.27397.103" />
+      </set>
+    </attachedChunks>
+  </component>
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="StructureViewState">
+    <option name="selectedTab" value="Logical" />
+  </component>
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
       <changelist id="9bcc495b-20b7-4660-8a80-4c496c925c9a" name="Changes" comment="" />
@@ -112,6 +181,7 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1723020786649</updated>
+      <workItem from="1762758220982" duration="630000" />
     </task>
     <task id="LOCAL-00001" summary="updated for castValue">
       <option name="closed" value="true" />
@@ -123,6 +193,9 @@
     </task>
     <option name="localTasksCounter" value="2" />
     <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="updated for castValue" />

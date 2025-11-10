@@ -17,8 +17,8 @@ public class LoggingFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
-                                HttpServletResponse response,
-                                FilterChain filterChain) throws ServletException, IOException {
+                                    HttpServletResponse response,
+                                    FilterChain filterChain) throws ServletException, IOException {
         String uri = request.getRequestURI();
 
         // Bypass actuator endpoints (especially Prometheus)
@@ -39,24 +39,24 @@ public class LoggingFilter extends OncePerRequestFilter {
 
         // Get request payload
         byte[] reqBuf = wrappedRequest.getContentAsByteArray();
-        String requestPayload = (reqBuf.length > 0) ? new String(reqBuf, 0, reqBuf.length, wrappedRequest.getCharacterEncoding()) : "[empty]";
+        String requestPayload = (reqBuf.length > 0) ? new String(reqBuf, wrappedRequest.getCharacterEncoding()) : "[empty]";
 
         // Get response payload
         byte[] resBuf = wrappedResponse.getContentAsByteArray();
-        String responsePayload = (resBuf.length > 0) ? new String(resBuf, 0, resBuf.length, wrappedResponse.getCharacterEncoding()) : "[empty]";
+        String responsePayload = (resBuf.length > 0) ? new String(resBuf, wrappedResponse.getCharacterEncoding()) : "[empty]";
 
         // Important: copy back response to client
         wrappedResponse.copyBodyToResponse();
 
         String logMessage = String.format(
-            "Incoming Request info:\n➡ Method: %s\n➡ URI: %s\n➡ Client IP: %s\n➡ Request Payload: %s\nResponse info:\n➡ Status: %d\n➡ Response: %s\n➡ Processing time: %.3f seconds",
-            request.getMethod(),
-            request.getRequestURI(),
-            request.getRemoteAddr(),
-            requestPayload,
-            wrappedResponse.getStatus(),
-            responsePayload,
-            durationSeconds
+                "Incoming Request info:\n➡ Method: %s\n➡ URI: %s\n➡ Client IP: %s\n➡ Request Payload: %s\nResponse info:\n➡ Status: %d\n➡ Response: %s\n➡ Processing time: %.3f seconds",
+                request.getMethod(),
+                request.getRequestURI(),
+                request.getRemoteAddr(),
+                requestPayload,
+                wrappedResponse.getStatus(),
+                responsePayload,
+                durationSeconds
         );
 
         logger.info(logMessage);

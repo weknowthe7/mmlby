@@ -11,15 +11,14 @@ import org.springframework.web.context.request.WebRequest;
 import java.util.HashMap;
 import java.util.Map;
 
-import static com.aadhar_auth.constant.AadharAuthConstant.FAILURE;
-
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<APIErrorResponse> resourceNotFoundHandler(ResourceNotFoundException rex, WebRequest wr) {
+    public static final String FAILURE = "Failure";
 
-        APIErrorResponse response = new APIErrorResponse();
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<APIErrorResponse<String>> resourceNotFoundHandler(ResourceNotFoundException rex, WebRequest wr) {
+        APIErrorResponse<String> response = new APIErrorResponse<>();
         response.setMessage(rex.getMessage());
         response.setDescription(wr.getDescription(false));
         response.setStatus(FAILURE);
@@ -27,8 +26,10 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<APIErrorResponse> handleValidationExceptions(MethodArgumentNotValidException methodArgumentNotValidException) {
-        APIErrorResponse response = new APIErrorResponse();
+    public ResponseEntity<APIErrorResponse<Map<String, String>>> handleValidationExceptions(
+            MethodArgumentNotValidException methodArgumentNotValidException) {
+
+        APIErrorResponse<Map<String, String>> response = new APIErrorResponse<>();
         Map<String, String> errors = new HashMap<>();
 
         methodArgumentNotValidException.getBindingResult().getAllErrors().forEach((error) -> {
@@ -43,12 +44,11 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<APIErrorResponse> globalExceptionHandler(Exception ex, WebRequest wr) {
-        APIErrorResponse response = new APIErrorResponse();
+    public ResponseEntity<APIErrorResponse<String>> globalExceptionHandler(Exception ex, WebRequest wr) {
+        APIErrorResponse<String> response = new APIErrorResponse<>();
         response.setMessage(ex.getMessage());
         response.setDescription(wr.getDescription(false));
         response.setStatus(FAILURE);
         return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
-
     }
 }

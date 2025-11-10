@@ -14,11 +14,11 @@ import java.sql.Timestamp;
 public interface UserDetailsRepository extends JpaRepository<UserDetails, Long> {
 
     @Query(value = "SELECT COUNT(*) FROM ladlibehan.applications WHERE aadhaarNumber = :aadhaarNo", nativeQuery = true)
-    public Long countByAadhaarNo(@Param("aadhaarNo") String aadhaarNo);
+    Long countByAadhaarNo(@Param("aadhaarNo") String aadhaarNo);
 
 
     @Query(value = "SELECT COUNT(*) FROM ladlibehan.captchas WHERE captcha = :captcha", nativeQuery = true)
-    public Long countByCaptcha(@Param("captcha") String captcha);
+    Long countByCaptcha(@Param("captcha") String captcha);
 
     @Query(
             value = """

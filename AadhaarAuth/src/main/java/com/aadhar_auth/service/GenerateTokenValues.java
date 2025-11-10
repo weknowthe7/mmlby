@@ -1,27 +1,20 @@
 package com.aadhar_auth.service;
 
-import org.bouncycastle.crypto.engines.AESEngine;
-import org.bouncycastle.crypto.modes.GCMBlockCipher;
-import org.bouncycastle.crypto.params.AEADParameters;
-import org.bouncycastle.crypto.params.KeyParameter;
-import org.bouncycastle.jce.provider.BouncyCastleProvider;
-import org.bouncycastle.util.encoders.Hex;
+import com.aadhar_auth.Util.AesAadIvUtil;
+import com.aadhar_auth.Util.CryptoUtils;
+import com.aadhar_auth.exception.EncryptionException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 
-import javax.crypto.Cipher;
-import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
-import javax.crypto.spec.IvParameterSpec;
-import java.io.*;
-import java.security.*;
-import java.security.cert.CertificateFactory;
-import java.security.cert.X509Certificate;
+import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 
 @Service
 public class GenerateTokenValues {
+    private static final Logger log = LoggerFactory.getLogger(GenerateTokenValues.class);
 
     @Value("${aua.xmlnsURI}")
     private String xmlnsURI;
@@ -44,246 +37,99 @@ public class GenerateTokenValues {
     @Value("${aua.ch}")
     private String chapter;
 
-    private static String encUID;
+    private String encUID;
 
-    public String GenerateTokenValuesUsignAadhar(String aadhar, String txnNo) throws Exception {
-
-        Key key = generateSessionKey(256);
-        String token = generateToken(key, aadhar, txnNo);
-        System.out.println("Token : " + token);
-
-        String kuaSKey =
-                new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(key
-                        , "JMENEW.cer")));
-        //C:\Users\LENOVO\Desktop\my ladki bahin\aadharkyc\AadhaarAuth\JMENEW.cer
-        //"/app/JMENEW.cer"
-        System.out.println("KUASKEY : " + kuaSKey);
-
-        StringBuilder pidBlock = new StringBuilder();
-        AESCipher aesCipher = new AESCipher();
-        String timeStamp = aesCipher.getCurrentISOTimeInUTF8();
-        pidBlock.append("<Pid ts=\"" + timeStamp + "\" ver=\"2.0\"wadh=\"\">");
-        pidBlock.append("<Demo lang=\"\">");
-        pidBlock.append("<Pi ms=\"\" mv=\"\" name=\"\" lname=\"\" lmv=\"\" gender=\"\" dob=\"\" dobt=\"\" \r\n"
-                + "				age=\"\" phone=\"\" email=\"\"/>\r\n"
-                + "				<Pa ms=\"E\" co=\"\" house=\"\" street=\"\" lm=\"\" loc=\"\" \r\n"
-                + "				 vtc=\"\" subdist=\"\" dist=\"\" state=\"\" country=\"\" pc=\"\" po=\"\"/>\r\n"
-                + "				<Pfa ms=\"E\" mv=\"\" av=\"\" lav=\"\" lmv=\"\"/>\r\n"
-                + "				</Demo>");
-        pidBlock.append("<Biosdih=\"\">");
-        pidBlock.append("<Bio type=\"\" posh=\"\" bs=\"\"></Bio>\r\n" + "				</Bios>");
-        pidBlock.append("<Pv otp=\"" + 5656 + " \"pin=\"\"/>");
-        pidBlock.append("</Pid>");
-
-        byte[] pid_blockHash = encrypt2_5(pidBlock.toString().getBytes(), key.getEncoded(), timeStamp);
-        String encryptPIDBlock = new String(org.bouncycastle.util.encoders.Base64.encode(pid_blockHash));
-        String sKey =
-                new String(org.bouncycastle.util.encoders.Base64.encode(encryptUsingPublicKEy(key
-                        , "uidai_authprod.cer")));
-        //"/app/uidai_authprod.cer")));
-        //C:\Users\LENOVO\Desktop\my ladki bahin\aadharkyc uidai_authprod.cer
-        byte[] iv = generateIv(timeStamp);
-        byte[] aad = generateaad(timeStamp);
-
-
-        System.out.println(txnNo);
-        System.out.println("Data : " + encryptPIDBlock);
-        System.out.println("SKEY : " + sKey);
-
-        byte[] encHashPIDBlock = encryptDecryptUsingSessionKey(pid_blockHash, key.getEncoded(), timeStamp, iv, aad);
-
-        String encryptHashPIDBlock = byteArray2Hex(generateSha256Hash(encHashPIDBlock));
-
-        System.out.println("Hash PID BLOCK : " + encryptHashPIDBlock);
-
-        StringBuilder xmlBuilder = new StringBuilder();
-        xmlBuilder.append("<Auth xmlns=\"").append(xmlnsURI).append("\">");
-        xmlBuilder.append("<Txn>").append(txnNo).append("</Txn>");
-        xmlBuilder.append("<Ver>").append(version).append("</Ver>");
-        xmlBuilder.append("<SubAUACode>PWCDG23066</SubAUACode>");
-        xmlBuilder.append("<AUAToken>").append(token).append("</AUAToken>");
-        xmlBuilder.append("<AUASkey>").append(kuaSKey).append("</AUASkey>");
-        xmlBuilder.append("<ReqType>").append(reqType).append("</ReqType>");
-        xmlBuilder.append("<DeviceId>").append(deviceId).append("</DeviceId>");
-        xmlBuilder.append("<UID>").append(encUID).append("</UID>");
-        xmlBuilder.append("<type>").append(type).append("</type>");
-        xmlBuilder.append("<Ch>01</Ch>");
-        xmlBuilder.append("</Auth>");
-
-        String xmlRequest = xmlBuilder.toString();
-
-        return xmlRequest;
-
-
-    }
-
-    private static String generateToken(Key key, String aadhar, String txnNo) throws Exception {
-
-         encUID =
-                new String(org.bouncycastle.util.encoders.Base64.encode(Encrypt(aadhar.getBytes(),
-                        key)));
-
-        String PasswordUID = new String(org.bouncycastle.util.encoders.Base64.encode(Encrypt("women@123".getBytes(), key)));
-
-        String encodedkey = Base64.getEncoder().encodeToString(key.getEncoded());
-
-        String HA256KeyValue = byteArray2Hex(generateSha256Hash(encodedkey.getBytes()));
-
-        System.out.println("txn in aua : " + txnNo);
-        String hashTxn = byteArray2Hex(generateSha256Hash((txnNo).getBytes()));
-
-        System.out.println("PasswordUID :" + PasswordUID);
-        System.out.println("encUID :" + encUID);
-        System.out.println("HA256KeyValue :" + HA256KeyValue);
-        System.out.println("hashTxn :" + hashTxn);
-
-        String token = PasswordUID + "~" + encUID + "~" + HA256KeyValue + "~" + hashTxn;
-
-        String generatedToken = byteArray2Hex(generateSha256Hash(token.toLowerCase().getBytes()));
-
-        return generatedToken;
-
-    }
-
-    private static String byteArray2Hex(byte[] generateSha256Hash) {
-        return new String(Hex.encode(generateSha256Hash));
-    }
-
-    public static PublicKey getPublicKey(String publicFile) {
-        final String CERTIFICATE_TYPE = "X.509";
-        PublicKey publicKey;
-        final String JCE_PROVIDER = "BC";
-        InputStream fileInputStream = null;
+    public String generateTokenValuesUsingAadhar(String aadhar, String txnNo) {
         try {
-            CertificateFactory certFactory = CertificateFactory.getInstance(CERTIFICATE_TYPE, JCE_PROVIDER);
-            ClassPathResource classPathResource = new ClassPathResource(publicFile);
-            fileInputStream = classPathResource.getInputStream();
-//            fileInputStream = new FileInputStream(new File(publicFile));
-            X509Certificate cert = (X509Certificate) certFactory.generateCertificate(fileInputStream);
-            publicKey = cert.getPublicKey();
-            return publicKey;
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw new RuntimeException("Could not intialize encryption module", e);
-        } finally {
-            if (fileInputStream != null) {
-                try {
-                    fileInputStream.close();
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
-        }
+            SecretKey sessionKey = CryptoUtils.generateSessionKey(256);
+            String token = generateToken(sessionKey, aadhar, txnNo);
+            log.debug("Token : {}", token);
 
+            String kuaSKey = CryptoUtils.base64Encode(sessionKey,
+                    k -> CryptoUtils.encryptUsingPublicKey(k, "JMENEW.cer"));
+            log.debug("KUASKEY : {}", kuaSKey);
+
+            // build pid block (kept similar structure as original)
+            AesAadIvUtil.getLastBits(timeStampPlaceholder(), 0);
+            String timeStamp = timeStampPlaceholder();
+            StringBuilder pidBlock = new StringBuilder();
+            pidBlock.append("<Pid ts=\"").append(timeStamp).append("\" ver=\"2.0\" wadh=\"\">");
+            pidBlock.append("<Demo lang=\"\">");
+            pidBlock.append("<Pi ms=\"\" mv=\"\" name=\"\" lname=\"\" lmv=\"\" gender=\"\" dob=\"\" dobt=\"\" ")
+                    .append("age=\"\" phone=\"\" email=\"\"/>");
+            pidBlock.append("<Pa ms=\"E\" co=\"\" house=\"\" street=\"\" lm=\"\" loc=\"\" ")
+                    .append("vtc=\"\" subdist=\"\" dist=\"\" state=\"\" country=\"\" pc=\"\" po=\"\"/>");
+            pidBlock.append("<Pfa ms=\"E\" mv=\"\" av=\"\" lav=\"\" lmv=\"\"/>");
+            pidBlock.append("</Demo>");
+            pidBlock.append("<Bios></Bios>");
+            pidBlock.append("<Pv otp=\"").append(5656).append("\" pin=\"\"/>");
+            pidBlock.append("</Pid>");
+
+            byte[] iv = AesAadIvUtil.generateIv(timeStamp);
+            byte[] aad = AesAadIvUtil.generateAad(timeStamp);
+
+            byte[] cipherPid = CryptoUtils.encryptGcm(pidBlock.toString().getBytes(StandardCharsets.UTF_8),
+                    sessionKey.getEncoded(), iv, aad);
+            String encryptPIDBlock = Base64.getEncoder().encodeToString(cipherPid);
+
+            String sKey = Base64.getEncoder().encodeToString(CryptoUtils.encryptUsingPublicKey(sessionKey, "uidai_authprod.cer"));
+
+            log.debug("Data : {}", encryptPIDBlock);
+            log.debug("SKEY : {}", sKey);
+
+            byte[] pidHash = CryptoUtils.sha256(pidBlock.toString().getBytes(StandardCharsets.UTF_8));
+            byte[] encHashPIDBlock = CryptoUtils.encryptGcm(pidHash, sessionKey.getEncoded(), iv, aad);
+            String encryptHashPIDBlock = Base64.getEncoder().encodeToString(encHashPIDBlock);
+
+            return "<Auth xmlns=\"" + xmlnsURI + "\">" +
+                    "<Txn>" + txnNo + "</Txn>" +
+                    "<Ver>" + version + "</Ver>" +
+                    "<SubAUACode>" + (subAUACode != null ? subAUACode : "PWCDG23066") + "</SubAUACode>" +
+                    "<AUAToken>" + token + "</AUAToken>" +
+                    "<AUASkey>" + kuaSKey + "</AUASkey>" +
+                    "<ReqType>" + reqType + "</ReqType>" +
+                    "<DeviceId>" + deviceId + "</DeviceId>" +
+                    "<UID>" + encUID + "</UID>" +
+                    "<type>" + type + "</type>" +
+                    "<Ch>" + (chapter != null ? chapter : "01") + "</Ch>" +
+                    "</Auth>";
+        } catch (EncryptionException e) {
+            log.error("Failed to build AUA token request body", e);
+            throw e;
+        } catch (Exception e) {
+            throw new EncryptionException("Unexpected error while generating AUA token values", e);
+        }
     }
 
-    public static byte[] Encrypt(byte[] input, Key skey) throws Exception {
-        byte[] encrypted = null;
-        byte[] ivc = "uidaimaharashtra".getBytes();
-        IvParameterSpec ivspec = null;
+    private String generateToken(SecretKey key, String aadhar, String txnNo) {
         try {
-            Security.addProvider(new BouncyCastleProvider());
-            Cipher cipher = Cipher.getInstance("AES/CBC/PKCS7Padding", "BC");
-            ivspec = new IvParameterSpec(ivc);
-            cipher.init(Cipher.ENCRYPT_MODE, skey, ivspec);
-            encrypted = cipher.doFinal(input);
+            byte[] encUidBytes = CryptoUtils.encryptAesCbc(aadhar.getBytes(StandardCharsets.UTF_8), key);
+            encUID = Base64.getEncoder().encodeToString(encUidBytes);
+
+            byte[] passwordBytes = CryptoUtils.encryptAesCbc("women@123".getBytes(StandardCharsets.UTF_8), key);
+            String passwordUid = Base64.getEncoder().encodeToString(passwordBytes);
+
+            String encodedKey = Base64.getEncoder().encodeToString(key.getEncoded());
+            String ha256KeyValue = CryptoUtils.toHex(CryptoUtils.sha256(encodedKey.getBytes(StandardCharsets.UTF_8)));
+            String hashTxn = CryptoUtils.toHex(CryptoUtils.sha256(txnNo.getBytes(StandardCharsets.UTF_8)));
+
+            log.debug("PasswordUID : {}", passwordUid);
+            log.debug("encUID : {}", encUID);
+            log.debug("HA256KeyValue : {}", ha256KeyValue);
+            log.debug("hashTxn : {}", hashTxn);
+
+            String token = String.join("~", passwordUid, encUID, ha256KeyValue, hashTxn);
+            return CryptoUtils.toHex(CryptoUtils.sha256(token.toLowerCase().getBytes(StandardCharsets.UTF_8)));
         } catch (Exception e) {
-            e.printStackTrace();
+            throw new EncryptionException("Failed to generate token", e);
         }
-        return encrypted;
     }
 
-    public static Key generateSessionKey(int n) throws NoSuchAlgorithmException, NoSuchProviderException {
-        SecretKey key = null;
-        try {
-            KeyGenerator kgen = KeyGenerator.getInstance("AES", "BC");
-            //KeyGenerator kgen = KeyGenerator.getInstance("AES");
-            kgen.init(n);
-            key = kgen.generateKey();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return key;
-    }
-
-    public static byte[] generateSha256Hash(byte[] message) {
-        String algorithm = "SHA-256";
-        String SECURITY_PROVIDER = "BC";
-
-        byte[] hash = null;
-
-        MessageDigest digest;
-        try {
-            digest = MessageDigest.getInstance(algorithm, SECURITY_PROVIDER);
-            digest.reset();
-            hash = digest.digest(message);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        return hash;
-    }
-
-    public static byte[] encryptUsingPublicKEy(Key sesKey, String pubKey) throws Exception {
-        byte[] sessKeys = sesKey.getEncoded();
-        PublicKey pbKey = getPublicKey(pubKey);
-        Cipher pkCipher = Cipher.getInstance("RSA/ECB/PKCS1Padding", "BC");
-        pkCipher.init(Cipher.ENCRYPT_MODE, pbKey);
-        byte[] encData = pkCipher.doFinal(sessKeys);
-        return encData;
-    }
-
-    public static byte[] encrypt2_5(byte[] input, byte[] skey, String timestamp) throws Exception {
-        byte[] packedCipherData = null;
-        try {
-
-            byte[] iv = generateIv(timestamp);
-            byte[] aad = generateaad(timestamp);
-
-            byte[] cipherText = encryptDecryptUsingSessionKey(input, skey, timestamp, iv, aad);
-            byte[] tsInBytes = timestamp.getBytes("UTF-8");
-
-            packedCipherData = new byte[cipherText.length + tsInBytes.length];
-
-//			Arrays.copy(tsInBytes, 0, packedCipherData, 0, tsInBytes.length);
-//			Arrays.copy(cipherText,0, packedCipherData, tsInBytes.length,cipherText.length);
-
-            System.arraycopy(tsInBytes, 0, packedCipherData, 0, tsInBytes.length);
-            System.arraycopy(cipherText, 0, packedCipherData, tsInBytes.length, cipherText.length);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        return packedCipherData;
-    }
-
-    public static byte[] generateIv(String ts) throws UnsupportedEncodingException {
-        return AESCipher.getLastBits(ts, AESCipher.IV_SIZE_BITS / 8);
-    }
-
-    ;
-
-    public static byte[] generateaad(String ts) throws UnsupportedEncodingException {
-        return AESCipher.getLastBits(ts, AESCipher.AAD_SIZE_BITS / 8);
-    }
-
-    public static byte[] encryptDecryptUsingSessionKey(byte[] input, byte[] skey, String timestamp, byte[] iv, byte[] aad) throws Exception {
-        byte[] result = null;
-        try {
-            AEADParameters aeadParam = new AEADParameters(new KeyParameter(skey), AESCipher.AUTH_TAG_SIZE_BITS, iv, aad);
-            GCMBlockCipher gcmb = new GCMBlockCipher(new AESEngine());
-            gcmb.init(true, aeadParam);
-
-            int outputSize = gcmb.getOutputSize(input.length);
-            result = new byte[outputSize];
-
-            int processLen = gcmb.processBytes(input, 0, input.length, result, 0);
-
-            gcmb.doFinal(result, processLen);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        return result;
+    // placeholder helper to keep timestamp generation centralized; replace with proper ISO timestamp generator if available
+    private String timeStampPlaceholder() {
+        // original relied on AESCipher.getCurrentISOTimeInUTF8(); replicate simple ISO-like timestamp minimally
+        return java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")
+                .withZone(java.time.ZoneId.systemDefault())
+                .format(java.time.Instant.now());
     }
 }

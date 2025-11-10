@@ -25,7 +25,7 @@ public class AsyncHttpXmlServiceNew {
 
     @Async("taskExecutor")
     @Retryable(
-            value = { ResourceAccessException.class, SocketTimeoutException.class },
+            value = {ResourceAccessException.class, SocketTimeoutException.class},
             maxAttempts = 4,
             backoff = @Backoff(delay = 500, multiplier = 2.0, maxDelay = 5000)
     )

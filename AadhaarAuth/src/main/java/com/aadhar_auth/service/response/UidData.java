@@ -8,8 +8,6 @@ import lombok.Data;
 @Data
 @JacksonXmlRootElement(localName = "UidData")
 public class UidData {
-//    @JacksonXmlProperty(isAttribute = true)
-//    private String uid;
     @XmlAttribute
     private String uid;
     @JacksonXmlProperty(isAttribute = true, localName = "Poi")
