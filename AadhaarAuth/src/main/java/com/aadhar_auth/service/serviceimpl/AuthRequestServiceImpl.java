@@ -16,7 +16,6 @@ import com.aadhar_auth.service.AuthRequestService;
 import com.aadhar_auth.service.GenerateTokenForVerifyOTP;
 import com.aadhar_auth.service.GenerateTokenValues;
 import jakarta.servlet.http.HttpServletRequest;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -37,7 +36,6 @@ import java.util.Optional;
 import java.util.Random;
 
 @Service
-@RequiredArgsConstructor
 @Slf4j
 public class AuthRequestServiceImpl implements AuthRequestService {
 
@@ -58,6 +56,16 @@ public class AuthRequestServiceImpl implements AuthRequestService {
     @Value("${kua.verifyOTP}")
     private String kuaURlForOtpVerification;
 
+    public AuthRequestServiceImpl( RestTemplate restTemplate, AsyncHttpXmlServiceNew asyncHttpXmlService, HttpServletRequest httpServletRequest, UserDetailsRepository userDetailsRepository, UserDetailsMapper userDetailsMapper, AESUtil aesUtil, GenerateTokenForVerifyOTP generateTokenForVerifyOTP, GenerateTokenValues generateTokenService) {
+        this.restTemplate = restTemplate;
+        this.asyncHttpXmlService = asyncHttpXmlService;
+        this.httpServletRequest = httpServletRequest;
+        this.userDetailsRepository = userDetailsRepository;
+        this.userDetailsMapper = userDetailsMapper;
+        this.aesUtil = aesUtil;
+        this.generateTokenForVerifyOTP = generateTokenForVerifyOTP;
+        this.generateTokenService = generateTokenService;
+    }
 
     //    @Async
     public AadhaarAuthResponseDTO sendOtpUsingAUAbyAadhaar(SentOtpRequest sentOtpRequest) {
