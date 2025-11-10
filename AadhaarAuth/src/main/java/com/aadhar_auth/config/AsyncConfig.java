@@ -1,32 +1,55 @@
 package com.aadhar_auth.config;
 
-
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
-import java.util.concurrent.Executor;
-import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.RejectedExecutionHandler;
+import java.util.concurrent.ThreadPoolExecutor;
 
 @Configuration
-@Slf4j
 @EnableAsync
+@Slf4j
 public class AsyncConfig {
+
+    // tune these sensible defaults for your environment
+    private static final int QUEUE_CAPACITY = 500;
+    private static final int KEEP_ALIVE_SECONDS = 60;
+
     @Bean(name = "taskExecutor")
-    public Executor taskExecutor() {
-        int cores = Runtime.getRuntime().availableProcessors(); // 16
+    public ThreadPoolTaskExecutor taskExecutor() {
+        int cores = Runtime.getRuntime().availableProcessors(); // e.g. 16
+
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
-        executor.setCorePoolSize(cores * 20);         // 16
-        executor.setMaxPoolSize(cores * 40);      // 48
-        executor.setQueueCapacity(500);        // still good buffer
+        executor.setCorePoolSize(Math.max(4, cores * 2));      // e.g. 32
+        executor.setMaxPoolSize(Math.max(16, cores * 4));      // e.g. 64
+        executor.setQueueCapacity(QUEUE_CAPACITY);             // pending tasks allowed
+        executor.setKeepAliveSeconds(KEEP_ALIVE_SECONDS);
         executor.setThreadNamePrefix("AUA-Async-");
-        executor.setKeepAliveSeconds(60);
-        executor.setRejectedExecutionHandler((r, e) -> {
-            log.error("AUA Async queue full! Rejected task: {}", r);
-            throw new RejectedExecutionException("Async task queue full");
+
+        // Rejection handler: log details and apply CallerRunsPolicy (backpressure)
+        executor.setRejectedExecutionHandler(new RejectedExecutionHandler() {
+            private final ThreadPoolExecutor.CallerRunsPolicy callerRuns = new ThreadPoolExecutor.CallerRunsPolicy();
+
+            @Override
+            public void rejectedExecution(Runnable r, ThreadPoolExecutor executor) {
+                // log current pool metrics (useful for debugging/alerting)
+                int poolSize = executor.getPoolSize();
+                int active = executor.getActiveCount();
+                int queueSize = executor.getQueue().size();
+                int remaining = executor.getQueue().remainingCapacity();
+                long completed = executor.getCompletedTaskCount();
+
+                log.warn("Async queue full — applying CallerRunsPolicy. poolSize={}, active={}, queueSize={}, queueRemaining={}, completed={}. RejectedTask={}",
+                        poolSize, active, queueSize, remaining, completed, r);
+
+                // Run in caller thread to apply backpressure instead of rejecting immediately
+                callerRuns.rejectedExecution(r, executor);
+            }
         });
+
         executor.initialize();
         return executor;
     }
