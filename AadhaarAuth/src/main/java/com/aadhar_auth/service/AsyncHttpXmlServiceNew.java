@@ -2,6 +2,7 @@ package com.aadhar_auth.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -21,6 +22,8 @@ import java.util.concurrent.CompletableFuture;
 @RequiredArgsConstructor
 @Slf4j
 public class AsyncHttpXmlServiceNew {
+
+    @Qualifier("restTemplateTwo")
     private final RestTemplate restTemplate;
 
     @Async("taskExecutor")
