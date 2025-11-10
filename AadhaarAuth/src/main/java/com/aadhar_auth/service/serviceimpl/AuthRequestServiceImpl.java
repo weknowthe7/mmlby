@@ -401,6 +401,8 @@ public class AuthRequestServiceImpl implements AuthRequestService {
     @Value("${kua.verifyOTP}")
     private String kuaURlForOtpVerification;
 
+    @Value("${kua.xmlStorageURI}")
+    private String xmlStorageURI;
     public AuthRequestServiceImpl(
             @Qualifier("restTemplateTwo") RestTemplate restTemplate,
             AsyncHttpXmlServiceNew asyncHttpXmlService,
@@ -508,7 +510,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
     @Override
     public String storeReferenceNumber(String uid) {
         try {
-            String url = "https://kua25.maharashtra.gov.in/kua25/KUA/rest/reqDataVault?id=" +
+            String url = xmlStorageURI + "?id=" +
                     uid + "&operation=STRUID";
 
             String response = restTemplate.getForObject(url, String.class);
@@ -523,7 +525,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
     @Override
     public String getAadhaarFromReference(String referenceNumber) {
         try {
-            String url = "https://kua25.maharashtra.gov.in/kua25/KUA/rest/reqDataVault?id=" +
+            String url =  xmlStorageURI + "?id=" +
                     referenceNumber + "&operation=GETUID";
 
             String response = restTemplate.getForObject(url, String.class);
