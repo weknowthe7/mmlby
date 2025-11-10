@@ -4,6 +4,8 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
+import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -12,13 +14,13 @@ import org.springframework.web.util.ContentCachingResponseWrapper;
 
 import java.io.IOException;
 
+@Slf4j
 public class LoggingFilter extends OncePerRequestFilter {
-    private static final Logger logger = LoggerFactory.getLogger(LoggingFilter.class);
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
-                                    HttpServletResponse response,
-                                    FilterChain filterChain) throws ServletException, IOException {
+                                    @NotNull HttpServletResponse response,
+                                    @NotNull FilterChain filterChain) throws ServletException, IOException {
         String uri = request.getRequestURI();
 
         // Bypass actuator endpoints (especially Prometheus)
@@ -48,16 +50,8 @@ public class LoggingFilter extends OncePerRequestFilter {
         // Important: copy back response to client
         wrappedResponse.copyBodyToResponse();
 
-        String logMessage = String.format(
-                "IncomingRequest [Method=%s, URI=%s, ClientIP=%s, Payload=%s] | Response [Status=%d, Body=%s] | Duration=%.3f sec",                request.getMethod(),
-                request.getRequestURI(),
-                request.getRemoteAddr(),
-                requestPayload,
-                wrappedResponse.getStatus(),
-                responsePayload,
-                durationSeconds
-        );
-
-        logger.info(logMessage);
+        log.info("REQ_RESP_LOG => method={}, uri={}, clientIp={}, reqPayload={}, status={}, resPayload={}, duration={}sec",
+                request.getMethod(), request.getRequestURI(), request.getRemoteAddr(),
+                requestPayload, wrappedResponse.getStatus(), responsePayload, durationSeconds);
     }
 }
