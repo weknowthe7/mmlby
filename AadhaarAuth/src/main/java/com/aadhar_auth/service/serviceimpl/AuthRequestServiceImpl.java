@@ -493,7 +493,9 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             headers.setContentType(MediaType.APPLICATION_XML);
             HttpEntity<String> entity = new HttpEntity<>(requestBody, headers);
             log.info("[KUA] Verify OTP request body: {}", requestBody);
-            return restTemplate.postForObject(kuaURlForOtpVerification, entity, String.class);
+            String response = restTemplate.postForObject(kuaURlForOtpVerification, entity, String.class);
+            log.info("[KUA] Verify OTP response: {}", response);
+            return response;
 
         } catch (ResourceAccessException ex) {
             log.error("[KUA][Timeout/I-O] OTP verification error. Aadhaar {} | Reason {}", decryptedAadhaar, ex.getMessage());
