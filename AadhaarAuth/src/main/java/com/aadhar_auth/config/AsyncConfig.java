@@ -16,7 +16,7 @@ public class AsyncConfig {
 
     // tune these sensible defaults for your environment
     private static final int QUEUE_CAPACITY = 2000;
-    private static final int KEEP_ALIVE_SECONDS = 30;
+    private static final int KEEP_ALIVE_SECONDS = 10;
 
     @Bean(name = "taskExecutor")
     public ThreadPoolTaskExecutor taskExecutor() {
