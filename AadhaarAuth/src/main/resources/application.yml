@@ -1,9 +1,10 @@
 server:
   address: 0.0.0.0
   port: 8080
-  tomcat:
-    mbeanregistry:
-      enabled: true
+  tomcat.mbeanregistry.enabled: true
+#    mbeanregistry:
+#      enabled: true
+#        enabled: true
 
 spring:
   application:
