@@ -87,7 +87,7 @@ public class RestTemplateConfig {
                 .requestFactory(() -> bufferingRequestFactory)
                 .additionalInterceptors(new RestTemplateLoggingInterceptor())
                 .setConnectTimeout(Duration.ofSeconds(10))
-                .setReadTimeout(Duration.ofSeconds(30))
+               // .setReadTimeout(Duration.ofSeconds(30))
                 .build();
     }
 }
