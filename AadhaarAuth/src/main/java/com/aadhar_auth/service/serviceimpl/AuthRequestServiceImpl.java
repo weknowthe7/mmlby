@@ -379,6 +379,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 import java.util.Random;
+import java.util.concurrent.CompletableFuture;
 
 @Service
 @Slf4j
@@ -454,13 +455,13 @@ public class AuthRequestServiceImpl implements AuthRequestService {
 
             String requestBody = generateTokenService.generateTokenValuesUsingAadhar(decryptedAadhaar, txn);
 
-            asyncHttpXmlService.postXmlAsync(
+            CompletableFuture<String> auaSendOtp = asyncHttpXmlService.postXmlAsync(
                     auaURlForSendingOtp,
                     requestBody,
                     "AUA SEND OTP"
             );
 
-            return buildAadhaarResponse(txn, "", sentOtpRequest.getIsDependent());
+            return buildAadhaarResponse(txn, auaSendOtp.get(), sentOtpRequest.getIsDependent());
 
         } catch (ResourceAccessException ex) {
             log.error("Timeout/I-O error while calling AUA server for Aadhaar {}", decryptedAadhaar, ex);
