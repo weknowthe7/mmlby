@@ -1,6 +1,7 @@
 package com.aadhar_auth.service;
 
 
+import io.netty.handler.timeout.ReadTimeoutException;
 import io.netty.handler.timeout.TimeoutException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,23 +35,25 @@ public class AsyncHttpXmlService {
                 .bodyValue(requestBody)
                 .retrieve()
                 .bodyToMono(String.class)
-                .timeout(Duration.ofSeconds(30))
+                .timeout(Duration.ofSeconds(60)) // timeout if no response in 60s
                 .retryWhen(Retry.backoff(3, Duration.ofMillis(500))
-                        .filter(throwable -> throwable instanceof TimeoutException
-                                || throwable instanceof WebClientRequestException)
+                        .filter(throwable ->
+                            throwable instanceof ReadTimeoutException ||
+                            throwable instanceof WebClientRequestException ||
+                            throwable instanceof java.util.concurrent.TimeoutException
+                        )
                         .doBeforeRetry(signal ->
-                                log.warn("[ASYNC] Retrying {} (attempt {})", actionLabel, signal.totalRetries() + 1)))
+                            log.warn("[ASYNC] Retrying {} (attempt {}) due to: {}",
+                                actionLabel, signal.totalRetries() + 1, signal.failure().toString()))
+                )
+                .onErrorResume(ex -> {
+                    // Graceful fallback on error - log and return empty Mono to consume error
+                    log.error("[ASYNC] {} POST request failed after retries due to: {}", actionLabel, ex.toString());
+                    return reactor.core.publisher.Mono.empty();
+                })
                 .subscribe(
-
-                        response -> {
-                            // Success handler - runs on Reactor thread
-                            log.info("[ASYNC] {} response received successfully.", response);
-
-                        },
-                        error -> {
-                            // Error handler
-                            log.error("AUA OTP failed", error);
-                        }
+                        response -> log.info("[ASYNC] {} response received successfully: {}", actionLabel, response),
+                        error -> log.error("[ASYNC] Unexpected error in {} POST request: ", actionLabel, error)
                 );
     }
 }
