@@ -15,7 +15,7 @@ import java.util.concurrent.ThreadPoolExecutor;
 public class AsyncConfig {
 
     // tune these sensible defaults for your environment
-    private static final int QUEUE_CAPACITY = 500;
+    private static final int QUEUE_CAPACITY = 2000;
     private static final int KEEP_ALIVE_SECONDS = 30;
 
     @Bean(name = "taskExecutor")
@@ -23,8 +23,8 @@ public class AsyncConfig {
         int cores = Runtime.getRuntime().availableProcessors(); // e.g. 16
 
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
-        executor.setCorePoolSize(cores * 4);      // e.g. 32
-        executor.setMaxPoolSize( cores * 16);      // e.g. 64
+        executor.setCorePoolSize(cores * 2);      // e.g. 32
+        executor.setMaxPoolSize( cores * 40);      // e.g. 64
         executor.setQueueCapacity(QUEUE_CAPACITY);             // pending tasks allowed
         executor.setKeepAliveSeconds(KEEP_ALIVE_SECONDS);
         executor.setThreadNamePrefix("AUA-Async-");
