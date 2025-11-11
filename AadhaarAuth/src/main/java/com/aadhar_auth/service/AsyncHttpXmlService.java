@@ -5,6 +5,7 @@ import io.netty.handler.timeout.TimeoutException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
@@ -23,7 +24,7 @@ public class AsyncHttpXmlService {
         this.webClient = webClient;
     }
 
-    //    @Async("taskExecutor")
+        @Async("taskExecutor")
     public void postXmlAsync(String url, String requestBody, String actionLabel) {
         log.info("[ASYNC] Sending {} POST request to URL: {}", actionLabel, url);
         log.info("request body: {}", requestBody);
