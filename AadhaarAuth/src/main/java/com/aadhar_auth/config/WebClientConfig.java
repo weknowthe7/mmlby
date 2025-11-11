@@ -36,9 +36,9 @@ public class WebClientConfig {
     @Bean
     public WebClient webClient() throws Exception {
         ConnectionProvider provider = ConnectionProvider.builder("aua-pool")
-                .maxConnections(20000)  // CRITICAL - increase from default 500
+                .maxConnections(20000)
                 .pendingAcquireTimeout(Duration.ofSeconds(60))
-                .maxIdleTime(Duration.ofSeconds(20))
+                .maxIdleTime(Duration.ofSeconds(60))
                 .maxLifeTime(Duration.ofSeconds(120))              // Add this
                 .evictInBackground(Duration.ofSeconds(120))
                 .build();
