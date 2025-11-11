@@ -6,8 +6,6 @@ import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
-import org.apache.hc.core5.pool.PoolConcurrencyPolicy;
-import org.apache.hc.core5.pool.PoolReusePolicy;
 import org.apache.hc.core5.util.TimeValue;
 import org.apache.hc.core5.util.Timeout;
 import org.springframework.boot.web.client.RestTemplateBuilder;
@@ -30,29 +28,22 @@ public class RestTemplateConfig {
     @Primary
     public RestTemplate restTemplateTwo(RestTemplateBuilder builder) {
 
-        PoolingHttpClientConnectionManager connectionManager = PoolingHttpClientConnectionManagerBuilder.create()
-                .setMaxConnTotal(400000)
-                .setMaxConnPerRoute(20000)
-                .setPoolConcurrencyPolicy(PoolConcurrencyPolicy.LAX)
-                .setConnPoolPolicy(PoolReusePolicy.FIFO)
-                .build();
         // Create connection pool manager
-        /*PoolingHttpClientConnectionManager connectionManager =
+        PoolingHttpClientConnectionManager connectionManager =
                 PoolingHttpClientConnectionManagerBuilder.create()
-                        .setMaxConnTotal(400000)        // total connections
+                        .setMaxConnTotal(40000)        // total connections
                         .setMaxConnPerRoute(20000)      // per route
                         .setConnectionTimeToLive(TimeValue.ofSeconds(120))
                         .setValidateAfterInactivity(TimeValue.ofSeconds(10))
                         .build();
-*/
-        // Configure timeouts
-//        RequestConfig requestConfig = RequestConfig.custom()
-//                .setConnectTimeout(Timeout.ofSeconds(10))         // connection timeout
-//                .setConnectionRequestTimeout(Timeout.ofSeconds(10)) // wait for connection from pool
-//                .setResponseTimeout(Timeout.ofSeconds(10))        // read timeout
-//                .build();
 
-        RequestConfig requestConfig = RequestConfig.custom().setConnectionRequestTimeout(Timeout.ofSeconds(10)).setResponseTimeout(Timeout.ofSeconds(10)).build();
+        // Configure timeouts
+        RequestConfig requestConfig = RequestConfig.custom()
+                .setConnectTimeout(Timeout.ofSeconds(10))         // connection timeout
+                .setConnectionRequestTimeout(Timeout.ofSeconds(10)) // wait for connection from pool
+                .setResponseTimeout(Timeout.ofSeconds(10))        // read timeout
+                .build();
+
         // Build HttpClient
         CloseableHttpClient httpClient = HttpClients.custom()
                 .setConnectionManager(connectionManager)
