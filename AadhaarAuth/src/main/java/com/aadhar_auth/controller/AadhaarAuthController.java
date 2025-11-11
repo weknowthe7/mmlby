@@ -17,6 +17,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -37,14 +38,11 @@ import java.io.StringReader;
 @RestController
 @RequiredArgsConstructor
 @CrossOrigin(origins = "*")
+@Slf4j
 public class AadhaarAuthController {
 
     private final AuthRequestService authRequestService;
-    private final ParsingToJSON parsingToJSON;
     private final AESUtil aesUtil;
-    private final UserDetailsRepository userDetailsRepository;
-
-    private static final Logger logger = LoggerFactory.getLogger(AuthRequestServiceImpl.class);
 
     @GetMapping
     public ResponseEntity<String> applicationStatus(){
@@ -121,7 +119,7 @@ public class AadhaarAuthController {
 
 
 
-       logger.info("Received KUA Response: {}", storedRefNumber);
+       log.info("Received KUA Response: {}", storedRefNumber);
 
        System.out.println("kuaXMLResponse : " + storedRefNumber);
 
@@ -174,7 +172,7 @@ public class AadhaarAuthController {
             Element rootElement = document.getDocumentElement();
             return rootElement.getAttribute("err");
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Error occurred while extracting error code from XML response: {}", e.getMessage());
         }
         return "999";
     }
@@ -200,9 +198,9 @@ public class AadhaarAuthController {
                 String name = poiElement.getAttribute("name");
                 String dob = poiElement.getAttribute("dob");
                 String gender = poiElement.getAttribute("gender");
-                logger.info("name: {}", name);
-                logger.info("dob: {}", dob);
-                logger.info("gender: {}", gender);
+                log.info("name: {}", name);
+                log.info("dob: {}", dob);
+                log.info("gender: {}", gender);
                 aadhaarUserInfoDTO.setName(name);
                 aadhaarUserInfoDTO.setDob(dob);
                 aadhaarUserInfoDTO.setGender(gender);
@@ -225,19 +223,19 @@ public class AadhaarAuthController {
                                 .filter(s -> s != null && !s.trim().isEmpty())
                                 .toArray(String[]::new)
                 );
-                logger.info("pc: {}", pc);
-                logger.info("house: {}", house);
-                logger.info("street: {}", street);
-                logger.info("vtc: {}", vtc);
-                logger.info("dist: {}", dist);
-                logger.info("state: {}", state);
-                logger.info("address: {}", address);
+                log.info("pc: {}", pc);
+                log.info("house: {}", house);
+                log.info("street: {}", street);
+                log.info("vtc: {}", vtc);
+                log.info("dist: {}", dist);
+                log.info("state: {}", state);
+                log.info("address: {}", address);
                 aadhaarUserInfoDTO.setDistrict(dist);                
                 aadhaarUserInfoDTO.setPincode(pc);
                 aadhaarUserInfoDTO.setAddress(address);
                 if (!isDependent) {
                     String co = poaElement.getAttribute("co");
-                    logger.info("co: {}", co);
+                    log.info("co: {}", co);
                     aadhaarUserInfoDTO.setCo(co);
                 }
             }
