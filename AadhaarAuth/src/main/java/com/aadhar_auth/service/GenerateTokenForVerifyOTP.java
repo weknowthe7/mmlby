@@ -1,5 +1,6 @@
 package com.aadhar_auth.service;
 
+import lombok.extern.slf4j.Slf4j;
 import org.bouncycastle.crypto.engines.AESEngine;
 import org.bouncycastle.crypto.modes.GCMBlockCipher;
 import org.bouncycastle.crypto.params.AEADParameters;
@@ -23,6 +24,7 @@ import java.util.Base64;
 import java.util.Date;
 
 @Service
+@Slf4j
 public class GenerateTokenForVerifyOTP {
 
     @Value("${kua.xmlnsURI}")
@@ -74,26 +76,26 @@ public class GenerateTokenForVerifyOTP {
 
         System.out.println("Hash PID BLOCK : " + encryptHashPIDBlock);
 
-        StringBuilder xmlBuilder = new StringBuilder();
-        xmlBuilder.append("<KUAData xmlns=\"").append(kuaXmlns).append("\">");
-        xmlBuilder.append("<uid>").append(encUID).append("</uid>");
-            xmlBuilder.append("<appCode>KYCApp</appCode>");
-        xmlBuilder.append("<Token>").append(token).append("</Token>");
-        xmlBuilder.append("<KUASkey>").append(kuaSKey).append("</KUASkey>");
-        xmlBuilder.append("<sa>PWCDG23066</sa>");
-        xmlBuilder.append("<saTxn>").append(txnNo).append("</saTxn>");
-        xmlBuilder.append("<Data type=\"X\">").append(encryptPIDBlock).append("</Data>");
-        xmlBuilder.append("<Hmac>").append(encryptHashPIDBlock).append("</Hmac>");
-        xmlBuilder.append("<Skey ci=\"20280813\">").append(sKey).append("</Skey>");
-        xmlBuilder.append("<Uses otp=\"y\" pin=\"n\" bio=\"n\" pfa=\"n\" pa=\"n\" pi=\"n\"/>");
-        xmlBuilder.append("<Meta rdsId=\"\" rdsVer=\"\" dpId=\"\" dc=\"\" mi=\"\" mc=\"\"/>");
-        xmlBuilder.append("<type>A</type>");
-        xmlBuilder.append("<rc>Y</rc>");
-        xmlBuilder.append("<lr>Y</lr>");
-        xmlBuilder.append("<pfr>N</pfr>");
-        xmlBuilder.append("</KUAData>");
+        String xmlBuilder = "<KUAData xmlns=\"" + kuaXmlns + "\">" +
+                "<uid>" + encUID + "</uid>" +
+                "<appCode>KYCApp</appCode>" +
+                "<Token>" + token + "</Token>" +
+                "<KUASkey>" + kuaSKey + "</KUASkey>" +
+                "<sa>PWCDG23066</sa>" +
+                "<saTxn>" + txnNo + "</saTxn>" +
+                "<Data type=\"X\">" + encryptPIDBlock + "</Data>" +
+                "<Hmac>" + encryptHashPIDBlock + "</Hmac>" +
+                "<Skey ci=\"20280813\">" + sKey + "</Skey>" +
+                "<Uses otp=\"y\" pin=\"n\" bio=\"n\" pfa=\"n\" pa=\"n\" pi=\"n\"/>" +
+                "<Meta rdsId=\"\" rdsVer=\"\" dpId=\"\" dc=\"\" mi=\"\" mc=\"\"/>" +
+                "<type>A</type>" +
+                "<rc>Y</rc>" +
+                "<lr>Y</lr>" +
+                "<pfr>N</pfr>" +
+                "</KUAData>";
 
-        return xmlBuilder.toString();
+        log.info("xmlRequest while generateTknReqBodyForOtpVerification {}", xmlBuilder);
+        return xmlBuilder;
     }
 
     private static String generateToken(Key key, String aadhaar, String txnNo) throws Exception {

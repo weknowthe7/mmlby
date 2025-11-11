@@ -1,5 +1,6 @@
 package com.aadhar_auth.service;
 
+import lombok.extern.slf4j.Slf4j;
 import org.bouncycastle.crypto.engines.AESEngine;
 import org.bouncycastle.crypto.modes.GCMBlockCipher;
 import org.bouncycastle.crypto.params.AEADParameters;
@@ -21,6 +22,7 @@ import java.security.cert.X509Certificate;
 import java.util.Base64;
 
 @Service
+@Slf4j
 public class GenerateTokenValues {
 
     @Value("${aua.xmlnsURI}")
@@ -60,9 +62,8 @@ public class GenerateTokenValues {
         System.out.println("KUASKEY : " + kuaSKey);
 
         StringBuilder pidBlock = new StringBuilder();
-        AESCipher aesCipher = new AESCipher();
-        String timeStamp = aesCipher.getCurrentISOTimeInUTF8();
-        pidBlock.append("<Pid ts=\"" + timeStamp + "\" ver=\"2.0\"wadh=\"\">");
+        String timeStamp = AESCipher.getCurrentISOTimeInUTF8();
+        pidBlock.append("<Pid ts=\"").append(timeStamp).append("\" ver=\"2.0\"wadh=\"\">");
         pidBlock.append("<Demo lang=\"\">");
         pidBlock.append("<Pi ms=\"\" mv=\"\" name=\"\" lname=\"\" lmv=\"\" gender=\"\" dob=\"\" dobt=\"\" \r\n"
                 + "				age=\"\" phone=\"\" email=\"\"/>\r\n"
@@ -96,22 +97,19 @@ public class GenerateTokenValues {
 
         System.out.println("Hash PID BLOCK : " + encryptHashPIDBlock);
 
-        StringBuilder xmlBuilder = new StringBuilder();
-        xmlBuilder.append("<Auth xmlns=\"").append(xmlnsURI).append("\">");
-        xmlBuilder.append("<Txn>").append(txnNo).append("</Txn>");
-        xmlBuilder.append("<Ver>").append(version).append("</Ver>");
-        xmlBuilder.append("<SubAUACode>PWCDG23066</SubAUACode>");
-        xmlBuilder.append("<AUAToken>").append(token).append("</AUAToken>");
-        xmlBuilder.append("<AUASkey>").append(kuaSKey).append("</AUASkey>");
-        xmlBuilder.append("<ReqType>").append(reqType).append("</ReqType>");
-        xmlBuilder.append("<DeviceId>").append(deviceId).append("</DeviceId>");
-        xmlBuilder.append("<UID>").append(encUID).append("</UID>");
-        xmlBuilder.append("<type>").append(type).append("</type>");
-        xmlBuilder.append("<Ch>01</Ch>");
-        xmlBuilder.append("</Auth>");
-
-        String xmlRequest = xmlBuilder.toString();
-
+        String xmlRequest = "<Auth xmlns=\"" + xmlnsURI + "\">" +
+                "<Txn>" + txnNo + "</Txn>" +
+                "<Ver>" + version + "</Ver>" +
+                "<SubAUACode>PWCDG23066</SubAUACode>" +
+                "<AUAToken>" + token + "</AUAToken>" +
+                "<AUASkey>" + kuaSKey + "</AUASkey>" +
+                "<ReqType>" + reqType + "</ReqType>" +
+                "<DeviceId>" + deviceId + "</DeviceId>" +
+                "<UID>" + encUID + "</UID>" +
+                "<type>" + type + "</type>" +
+                "<Ch>01</Ch>" +
+                "</Auth>";
+        log.info("xmlRequest while generateTokenUsingAadhar {}", xmlRequest);
         return xmlRequest;
 
 
