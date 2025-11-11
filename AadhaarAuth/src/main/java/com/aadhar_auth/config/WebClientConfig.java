@@ -1,4 +1,3 @@
-/*
 package com.aadhar_auth.config;
 
 
@@ -21,17 +20,17 @@ public class WebClientConfig {
     public WebClient webClient() {
         ConnectionProvider provider = ConnectionProvider.builder("aua-pool")
                 .maxConnections(20000)  // CRITICAL - increase from default 500
-                .pendingAcquireTimeout(Duration.ofSeconds(45))
+                .pendingAcquireTimeout(Duration.ofSeconds(60))
                 .maxIdleTime(Duration.ofSeconds(20))
-                .maxLifeTime(Duration.ofSeconds(60))              // Add this
+                .maxLifeTime(Duration.ofSeconds(120))              // Add this
                 .evictInBackground(Duration.ofSeconds(120))
                 .build();
 
         HttpClient httpClient = HttpClient.create(provider)
-                .responseTimeout(Duration.ofSeconds(30))
+                .responseTimeout(Duration.ofSeconds(60))
                 .doOnConnected(conn ->                            // Add this
-                        conn.addHandlerLast(new ReadTimeoutHandler(30))
-                                .addHandlerLast(new WriteTimeoutHandler(30))
+                        conn.addHandlerLast(new ReadTimeoutHandler(60))
+                                .addHandlerLast(new WriteTimeoutHandler(60))
                 );
 
         return WebClient.builder()
@@ -40,4 +39,3 @@ public class WebClientConfig {
     }
 
 }
-*/

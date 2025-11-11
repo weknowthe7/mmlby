@@ -360,7 +360,7 @@ import com.aadhar_auth.model.VerifyOtpResponseDTO;
 import com.aadhar_auth.model.request.SentOtpRequest;
 import com.aadhar_auth.model.request.VerifyOtpRequest;
 import com.aadhar_auth.repository.UserDetailsRepository;
-import com.aadhar_auth.service.AsyncHttpXmlServiceNew;
+import com.aadhar_auth.service.AsyncHttpXmlService;
 import com.aadhar_auth.service.AuthRequestService;
 import com.aadhar_auth.service.GenerateTokenForVerifyOTP;
 import com.aadhar_auth.service.GenerateTokenValues;
@@ -368,7 +368,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.*;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.ResourceAccessException;
@@ -388,7 +390,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
     private static final Random RANDOM = new Random();
 
     private final RestTemplate restTemplate;
-    private final AsyncHttpXmlServiceNew asyncHttpXmlService;
+    private final AsyncHttpXmlService asyncHttpXmlService;
     private final HttpServletRequest httpServletRequest;
     private final UserDetailsRepository userDetailsRepository;
     private final UserDetailsMapper userDetailsMapper;
@@ -406,7 +408,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
     private String xmlStorageURI;
     public AuthRequestServiceImpl(
             @Qualifier("restTemplateTwo") RestTemplate restTemplate,
-            AsyncHttpXmlServiceNew asyncHttpXmlService,
+            AsyncHttpXmlService asyncHttpXmlService,
             HttpServletRequest httpServletRequest,
             UserDetailsRepository userDetailsRepository,
             UserDetailsMapper userDetailsMapper,
@@ -455,13 +457,13 @@ public class AuthRequestServiceImpl implements AuthRequestService {
 
             String requestBody = generateTokenService.generateTokenValuesUsingAadhar(decryptedAadhaar, txn);
 
-            CompletableFuture<String> auaSendOtp = asyncHttpXmlService.postXmlAsync(
+            asyncHttpXmlService.postXmlAsync(
                     auaURlForSendingOtp,
                     requestBody,
                     "AUA SEND OTP"
             );
 
-            return buildAadhaarResponse(txn, auaSendOtp.get(), sentOtpRequest.getIsDependent());
+            return buildAadhaarResponse(txn, "", sentOtpRequest.getIsDependent());
 
         } catch (ResourceAccessException ex) {
             log.error("Timeout/I-O error while calling AUA server for Aadhaar {}", decryptedAadhaar, ex);

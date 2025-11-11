@@ -1,3 +1,4 @@
+/*
 package com.aadhar_auth.service;
 
 import lombok.extern.slf4j.Slf4j;
@@ -28,9 +29,11 @@ public class AsyncHttpXmlServiceNew {
         this.restTemplate = restTemplate;
     }
 
-    /**
+    */
+/**
      * ✅ Async wrapper returning CompletableFuture
-     */
+     *//*
+
     @Async("taskExecutor")
     public CompletableFuture<String> postXmlAsync(String url, String requestBody, String actionLabel) {
         String correlationId = UUID.randomUUID().toString();
@@ -46,9 +49,11 @@ public class AsyncHttpXmlServiceNew {
         }
     }
 
-    /**
+    */
+/**
      * ✅ Sync HTTP call, retryable with exponential backoff
-     */
+     *//*
+
     @Retryable(
             value = {ResourceAccessException.class, java.net.SocketTimeoutException.class},
             maxAttempts = 4,
@@ -86,9 +91,11 @@ public class AsyncHttpXmlServiceNew {
         return response.getBody();
     }
 
-    /**
+    */
+/**
      * ✅ Recovery method for retry exhaustion
-     */
+     *//*
+
     @Recover
     public String recover(ResourceAccessException ex, String url, String requestBody, String actionLabel, String correlationId) {
 
@@ -98,3 +105,4 @@ public class AsyncHttpXmlServiceNew {
         throw new IllegalStateException("Remote AUA unavailable after retries", ex);
     }
 }
+*/
