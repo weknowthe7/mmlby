@@ -490,7 +490,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_XML);
             HttpEntity<String> entity = new HttpEntity<>(requestBody, headers);
-
+            log.info("[KUA] Verify OTP request body: {}", requestBody);
             return restTemplate.postForObject(kuaURlForOtpVerification, entity, String.class);
 
         } catch (ResourceAccessException ex) {
