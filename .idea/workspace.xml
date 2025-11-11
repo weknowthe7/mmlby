@@ -5,6 +5,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="9bcc495b-20b7-4660-8a80-4c496c925c9a" name="Changes" comment="updated for castValue">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/AsyncHttpXmlService.java" beforeDir="false" afterPath="$PROJECT_DIR$/AadhaarAuth/src/main/java/com/aadhar_auth/service/AsyncHttpXmlService.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -47,7 +48,8 @@
     "RunOnceActivity.git.unshallow": "true",
     "git-widget-placeholder": "new__issue__update",
     "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "C:/Users/LENOVO/Desktop/lbrhan/aadharkyc"
+    "last_opened_file_path": "C:/Users/LENOVO/Desktop/lbrhan/aadharkyc",
+    "node.js.selected.package.tslint": "(autodetect)"
   }
 }]]></component>
   <component name="RunManager" selected="Application.AadhaarAuthApplication">
