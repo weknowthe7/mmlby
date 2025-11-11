@@ -11,20 +11,20 @@ import com.aadhar_auth.model.VerifyOtpResponseDTO;
 import com.aadhar_auth.model.request.SentOtpRequest;
 import com.aadhar_auth.model.request.VerifyOtpRequest;
 import com.aadhar_auth.repository.UserDetailsRepository;
-
 import com.aadhar_auth.service.AsyncHttpXmlService;
 import com.aadhar_auth.service.AuthRequestService;
 import com.aadhar_auth.service.GenerateTokenForVerifyOTP;
 import com.aadhar_auth.service.GenerateTokenValues;
 import jakarta.servlet.http.HttpServletRequest;
-import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.*;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.ResourceAccessException;
@@ -35,17 +35,13 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 import java.util.Random;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
 
 @Service
-@RequiredArgsConstructor
 public class AuthRequestServiceImpl implements AuthRequestService {
 
     private final GenerateTokenValues generateTokenService;
     private final GenerateTokenForVerifyOTP generateTokenForVerifyOTP;
 
-    @Autowired
     @Qualifier("restTemplateTwo")
     RestTemplate restTemplate;
 
@@ -69,6 +65,17 @@ public class AuthRequestServiceImpl implements AuthRequestService {
 
 //    @Value("${otp.timeout:30}")
     private int otpTimeout;
+
+    public AuthRequestServiceImpl(GenerateTokenValues generateTokenService, GenerateTokenForVerifyOTP generateTokenForVerifyOTP, AESUtil aesUtil, UserDetailsMapper userDetailsMapper, UserDetailsRepository userDetailsRepository, HttpServletRequest httpServletRequest, AsyncHttpXmlService asyncHttpXmlService,@Qualifier("restTemplateTwo") RestTemplate restTemplate) {
+        this.generateTokenService = generateTokenService;
+        this.generateTokenForVerifyOTP = generateTokenForVerifyOTP;
+        this.aesUtil = aesUtil;
+        this.userDetailsMapper = userDetailsMapper;
+        this.userDetailsRepository = userDetailsRepository;
+        this.httpServletRequest = httpServletRequest;
+        this.asyncHttpXmlService = asyncHttpXmlService;
+        this.restTemplate = restTemplate;
+    }
 
 
     public AadhaarAuthResponseDTO sendOtpUsingAUAbyAadhaar(SentOtpRequest sentOtpRequest) throws Exception {
@@ -134,7 +141,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
         userDetails.setIpAddress(getClientIp(httpServletRequest));
         userDetailsRepository.save(userDetails);
 
-        extracted(sentOtpRequest);
+//        extracted(sentOtpRequest);
 
         try {
             String txnNo;
@@ -190,7 +197,7 @@ public class AuthRequestServiceImpl implements AuthRequestService {
     }
 
     @Transactional
-    private void extracted(SentOtpRequest sentOtpRequest) {
+    protected void extracted(SentOtpRequest sentOtpRequest) {
         UserDetails userDetails = userDetailsMapper.toEntity(sentOtpRequest);
         userDetails.setIpAddress(getClientIp(httpServletRequest));
         userDetailsRepository.save(userDetails);
