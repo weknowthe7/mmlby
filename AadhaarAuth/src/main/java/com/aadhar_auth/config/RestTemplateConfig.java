@@ -8,6 +8,7 @@ import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
 import org.apache.hc.core5.util.TimeValue;
 import org.apache.hc.core5.util.Timeout;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -40,6 +41,10 @@ public class RestTemplateConfig {
 
 @Configuration
 public class RestTemplateConfig {
+
+
+    @Autowired
+    private ApiMetricsInterceptor apiMetricsInterceptor;
 
     @Bean
     public RestTemplate restTemplateTwo(RestTemplateBuilder builder) {
@@ -78,7 +83,7 @@ public class RestTemplateConfig {
         // Return RestTemplate with interceptor
         return builder
                 .requestFactory(() -> bufferingFactory)
-                .additionalInterceptors(new RestTemplateLoggingInterceptor())
+                .additionalInterceptors(new RestTemplateLoggingInterceptor(), apiMetricsInterceptor)
                 .build();
     }
 }
