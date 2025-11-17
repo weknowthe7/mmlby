@@ -48,7 +48,7 @@ public class AsyncHttpXmlService {
                 .bodyValue(requestBody)
                 .retrieve()
                 .bodyToMono(String.class)
-                .timeout(Duration.ofSeconds(30))
+                .timeout(Duration.ofSeconds(45))
                 .retryWhen(Retry.backoff(3, Duration.ofMillis(500))
                         .filter(throwable -> throwable instanceof TimeoutException
                                 || throwable instanceof WebClientRequestException)
