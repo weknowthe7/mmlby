@@ -10,9 +10,9 @@ spring:
     name: AadhaarAuth
 
   datasource:
-    url: jdbc:mysql://10.10.92.11:3306/ladlibehan
+    url: jdbc:mysql://localhost:3306/ladlibehan
     username: root
-    password: 3EyQaAGUzRVG3Wt
+    password: rootpassword
     driver-class-name: com.mysql.cj.jdbc.Driver
     hikari:
       maximum-pool-size: 200
@@ -85,7 +85,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics,threaddump,prometheus,loggers
+        include: threaddump, health,info,metrics,prometheus,loggers,beans
   endpoint:
     prometheus:
       enabled: true
