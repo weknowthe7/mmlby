@@ -13,6 +13,7 @@ import reactor.netty.resources.ConnectionProvider;
 import reactor.core.publisher.Mono;
 
 import java.time.Duration;
+import java.util.concurrent.atomic.AtomicReference;
 
 @Configuration
 public class WebClientConfig {
@@ -47,32 +48,55 @@ public class WebClientConfig {
     }
 
     private ExchangeFilterFunction metricFilter() {
-        return ExchangeFilterFunction.ofRequestProcessor(request -> {
-                    // increment call counter on subscribe-time is handled in response pipeline below
-                    return Mono.just(request);
-                }).andThen(ExchangeFilterFunction.ofResponseProcessor(response -> Mono.just(response)))
+        return ExchangeFilterFunction.ofRequestProcessor(Mono::just)
+                .andThen(ExchangeFilterFunction.ofResponseProcessor(Mono::just))
                 .andThen((request, next) -> {
                     final String endpoint = request.url().getPath();
-                    final long start = System.currentTimeMillis();
+                    final String method = request.method().name();
 
                     meterRegistry.counter("third_party_api_call_count",
                             "client", "webclient",
                             "endpoint", endpoint,
-                            "method", request.method().name()
+                            "method", method
                     ).increment();
+
+                    final long start = System.currentTimeMillis();
+                    final AtomicReference<String> statusRef = new AtomicReference<>("UNKNOWN");
 
                     return Mono.defer(() ->
                             next.exchange(request)
-                                    .doOnError(e -> meterRegistry.counter("third_party_api_failures_total",
-                                            "client", "webclient",
-                                            "endpoint", endpoint,
-                                            "method", request.method().name()).increment())
+                                    .doOnNext(response -> {
+                                        int statusCode = response.statusCode().value();
+                                        statusRef.set(String.valueOf(statusCode));
+                                        if (statusCode >= 400) {
+                                            meterRegistry.counter("third_party_api_failures_total",
+                                                            "client", "webclient",
+                                                            "endpoint", endpoint,
+                                                            "method", method,
+                                                            "status", String.valueOf(statusCode))
+                                                    .increment();
+                                        }
+                                    })
+                                    .doOnError(e -> {
+                                        // set statusRef so timer is recorded with ERR rather than UNKNOWN
+                                        statusRef.set("ERR");
+                                        meterRegistry.counter("third_party_api_failures_total",
+                                                        "client", "webclient",
+                                                        "endpoint", endpoint,
+                                                        "method", method,
+                                                        "status", "ERR")
+                                                .increment();
+                                    })
                                     .doFinally(sig -> {
                                         long timeMs = System.currentTimeMillis() - start;
+                                        String status = statusRef.get() == null ? "UNKNOWN" : statusRef.get();
+
                                         meterRegistry.timer("third_party_api_latency",
                                                 "client", "webclient",
                                                 "endpoint", endpoint,
-                                                "method", request.method().name()).record(Duration.ofMillis(timeMs));
+                                                "method", method,
+                                                "status", status
+                                        ).record(Duration.ofMillis(timeMs));
                                     })
                     );
                 });

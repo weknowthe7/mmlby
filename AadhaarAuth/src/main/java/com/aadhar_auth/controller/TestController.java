@@ -19,4 +19,25 @@ public class TestController {
                 .map(b -> "ok")
                 .onErrorReturn("error");
     }
+
+    @GetMapping("/debug/test-call-bad-host")
+    public Mono<String> testCallBadHost() {
+        return webClient.get()
+                .uri("https://nonexist-host-xyz.invalid/path")
+                .retrieve()
+                .bodyToMono(String.class)
+                .map(b -> "ok")
+                .onErrorReturn("error");
+    }
+
+    @GetMapping("/debug/test-call-500")
+    public Mono<String> testCall500() {
+        return webClient.get()
+                .uri("https://httpbin.org/status/500")
+                .retrieve()
+                .bodyToMono(String.class)
+                .map(b -> "ok")
+                .onErrorReturn("error");
+    }
+
 }
