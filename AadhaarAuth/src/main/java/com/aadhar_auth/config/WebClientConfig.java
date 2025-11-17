@@ -12,6 +12,7 @@ import org.springframework.http.client.reactive.ReactorClientHttpConnector;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.netty.http.client.HttpClient;
 import reactor.netty.resources.ConnectionProvider;
+import reactor.netty.transport.logging.AdvancedByteBufFormat;
 
 import java.time.Duration;
 import java.util.concurrent.TimeUnit;
@@ -42,6 +43,9 @@ public class WebClientConfig {
                 .doOnConnected(conn ->                            // Add this
                         conn.addHandlerLast(new ReadTimeoutHandler(30))
                                 .addHandlerLast(new WriteTimeoutHandler(30))
+                ).wiretap("reactor.netty.http.client", // optional
+                        io.netty.handler.logging.LogLevel.DEBUG,
+                        AdvancedByteBufFormat.TEXTUAL
                 );
 
         return WebClient.builder()

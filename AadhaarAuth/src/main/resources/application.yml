@@ -47,7 +47,14 @@ spring:
 
 logging:
   level:
+    # application loggers
+    root: INFO
+    com.aadhar_auth: INFO
     com.aadhar_auth.interceptor.RestTemplateLoggingInterceptor: INFO
+
+    # useful toggles you can flip via /actuator/loggers at runtime
+    reactor.netty.http.client: INFO
+    org.springframework.web.reactive.function.client: INFO
 
 aua:
   sendOtpUrl: https://aua25.maharashtra.gov.in/aua25/aua/rest/authreqv2
@@ -78,13 +85,15 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics,threaddump,prometheus
+        include: health,info,metrics,threaddump,prometheus,loggers
   endpoint:
     prometheus:
       enabled: true
   metrics:
     enable:
       http.server.requests: true
+      http.client.requests: true
+      reactor.netty.transport.Transport: true
     export:
       prometheus:
         enabled: true
