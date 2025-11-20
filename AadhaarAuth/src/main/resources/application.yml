@@ -50,7 +50,7 @@ logging:
     com.aadhar_auth.interceptor.RestTemplateLoggingInterceptor: INFO
 
 aua:
-  sendOtpUrl: https://auanew25.maharashtra.gov.in/aua25/aua/rest/authreqv2
+  sendOtpUrl: https://auanew25.maharashtra.gov.in:8080/aua25/aua/rest/authreqv2
   xmlnsURI: http://aua.maharashtra.gov.in/auth/gom-auth-request
   version: 2.5
   subAUACode: PWCDG23066
